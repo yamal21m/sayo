@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# 수동 실행과 cron 이 겹쳐도 push 충돌로 그 회차 데이터가 유실되지 않게 직렬화한다
+concurrency:
+  group: sayo-data
+  cancel-in-progress: false
+
 jobs:
   update-data:
     runs-on: ubuntu-latest
@@ -24,7 +29,8 @@ jobs:
           python-version: '3.11'
 
       - name: Install free libraries
-        run: pip install yfinance
+        # requirements.txt 의 버전 범위(yfinance<0.3.0)를 그대로 따른다 — 최신 버전을 매번 새로 받지 않도록
+        run: pip install -r requirements.txt
 
       - name: Run data collector
         run: python update_data.py
@@ -35,4 +41,4 @@ jobs:
           git config --local user.name "github-actions[bot]"
           git add data.json
           git diff --staged --quiet || git commit -m "Auto update market data"
-          git push
+          git push || (git pull --rebase origin main && git push)
