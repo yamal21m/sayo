@@ -937,8 +937,11 @@
       } else {
         const cat = appData.categories.find(c => c.id === drawerMode.catId);
         if (!cat) return;
-        // 카테고리 서랍도 전역/그린 목록과 같은 기준(점수 내림차순)으로 정렬합니다.
-        items = [...cat.items].sort((a, b) => b.score - a.score);
+        // 카테고리 서랍도 전역/그린 목록과 같은 기준(점수 내림차순)으로 정렬하고,
+        // 행 라벨(크립토 '야후 기준')을 위해 카테고리 정보를 함께 싣습니다.
+        items = [...cat.items]
+          .sort((a, b) => b.score - a.score)
+          .map(it => Object.assign({}, it, { catId: cat.id, catName: cat.name, catIcon: cat.icon }));
         title = `${cat.icon} ${cat.name} 세부 종목`;
       }
       document.getElementById('drawer-title').innerHTML = esc(title) + ' ' + periodBadge;
