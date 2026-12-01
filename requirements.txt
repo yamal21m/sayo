@@ -1,1 +1,5 @@
-yfinance>=0.2.40,<0.3.0
+# 사요 레이더 데이터 수집기 의존성 — 상위 버전이 풀리며 파싱이 깨지지 않도록 범위를 고정합니다.
+#  · yfinance 0.2.66 : history() 응답(DateFrame)·Ticker 동작을 검증한 버전
+#  · pandas<4        : pandas 4 릴리스에서 바뀔 파싱·인덱스·결측 처리 동작을 피합니다
+yfinance==0.2.66
+pandas>=2.2,<4

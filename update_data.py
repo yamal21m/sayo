@@ -2,14 +2,75 @@ import json
 import math
 import os
 import re
+import sys
 import time
 import urllib.request
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 
 import yfinance as yf
 
 # 한국 시간(KST) 표시용
 KST = timezone(timedelta(hours=9))
+# 미국 동부 시간(ET) — 미국장 마감(16:00 ET) 기준을 볼 때 사용합니다.
+US_EASTERN = ZoneInfo("America/New_York")
+
+
+class CollectStatus:
+  """소스별 수집 성공/실패를 모아 data.json 의 status 로 남깁니다.
+
+  일부 소스가 실패하면 직전 스냅샷으로 조용히 메꿔지기만 하던 것을, 화면과
+  워크플로 로그에서 알아볼 수 있게 하는 장치입니다(조용한 열화 방지).
+  """
+
+  def __init__(self):
+    self.checks = {}
+
+  def clear(self):
+    self.checks = {}
+
+  def ok(self, name):
+    self.checks[name] = None
+
+  def fail(self, name, reason=""):
+    self.checks[name] = reason or "실패"
+
+  @property
+  def total(self):
+    return len(self.checks)
+
+  @property
+  def failed(self):
+    """실패한 소스 목록 [{source, reason}]"""
+    return [
+        {"source": k, "reason": v}
+        for k, v in self.checks.items()
+        if v is not None
+    ]
+
+  def as_dict(self):
+    failed = self.failed
+    return {
+        "degraded": len(failed) > 0,
+        "failed": [f["source"] for f in failed],
+        "failedDetail": failed,
+        "sources": {"total": self.total, "failed": len(failed)},
+    }
+
+
+STATUS = CollectStatus()
+
+
+def exit_code_for(status=None):
+  """주요 소스가 절반 이상 실패했으면 1(워크플로 실패 처리), 아니면 0."""
+  status = status or STATUS
+  total = status.total
+  failed = len(status.failed)
+  if total and failed * 2 >= total:
+    return 1
+  return 0
+
+
 now_str = datetime.now(KST).strftime("%Y.%m.%d %H:%M KST 업데이트")
 
 
@@ -20,6 +81,7 @@ def load_previous_state():
       "fng_label": "Neutral",
       "items": {},
       "ratios": {},
+      "cryptoFng": None,
       "kimchi": None,
       "usFng": None,
       "vix": None,
@@ -62,6 +124,7 @@ def load_previous_state():
     return {
         "fng": int(prev_fng),
         "fng_label": prev_fng_label,
+        "cryptoFng": prev_crypto_fng,
         "items": prev_items,
         "ratios": prev_ratios,
         "kimchi": prev_market.get("kimchi"),
@@ -94,6 +157,7 @@ def get_hl_funding(max_retries=3):
         funding_map = {}
         for i, asset in enumerate(universe):
           funding_map[asset["name"]] = float(ctxs[i].get("funding", 0.0))
+        STATUS.ok("Hyperliquid 펀딩비")
         return funding_map
     except Exception as e:
       print(
@@ -104,6 +168,7 @@ def get_hl_funding(max_retries=3):
         time.sleep(1.5 * attempt)
 
   print("Warning: All Hyperliquid attempts failed. Using empty funding map.")
+  STATUS.fail("Hyperliquid 펀딩비", "실패 → 마이너스 펀딩 가산점 없음")
   return {}
 
 
@@ -117,9 +182,23 @@ FNG_LABELS_KO = {
 }
 
 
-def get_crypto_fear_greed(fallback_val=50, fallback_label="Neutral", max_retries=3):
+def _fng_asof(ts):
+  """alternative.me 의 timestamp(초) → 'YYYY-MM-DD'. 값이 이상하면 None."""
+  try:
+    v = float(ts)
+  except (TypeError, ValueError):
+    return None
+  if not math.isfinite(v) or v <= 0:
+    return None
+  return datetime.fromtimestamp(v, KST).strftime("%Y-%m-%d")
+
+
+def get_crypto_fear_greed(
+    fallback_val=50, fallback_label="Neutral", prev=None, max_retries=3
+):
   url = "https://api.alternative.me/fng/?limit=1"
   headers = {"User-Agent": "Mozilla/5.0"}
+  prev = prev or {}
 
   for attempt in range(1, max_retries + 1):
     try:
@@ -128,10 +207,14 @@ def get_crypto_fear_greed(fallback_val=50, fallback_label="Neutral", max_retries
         data = json.loads(res.read().decode("utf-8"))
         row = data["data"][0]
         label = row.get("value_classification") or "Neutral"
+        STATUS.ok("cryptoFng")
         return {
             "value": int(row["value"]),
             "label": label,
             "labelKo": FNG_LABELS_KO.get(label, label),
+            # 관측 시점(일 단위)과, 실패로 직전값을 그대로 유지했는지 여부
+            "asof": _fng_asof(row.get("timestamp")),
+            "stale": False,
         }
     except Exception as e:
       print(f"Fear & Greed fetch attempt {attempt}/{max_retries} failed: {e}")
@@ -139,10 +222,13 @@ def get_crypto_fear_greed(fallback_val=50, fallback_label="Neutral", max_retries
         time.sleep(1.5 * attempt)
 
   print(f"Warning: Fear & Greed API failed. Falling back to: {fallback_val}")
+  STATUS.fail("cryptoFng", "alternative.me 응답 실패 → 직전값 유지")
   return {
       "value": int(fallback_val),
       "label": fallback_label,
       "labelKo": FNG_LABELS_KO.get(fallback_label, fallback_label),
+      "asof": prev.get("asof"),
+      "stale": True,
   }
 
 
@@ -213,8 +299,10 @@ def get_kimchi_premium(prev=None):
             "trade_price"
         ]
     )
+    STATUS.ok("업비트 KRW-BTC")
   except Exception as e:
     print(f"Warning: Upbit BTC price fetch failed: {e}")
+    STATUS.fail("업비트 KRW-BTC", "업비트 BTC 시세 실패")
 
   overseas_usd, usd_source = None, None
   for name, url, pick in OVERSEAS_BTC_SOURCES:
@@ -225,6 +313,10 @@ def get_kimchi_premium(prev=None):
         break
     except Exception as e:
       print(f"Warning: overseas BTC price from {name} failed: {e}")
+  if overseas_usd is None:
+    STATUS.fail("김프 해외 BTC", "해외 BTC 시세 실패")
+  else:
+    STATUS.ok("김프 해외 BTC")
 
   usd_krw, fx_source = None, None
   for name, url, pick in FX_SOURCES:
@@ -235,20 +327,32 @@ def get_kimchi_premium(prev=None):
         break
     except Exception as e:
       print(f"Warning: USD/KRW from {name} failed: {e}")
+  if usd_krw is None:
+    STATUS.fail("김프 원/달러 환율", "원/달러 환율 실패")
+  else:
+    STATUS.ok("김프 원/달러 환율")
 
   # 일부 소스만 실패하면 직전 정상값으로 메꿔서 김프를 계속 계산
+  filled_from_prev = []
   if upbit_krw is None:
     upbit_krw = prev.get("upbitKrw")
+    filled_from_prev.append("업비트")
   if overseas_usd is None:
     overseas_usd = prev.get("overseasUsd")
     usd_source = prev.get("usdSource")
+    filled_from_prev.append("해외 시세")
   if usd_krw is None:
     usd_krw = prev.get("usdKrw")
     fx_source = prev.get("fxSource")
+    filled_from_prev.append("환율")
 
   if not (upbit_krw and overseas_usd and usd_krw):
     print("Warning: kimchi premium unavailable, keeping previous snapshot.")
-    return prev or None
+    if not prev:
+      return None
+    kept = dict(prev)
+    kept["stale"] = True
+    return kept
 
   overseas_krw = float(overseas_usd) * float(usd_krw)
   premium = round((float(upbit_krw) - overseas_krw) / overseas_krw * 100, 2)
@@ -260,6 +364,12 @@ def get_kimchi_premium(prev=None):
       "usdKrw": round(float(usd_krw), 2),
       "usdSource": usd_source,
       "fxSource": fx_source,
+      # 관측 시점(KST)과, 일부 소스를 직전값으로 메웠는지 여부
+      "asof": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
+      "stale": bool(filled_from_prev),
+      "staleReason": (
+          ", ".join(filled_from_prev) + " 직전값 사용" if filled_from_prev else None
+      ),
   }
 
 
@@ -355,6 +465,7 @@ def get_cnn_fear_greed(prev=None, max_retries=3):
         v = _num(block.get(key))
         return round(v, 1) if v is not None else None
 
+      STATUS.ok("미장 CNN 공탐")
       return {
           "value": round(score, 1),
           "label": block.get("rating") or "",
@@ -379,6 +490,7 @@ def get_cnn_fear_greed(prev=None, max_retries=3):
     print("Warning: CNN Fear & Greed failed. Retaining previous value.")
   else:
     print("Warning: CNN Fear & Greed failed and no previous value exists.")
+  STATUS.fail("미장 CNN 공탐", "CNN 응답 실패 → 직전값 유지")
   return prev
 
 
@@ -442,6 +554,45 @@ def _last_close(hist):
   return closes
 
 
+US_CLOSE_HOUR = 16
+US_CLOSE_CONFIRM_MIN = 5
+
+
+def us_session_closed(now_et=None):
+  """지금이 미국장 마감(16:00 ET) 이후인지. 확정에 5분 여유를 둡니다."""
+  now_et = now_et or datetime.now(US_EASTERN)
+  return (now_et.hour, now_et.minute) >= (US_CLOSE_HOUR, US_CLOSE_CONFIRM_MIN)
+
+
+def _us_bar_date(ts):
+  """야후 일봉 인덱스를 미국 동부(ET) 기준 날짜로 바꿉니다.
+
+  yfinance 버전에 따라 인덱스 시간대가 America/Chicago 등으로 올 수 있어,
+  날짜 경계가 어메나지 않도록 ET 로 맞춰 읽습니다.
+  """
+  try:
+    if getattr(ts, "tzinfo", None) is not None:
+      ts = ts.tz_convert(US_EASTERN)
+  except Exception:
+    pass
+  return ts.date()
+
+
+def us_daily_bar_confirmed(bar_date, now_et=None):
+  """미국 지수의 일봉을 '확정 종가'로 인정할 수 있는지 판정합니다.
+
+  같은 날(ET) 일봉은 16:00 ET 장 마감 전까지는 장중 중간값이라 종가로 쓰지
+  않습니다. 예를 들어 23:00 KST(= 09:00 ET) 실행에서 ^VIX 당일 bar 가 미확정
+  값으로 먼저 생겨 그것이 '오늘 종가'로 표기되던 문제를 막습니다.
+  """
+  now_et = now_et or datetime.now(US_EASTERN)
+  if bar_date < now_et.date():
+    return True
+  if bar_date > now_et.date():
+    return False
+  return us_session_closed(now_et)
+
+
 def _asof_regressed(new_asof, prev):
   """새 응답 날짜가 직전 스냅샷 날짜보다 과거면 True(역행 응답 방어).
 
@@ -462,24 +613,47 @@ def get_index_snapshot(yf_ticker, prev=None, max_retries=2):
     try:
       hist = yf.Ticker(yf_ticker).history(period="2mo")
       closes_series = _last_close(hist)
+      # 미국장 마감(16:00 ET) 전에 만들어진 당일 일봉은 아직 확정 종가가 아니므로
+      # 그 bar 를 빼고 직전 확정 일봉을 기준으로 계산합니다.
+      now_et = datetime.now(US_EASTERN)
+      dropped_asofs = []
+      while len(closes_series) > 1 and not us_daily_bar_confirmed(
+          _us_bar_date(closes_series.index[-1]), now_et
+      ):
+        dropped_asofs.append(str(_us_bar_date(closes_series.index[-1])))
+        closes_series = closes_series.iloc[:-1]
+      if dropped_asofs:
+        print(
+            f"Warning: {yf_ticker} 당일 일봉 {dropped_asofs[0]} 은 미국장 마감"
+            "(16:00 ET) 전이라 확정 종가에서 제외합니다."
+        )
       closes = closes_series.tolist()
       if len(closes) < 2:
         raise ValueError("history too short")
-      asof = str(closes_series.index[-1].date())
-      if _asof_regressed(asof, prev):
+      asof = str(_us_bar_date(closes_series.index[-1]))
+      prev_asof = str((prev or {}).get("asof") or "")
+      # 직전 스냅샷이 바로 그 미확정 당일 bar 였다면 날짜가 하루 뒤로 가는 것은
+      # 정상적인 교정이므로 역행 응답 방어에서 예외로 둡니다.
+      if _asof_regressed(asof, prev) and prev_asof not in dropped_asofs:
         print(
             f"Warning: {yf_ticker} 응답 날짜 {asof} 가 직전"
             f" {prev.get('asof')} 보다 과거라 갱신을 건너뜁니다."
+        )
+        STATUS.fail(
+            yf_ticker, f"응답 날짜 {asof} 가 직전 {prev.get('asof')} 보다 과거"
         )
         return prev
       curr = float(closes[-1])
       prev_1d = float(closes[-2])
       prev_1w = float(closes[-6]) if len(closes) >= 6 else float(closes[0])
+      STATUS.ok(yf_ticker)
       return {
           "value": round(curr, 2),
           "chg1d": round((curr - prev_1d) / prev_1d * 100, 2),
           "chg1w": round((curr - prev_1w) / prev_1w * 100, 2),
           "asof": asof,
+          # 이 값이 '마감된 세션의 확정 종가'임을 남깁니다(장중 중간값 아님).
+          "closeConfirmed": True,
       }
     except Exception as e:
       print(
@@ -488,6 +662,7 @@ def get_index_snapshot(yf_ticker, prev=None, max_retries=2):
       )
       if attempt < max_retries:
         time.sleep(1.5 * attempt)
+  STATUS.fail(yf_ticker, "시세 조회 실패 → 직전값 유지")
   return prev
 
 
@@ -514,6 +689,7 @@ def get_fx_realized_vol(yf_ticker, label, prev=None, max_retries=2):
             f"Warning: {label} 응답 날짜 {asof} 가 직전"
             f" {prev.get('asof')} 보다 과거라 갱신을 건너뜁니다."
         )
+        STATUS.fail(f"{label} 변동성", f"응답 날짜 {asof} 가 직전 {prev.get('asof')} 보다 과거")
         return prev
       rets = [
           math.log(closes[i] / closes[i - 1]) for i in range(1, len(closes))
@@ -521,6 +697,7 @@ def get_fx_realized_vol(yf_ticker, label, prev=None, max_retries=2):
       mean = sum(rets) / len(rets)
       var = sum((r - mean) ** 2 for r in rets) / (len(rets) - 1)
       vol = math.sqrt(var * 252) * 100
+      STATUS.ok(f"{label} 변동성")
       return {
           "value": round(vol, 2),
           "chg1d": round((closes[-1] - closes[-2]) / closes[-2] * 100, 2),
@@ -532,6 +709,7 @@ def get_fx_realized_vol(yf_ticker, label, prev=None, max_retries=2):
       )
       if attempt < max_retries:
         time.sleep(1.5 * attempt)
+  STATUS.fail(f"{label} 변동성", "환율 변동성 계산 실패 → 직전값 유지")
   return prev
 
 
@@ -567,6 +745,7 @@ def get_kospi_realized_vol(prev=None, min_asof=None, max_retries=2):
             f"Warning: ^KS11 응답 날짜 {asof} 가 직전 코스피 스냅샷"
             f" {floor_asof} 보다 과거라 갱신을 건너뜁니다."
         )
+        STATUS.fail("KOSPI 변동성", f"응답 날짜 {asof} 가 직전 {floor_asof} 보다 과거")
         return prev
       rets = [
           math.log(closes[i] / closes[i - 1]) for i in range(1, len(closes))
@@ -574,6 +753,7 @@ def get_kospi_realized_vol(prev=None, min_asof=None, max_retries=2):
       mean = sum(rets) / len(rets)
       var = sum((r - mean) ** 2 for r in rets) / (len(rets) - 1)
       vol = math.sqrt(var * 252) * 100
+      STATUS.ok("KOSPI 변동성")
       return {
           "value": round(vol, 2),
           "chg1d": round((closes[-1] - closes[-2]) / closes[-2] * 100, 2),
@@ -586,6 +766,7 @@ def get_kospi_realized_vol(prev=None, min_asof=None, max_retries=2):
       )
       if attempt < max_retries:
         time.sleep(1.5 * attempt)
+  STATUS.fail("KOSPI 변동성", "변동성 계산 실패 → 직전값 유지")
   return prev
 
 
@@ -624,6 +805,9 @@ def calc_rsi(closes, period=14):
 #   · 환율          : 각 환율 자체의 20거래일 실현변동성(연율 %, ×√252)
 #   변동성 지수는 '평온 → 3점, 공포 이상 → 15점' 선형 스케일로 3~15점을 매깁니다.
 S4_NEUTRAL = 5
+# 파킹 성격 종목(초단기 국채 ETF): 가격이 거의 움직이지 않아 '급등·추격 매수 금지'
+# 같은 코멘트가 사실과 맞지 않습니다. 전용 안내 문구를 쓰기 위한 목록입니다.
+PARKING_TICKERS = {"SGOV"}
 S4_LABEL = {
     "crypto": "크립토 공탐",
     "us": "미장 CNN 공탐",
@@ -775,6 +959,15 @@ def apply_score(item, basis, ctx):
         " 눌림목을 기다리세요."
     )
 
+  # 대기 자금을 잠시 넣어 두는 파킹 ETF(SGOV 등)는 가격이 하루 몇 센트 안에서만
+  # 움직여 '단기 급등·추격 매수 금지' 라는 코멘트가 사실과 다릅니다.
+  if str(item["ticker"]) in PARKING_TICKERS:
+    comment = (
+        "미국 초단기 국채(0~3개월) 파킹 ETF입니다. 주가가 거의 움직이지 않아"
+        " 급등·과열을 따질 자산이 아닙니다. 대기 자금을 잠시 넣어 두는 자리로"
+        f" 보고, 200일 평균선 대비 {ma_diff:+.1f}% 위치만 참고하세요."
+    )
+
   item["score"] = total_score
   item["s1"] = s1
   item["s2"] = s2
@@ -810,6 +1003,9 @@ def analyze_ticker(
         print(
             f"Warning: {display_ticker} 응답 날짜 {asof} 가 직전"
             f" {min_asof} 보다 과거라 갱신을 건너뜁니다."
+        )
+        STATUS.fail(
+            display_ticker, f"응답 날짜 {asof} 가 직전 {min_asof} 보다 과거"
         )
         return dict(prev_item) if prev_item else None
       curr = closes[-1]
@@ -852,6 +1048,7 @@ def analyze_ticker(
             else f"{unit_prefix}{curr:,.0f}"
         )
 
+      STATUS.ok(display_ticker)
       return {
           "ticker": display_ticker,
           "name": name,
@@ -875,6 +1072,7 @@ def analyze_ticker(
         time.sleep(1.5 * attempt)
 
   # 모든 재시도 실패 시 직전 정상 데이터가 있으면 유지 (종목 누락 방지)
+  STATUS.fail(display_ticker, "시세 조회 실패 → 직전값 유지")
   if prev_item:
     print(
         f"Warning: Retaining previous snapshot for {display_ticker} due to"
@@ -887,6 +1085,7 @@ def analyze_ticker(
 
 
 def main():
+  STATUS.clear()
   prev_state = load_previous_state()
   prev_fng = prev_state.get("fng", 50)
   prev_items = prev_state.get("items", {})
@@ -898,6 +1097,7 @@ def main():
   fng_info = get_crypto_fear_greed(
       fallback_val=prev_fng,
       fallback_label=prev_state.get("fng_label", "Neutral"),
+      prev=prev_state.get("cryptoFng"),
   )
   fng = fng_info["value"]
   kimchi = get_kimchi_premium(prev_state.get("kimchi"))
@@ -1251,6 +1451,8 @@ def main():
       "categories": categories,
       "ratios": ratios,
       "market": market,
+      # 조용한 열화 방지: 소스별 성공/실패를 남깁니다(화면은 degraded 일 때 경고 배너).
+      "status": STATUS.as_dict(),
   }
 
   # 원자적 파일 쓰기 (작성 도중단 방지)
@@ -1317,6 +1519,27 @@ def main():
       f" {len(all_items)})"
   )
   print(f"🟢 지금 사요(80점↑): {', '.join(greens) if greens else '없음'}")
+
+  # ── 수집 현황(조용한 열화 방지) ────────────────────────────────
+  status = STATUS.as_dict()
+  print(
+      f"데이터 소스: {status['sources']['failed']}/{status['sources']['total']}"
+      f" 실패 · degraded={status['degraded']}"
+  )
+  if status["degraded"]:
+    for f in status["failedDetail"]:
+      print(f"  · 실패: {f['source']} — {f['reason']}")
+
+  # 주요 소스가 절반 이상 실패하면 데이터가 크게 비어 있을 수 있으므로
+  # 워크플로를 실패로 끝내 눈에 띄게 합니다(직전 data.json 은 이미 보존됨).
+  code = exit_code_for(STATUS)
+  if code:
+    print(
+        "Error: 주요 소스의 절반 이상이 실패했습니다"
+        f"({status['sources']['failed']}/{status['sources']['total']})"
+        " → 워크플로 실패로 처리합니다."
+    )
+    sys.exit(code)
 
 
 if __name__ == "__main__":

@@ -125,6 +125,17 @@
 
   <main class="max-w-4xl mx-auto px-4 mt-5 space-y-6">
 
+    <!-- 조용한 열화 경고: 일부 소스가 실패해 직전 값을 유지했을 때 (data.json status.degraded) -->
+    <div id="degraded-banner" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-2xl p-4" role="status" aria-live="polite">
+      <div class="flex items-start gap-2">
+        <span class="text-base leading-none" aria-hidden="true">⚠️</span>
+        <div class="min-w-0 flex-1">
+          <p id="degraded-title" class="text-xs font-extrabold text-amber-300">일부 데이터가 갱신되지 않았습니다</p>
+          <p id="degraded-detail" class="text-[11px] text-amber-300 mt-1 leading-relaxed break-keep">해당 항목은 직전 스냅샷 값을 그대로 보여 줍니다.</p>
+        </div>
+      </div>
+    </div>
+
     <!-- 최상단: 오늘 가장 싼 자산 한 줄 요약 -->
     <div class="spot bg-gradient-to-r from-emerald-950/60 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
@@ -337,12 +348,12 @@
   </main>
 
   <!-- 최하단: 데이터 출처 · 갱신 주기 · 기준 시각 · 면책 -->
-  <footer class="max-w-4xl mx-auto px-4 mt-10 mb-4 text-[11px] text-slate-500 leading-relaxed space-y-1.5 border-t border-slate-800 pt-4">
+  <footer class="max-w-4xl mx-auto px-4 mt-10 mb-4 text-[11px] text-slate-400 leading-relaxed space-y-1.5 border-t border-slate-800 pt-4">
     <p><strong class="text-slate-400">데이터 출처</strong> — 시세·지수 <span class="text-slate-400">Yahoo Finance</span> · 크립토 공포·탐욕 <span class="text-slate-400">Alternative.me</span> · 김치 프리미엄 <span class="text-slate-400">Upbit · Coinbase(외 Kraken·OKX·Binance)</span> · 환율 <span class="text-slate-400">open.er-api.com</span> · 미장 공포·탐욕·풋/콜 <span class="text-slate-400">CNN Fear &amp; Greed</span> · VIX <span class="text-slate-400">CBOE</span> · MOVE <span class="text-slate-400">ICE BofA</span> · 코스피 변동성은 코스피 종가 20거래일 실현변동성 자체 계산</p>
     <p><strong class="text-slate-400">갱신 주기</strong> — 시세·지표 하루 3회(07:00 · 16:00 · 23:00 KST, GitHub Actions 자동) · 김프·크립토 공포탐욕은 브라우저에서 60초마다 재조회 · 마지막 데이터 갱신 <span id="footer-updated" class="text-slate-400">—</span></p>
     <p><strong class="text-slate-400">기준 시각</strong> — 페이지의 모든 시각은 <span class="text-slate-400">KST(한국 표준시, UTC+9)</span> 기준입니다. 해외 자산 가격은 종목마다 표기된 <span class="text-slate-400">asof(종가 일자)</span>를 따르며, 뉴욕장 종가는 한국시간 다음날 새벽에 확정됩니다.</p>
-    <p class="text-slate-600">본 페이지는 공개 시세를 정리한 <strong class="text-slate-500">투자 참고용</strong> 자료이며 투자 자문·권유가 아닙니다. 지표의 오류·지연으로 인한 투자 판단과 결과에 책임지지 않습니다.</p>
-    <p class="text-slate-600">SAYO (사요) — "그래서 지금 사요?"</p>
+    <p class="text-slate-400">본 페이지는 공개 시세를 정리한 <strong class="text-slate-300">투자 참고용</strong> 자료이며 투자 자문·권유가 아닙니다. 지표의 오류·지연으로 인한 투자 판단과 결과에 책임지지 않습니다.</p>
+    <p class="text-slate-400">SAYO (사요) — "그래서 지금 사요?"</p>
     <p class="mt-3 pt-3 border-t border-slate-800 text-xs font-medium text-slate-300 leading-relaxed break-keep">본 내용은 투자 추천·자문·권유가 아니며, 모든 투자 판단과 그에 따른 손실·결과에 대한 책임은 본인에게 있습니다.</p>
   </footer>
 
@@ -597,7 +608,8 @@
       return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5])) - 9 * 3600 * 1000;
     }
 
-    // 스냅샷이 4시간 이상 지났으면 '· N시간 전' (하루를 넘으면 'N일 M시간 전'), 아니면 null
+    // 스냅샷이 9시간 이상 지났으면 '· N시간 전' (하루를 넘으면 'N일 M시간 전'), 아니면 null
+    //   하루 3회(07·16·23시) 갱신이라 정상 지연(최대 8시간)은 경고로 띄우지 않습니다.
     function snapshotAgeText(raw) {
       // data.json 이 epoch ms(updatedAtTs)를 주면 그 값을 우선 — 기기 시계 오차는 9시간 고정 보정으로 완화합니다.
       let ts = appData && Number.isFinite(Number(appData.updatedAtTs)) ? Number(appData.updatedAtTs) : parseUpdatedAt(raw);
@@ -605,7 +617,7 @@
       let hours = Math.floor((Date.now() - ts) / 3600000);
       if (!Number.isFinite(hours)) return null;
       hours = Math.max(0, Math.min(hours, 24 * 365));   // 음수·과대 값 클램프
-      if (hours < 4) return null;
+      if (hours < 9) return null;
       if (hours >= 24) return '· ' + Math.floor(hours / 24) + '일 ' + (hours % 24) + '시간 전';
       return '· ' + hours + '시간 전';
     }
@@ -631,10 +643,16 @@
       return Number(m[2]) + '/' + Number(m[3]) + (suffix === false ? '' : ' 종가');
     }
 
+    // 크립토는 24시간 거래라 '종가'라는 표현이 맞지 않습니다 (야후의 마지막 관측 시점 기준)
+    function isRoundTheClock(it) {
+      return !!(it && (it.catId === 'crypto' || String(it.catName || '').indexOf('크립토') === 0));
+    }
+
     // 행의 종가 라벨은 '가격의 기준일'임을 명시 (등락률 기간은 따로 붙입니다)
     function priceBasisLabel(it) {
-      const a = asofLabel(it.asof);
-      return a === '기준일 미상' ? '가격 기준 미상' : '가격 기준 ' + a;
+      const date = asofLabel(it && it.asof, false);
+      if (date === '기준일 미상') return '가격 기준 미상';
+      return isRoundTheClock(it) ? '가격 기준 ' + date + ' · 야후 기준' : '가격 기준 ' + asofLabel(it.asof);
     }
 
     // KST 기준 'HH:MM' (보는 사람의 기기 시간대와 무관하게 통일)
@@ -643,12 +661,41 @@
       return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
     }
 
+    // 등락률 표기 통일 — 0 도 '0.0%' 로 (0% 로 툭 끊겨 보이지 않게)
+    function pct1(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return '—';
+      return (n > 0 ? '+' : '') + n.toFixed(1) + '%';
+    }
+
     function getAllItems() {
       const list = [];
       appData.categories.forEach(c => {
-        c.items.forEach(it => list.push({ ...it, catName: c.name, catIcon: c.icon }));
+        c.items.forEach(it => list.push({ ...it, catId: c.id, catName: c.name, catIcon: c.icon }));
       });
       return list;
+    }
+
+    // data.json 의 status.degraded — 일부 소스가 실패해 직전 값을 유지한 상태를 숨기지 않고 알립니다.
+    function renderStatus() {
+      const el = document.getElementById('degraded-banner');
+      const title = document.getElementById('degraded-title');
+      const detail = document.getElementById('degraded-detail');
+      if (!el || !title || !detail) return;
+      const st = (appData && appData.status) || null;
+      const failed = st && Array.isArray(st.failed) ? st.failed.filter(Boolean) : [];
+      if (!st || !st.degraded || !failed.length) {
+        el.classList.add('hidden');
+        return;
+      }
+      const total = st.sources && Number(st.sources.total) ? Number(st.sources.total) : null;
+      const shown = failed.slice(0, 8).join(' · ');
+      const more = failed.length > 8 ? ' 외 ' + (failed.length - 8) + '개' : '';
+      title.textContent = total
+        ? '일부 데이터가 갱신되지 않았습니다 · 실패 ' + failed.length + '/' + total + ' 소스'
+        : '일부 데이터가 갱신되지 않았습니다';
+      detail.textContent = shown + more + ' — 해당 항목은 직전 스냅샷 값을 그대로 보여 줍니다.';
+      el.classList.remove('hidden');
     }
 
     function renderAll() {
@@ -656,6 +703,7 @@
       const updatedText = formatUpdatedAt(appData.updatedAt);
       document.getElementById('update-time').textContent = updatedText;
       renderSnapshotAge();
+      renderStatus();
       const footerUpdated = document.getElementById('footer-updated');
       if (footerUpdated) {
         const clock = updatedAtClock(appData.updatedAt);
@@ -719,13 +767,12 @@
 
       let html = `<span class="font-bold text-sky-400 mr-1">💧 ${word} 세일 속보:</span>`;
       drops.forEach(d => {
-        html += `<button type="button" data-ticker="${escAttr(d.ticker)}" class="bg-sky-950/80 hover:bg-sky-900 border border-sky-500/40 text-sky-200 px-2.5 py-1 rounded-full font-semibold transition">${esc(d.ticker)} ${esc(d[key])}% <span class="text-sky-300/70 font-normal">· ${esc(d.score)}점</span></button>`;
+        html += `<button type="button" data-ticker="${escAttr(d.ticker)}" class="bg-sky-950/80 hover:bg-sky-900 border border-sky-500/40 text-sky-200 px-2.5 py-1 rounded-full font-semibold transition">${esc(d.ticker)} ${esc(pct1(d[key]))} <span class="text-sky-300/70 font-normal">· ${esc(d.score)}점</span></button>`;
       });
       // 등락만으로 '과열'을 단정하지 않습니다 (점수와 모순되던 문구 수정). 라벨 + 점수 병기.
       html += `<span class="font-bold text-rose-400 ml-2 mr-1">🔥 ${word} 상승 상위:</span>`;
       rises.forEach(r => {
-        const sign = r[key] > 0 ? '+' : '';
-        html += `<button type="button" data-ticker="${escAttr(r.ticker)}" class="bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-200 px-2.5 py-1 rounded-full font-semibold transition">${esc(r.ticker)} ${sign}${esc(r[key])}% <span class="text-rose-300/70 font-normal">· ${esc(r.score)}점</span></button>`;
+        html += `<button type="button" data-ticker="${escAttr(r.ticker)}" class="bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-200 px-2.5 py-1 rounded-full font-semibold transition">${esc(r.ticker)} ${esc(pct1(r[key]))} <span class="text-rose-300/70 font-normal">· ${esc(r.score)}점</span></button>`;
       });
       html += `<span class="text-[10px] text-slate-500 self-center">등락률 순위(점수와 별개) · 점수는 100점 만점 매수 매력도</span>`;
       document.getElementById('mover-pills').innerHTML = html;
@@ -890,7 +937,8 @@
       } else {
         const cat = appData.categories.find(c => c.id === drawerMode.catId);
         if (!cat) return;
-        items = cat.items;
+        // 카테고리 서랍도 전역/그린 목록과 같은 기준(점수 내림차순)으로 정렬합니다.
+        items = [...cat.items].sort((a, b) => b.score - a.score);
         title = `${cat.icon} ${cat.name} 세부 종목`;
       }
       document.getElementById('drawer-title').innerHTML = esc(title) + ' ' + periodBadge;
@@ -911,7 +959,6 @@
         const sig = getSignalInfo(it.score);
         const chg = Number(it[key]);
         const chgColor = chg < 0 ? 'text-sky-400' : (chg > 0 ? 'text-rose-400' : 'text-slate-400');
-        const sign = chg > 0 ? '+' : '';
         const rank = withRank ? `<span class="text-[10px] font-bold text-slate-500 mr-1">${idx + 1}.</span>` : '';
         html += `
           <button type="button" data-ticker="${escAttr(it.ticker)}" class="w-full text-left cursor-pointer bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 transition">
@@ -921,7 +968,7 @@
             </div>
             <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
               <span class="text-xs text-slate-300 whitespace-nowrap">${esc(it.price)}</span>
-              <span class="text-xs font-bold ${chgColor} whitespace-nowrap">${sign}${chg}%<span class="ml-1 text-[9px] font-extrabold px-1 py-0.5 rounded bg-slate-800 text-slate-400 align-middle">${currentPeriod}</span></span>
+              <span class="text-xs font-bold ${chgColor} whitespace-nowrap">${esc(pct1(chg))}<span class="ml-1 text-[9px] font-extrabold px-1 py-0.5 rounded bg-slate-800 text-slate-400 align-middle">${currentPeriod}</span></span>
               <span class="text-sm font-extrabold ${sig.textCls} whitespace-nowrap">${esc(it.score)}점</span>
               <span class="text-xs font-bold px-2.5 py-1 rounded-full border whitespace-nowrap ${sig.cls}">${sig.label}</span>
             </div>
@@ -1115,7 +1162,7 @@
       const it = getAllItems().find(x => x.ticker === ticker);
       if (!it) return;
       const sig = getSignalInfo(it.score);
-      const fmtChg = v => (v > 0 ? '+' : '') + v + '%';
+      const fmtChg = v => pct1(v);
       const dayCls = currentPeriod === '1D' ? 'text-slate-100 font-bold' : 'text-slate-500';
       const weekCls = currentPeriod === '1W' ? 'text-slate-100 font-bold' : 'text-slate-500';
       document.getElementById('modal-cat').textContent = `${it.catIcon} ${it.catName}`;
@@ -1572,7 +1619,14 @@
       badge.textContent = lv.label;
       badge.className = 'text-[11px] font-extrabold px-2 py-0.5 mb-0.5 rounded-full border ml-auto ' + lv.tone.cls;
       marker.style.left = Math.min(99, Math.max(1, ((v - cfg.min) / (cfg.max - cfg.min)) * 100)) + '%';
-      if (live) live.textContent = obj.asof ? String(obj.asof).slice(5).replace('-', '/') + ' 종가 (' + (cfg.market || '뉴욕') + ')' : '자동 갱신';
+      if (live) {
+        // asof 는 '마감된 거래일의 확정 종가' 날짜입니다(미국 지수는 16:00 ET 마감 후에만 확정).
+        const word = cfg.basisWord || '종가';
+        live.textContent = obj.asof
+          ? asofLabel(obj.asof, false) + ' ' + word + ' (' + (cfg.market || '뉴욕') + ')'
+          : '자동 갱신';
+        live.title = cfg.basisTitle || '일봉 종가는 해당 시장 마감(미국장 16:00 ET) 이후에만 확정값으로 표시합니다.';
+      }
       detail.innerHTML = cfg.detail(obj);
     }
 
@@ -1601,6 +1655,8 @@
         : null;
       renderLevelCard('pc', pc, {
         kind: 'pc', min: 0.4, max: 1.4, digits: 2, market: '뉴욕',
+        // 풋/콜 비율은 '종가'가 아니라 CNN이 집계한 최신 값입니다.
+        basisWord: 'CNN 집계', basisTitle: 'CNN이 집계한 최신 시점의 값입니다(종가가 아닙니다).',
         // 비율 자체보다 CNN이 1년 범위로 환산한 점수를 기준으로 등급을 보여 줍니다.
         levelFn: (o, raw) => (o.labelKo ? { label: o.labelKo, tone: fngTone(Number(o.score)) } : cnLevel('pc', raw)),
         detail: o => 'CNN 풋/콜 점수 ' + Number(o.score).toFixed(1) + '점 · 1.00을 넘으면 하락 베팅(풋)이 우세합니다.'
@@ -1648,8 +1704,17 @@
         kDetail.innerHTML = '업비트 ' + fmtWon(kimchi.upbitKrw) + ' · 해외 ' + fmtUsd(kimchi.overseasUsd)
           + (kimchi.usdSource ? ' (' + kimchi.usdSource + ')' : '') + ' · 환율 ' + Number(kimchi.usdKrw).toFixed(2) + '원'
           + '\n<span class="block">' + meaning + '</span>';
-        kLive.textContent = kimchiRefreshedAt ? stampLive : (cache && cache.kimchi ? stampCache : '자동 갱신');
+        kLive.textContent = kimchiRefreshedAt ? stampLive
+          : (cache && cache.kimchi ? stampCache
+          : (kimchi.stale
+            ? '직전 값 유지' + (kimchi.asof ? ' · ' + asofLabel(kimchi.asof, false) : '')
+            : '자동 갱신'));
         kLive.title = liveTitle;
+        if (kimchi.stale && !kimchiRefreshedAt && !(cache && cache.kimchi)) {
+          kLive.title = '소스 일부가 실패해 직전 값을 유지했습니다'
+            + (kimchi.staleReason ? ' (' + kimchi.staleReason + ')' : '')
+            + ' · 위의 시세 스냅샷 시각과 다를 수 있습니다.';
+        }
       } else {
         kPct.textContent = '—';
         kPct.className = 'text-3xl font-extrabold leading-none text-slate-400';
@@ -1676,8 +1741,15 @@
         fBadge.textContent = tone.label;
         fBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 mb-1 rounded-full border ml-auto ' + tone.cls;
         fMarker.style.left = Math.min(99, Math.max(1, v)) + '%';
-        fLive.textContent = fngRefreshedAt ? stampFngLive : (cache && cache.fng ? stampFngCache : '자동 갱신');
+        fLive.textContent = fngRefreshedAt ? stampFngLive
+          : (cache && cache.fng ? stampFngCache
+          : (fng.stale
+            ? '직전 값 유지' + (fng.asof ? ' · ' + asofLabel(fng.asof, false) : '')
+            : '자동 갱신'));
         fLive.title = liveTitle;
+        if (fng.stale && !fngRefreshedAt && !(cache && cache.fng)) {
+          fLive.title = '대체 API 응답이 없어 직전 값을 유지했습니다 · 위의 시세 스냅샷 시각과 다를 수 있습니다.';
+        }
       } else {
         fValue.textContent = '—';
         fValue.className = 'text-4xl font-extrabold leading-none text-slate-400';

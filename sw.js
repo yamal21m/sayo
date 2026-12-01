@@ -3,7 +3,7 @@
  *  · 오프라인: 캐시된 앱 셸 + 직전에 받아 둔 data.json 으로 화면이 열림
  *  · 교차 출처(업비트·코인베이스·공포탐욕·카운터·환율)는 캐시하지 않고 네트워크 직통
  */
-const CACHE_NAME = 'sayo-shell-v3'; // v3: 업데이트 배너 + skipWaiting 지연(열린 화면 보호) + CSP/헤더 정리
+const CACHE_NAME = 'sayo-shell-v4'; // v4: P0~P3 개선(확정 종가 가드·열화 경고·정렬·포맷) 반영 — 기존 설치본도 새 셸로 교체
 
 const SHELL_URLS = [
   '/',
