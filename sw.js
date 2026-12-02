@@ -3,11 +3,13 @@
  *  · 오프라인: 캐시된 앱 셸 + 직전에 받아 둔 data.json 으로 화면이 열림
  *  · 교차 출처(업비트·코인베이스·공포탐욕·카운터·환율)는 캐시하지 않고 네트워크 직통
  */
-const CACHE_NAME = 'sayo-shell-v4'; // v4: P0~P3 개선(확정 종가 가드·열화 경고·정렬·포맷) 반영 — 기존 설치본도 새 셸로 교체
+const CACHE_NAME = 'sayo-shell-v5'; // v5: 인라인 스크립트·onclick 을 app.js 로 옮겨 CSP script-src 'self' 로 좁힘(2026-12-02)
 
 const SHELL_URLS = [
   '/',
   '/index.html',
+  '/app.js',
+  '/sw-register.js',
   '/style.css',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
@@ -89,7 +91,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   const path = url.pathname;
-  if (path === '/' || path === '/index.html' || path === '/style.css' ||
+  if (path === '/' || path === '/index.html' || path === '/app.js' || path === '/sw-register.js' ||
+      path === '/style.css' ||
       path === '/manifest.webmanifest' || path === '/data.json' ||
       path.startsWith('/icons/')) {
     event.respondWith(networkFirst(request));

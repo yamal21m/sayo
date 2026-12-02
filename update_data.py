@@ -9,6 +9,7 @@ from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 
 import yfinance as yf
+import pandas as pd
 
 # 한국 시간(KST) 표시용
 KST = timezone(timedelta(hours=9))
@@ -607,6 +608,94 @@ def _asof_regressed(new_asof, prev):
   return str(new_asof) < str(prev_asof)
 
 
+# ── 코스피 보조 소스 (네이버 금융 지수 일봉) ─────────────────────────
+# 2026-12-02 00:57·08:38 KST 실행에서 야후 ^KS11 이 직전 스냅샷(12-01)보다 과거인
+# 11-30 일봉을 돌려줘 코스피 지수·변동성이 하루 종일 12-01 값으로 고정됐습니다.
+# 역행 가드는 의도대로 동작했지만, 무료 보조 소스가 있으면 바로 복구할 수 있어
+# 네이버 금융 지수 일봉(키·가입 불필요)을 폴백으로 둡니다. 기존 역행 가드는
+# 그대로 적용합니다(보조 소스가 더 과거면 쓰지 않음).
+NAVER_KOSPI_DAILY_URL = (
+    "https://api.stock.naver.com/chart/domestic/index/KOSPI/day"
+    "?startDateTime={start}0000&endDateTime={end}2359"
+)
+# 한국 정규장 마감 15:30 KST — 당일 일봉은 그 뒤에만 '확정 종가'로 씁니다.
+KR_CLOSE_CONFIRM_MIN = 35
+
+
+def kr_session_closed(now_kst=None):
+  """지금이 한국 정규장 마감(15:30 KST) 이후인지. 확정에 5분 여유를 둡니다."""
+  now_kst = now_kst or datetime.now(KST)
+  return (now_kst.hour, now_kst.minute) >= (15, KR_CLOSE_CONFIRM_MIN)
+
+
+def kr_daily_bar_confirmed(bar_date, now_kst=None):
+  """한국 지수 일봉을 '확정 종가'로 인정할 수 있는지 판정합니다.
+
+  같은 날 일봉은 15:30 KST 장 마감 전까지 장중 값이라 종가로 쓰지 않습니다
+  (미국장 `us_daily_bar_confirmed` 와 같은 기준).
+  """
+  now_kst = now_kst or datetime.now(KST)
+  if bar_date < now_kst.date():
+    return True
+  if bar_date > now_kst.date():
+    return False
+  return kr_session_closed(now_kst)
+
+
+def naver_kospi_daily(days=420):
+  """네이버 금융 코스피 일봉 [{date, close}] (오래된 날짜 → 최신)."""
+  now = datetime.now(KST)
+  start = (now - timedelta(days=days)).strftime("%Y%m%d")
+  end = now.strftime("%Y%m%d")
+  rows = _http_json(NAVER_KOSPI_DAILY_URL.format(start=start, end=end), timeout=15)
+  series = []
+  for row in rows or []:
+    try:
+      raw_date = str(row.get("localDate") or "")
+      close = float(row.get("closePrice"))
+    except (AttributeError, TypeError, ValueError):
+      continue
+    if len(raw_date) != 8 or not raw_date.isdigit() or not math.isfinite(close):
+      continue
+    if close <= 0:
+      continue
+    series.append(
+        {"date": f"{raw_date[:4]}-{raw_date[4:6]}-{raw_date[6:8]}", "close": close}
+    )
+  series.sort(key=lambda r: r["date"])
+  return series
+
+
+def naver_kospi_closes(days=420):
+  """네이버 일봉을 (종가 Series, 장중이라 뺀 날짜 목록) 로 만듭니다."""
+  rows = naver_kospi_daily(days=days)
+  dropped = []
+  while len(rows) > 1 and not kr_daily_bar_confirmed(
+      datetime.strptime(rows[-1]["date"], "%Y-%m-%d").date()
+  ):
+    dropped.append(rows[-1]["date"])
+    rows = rows[:-1]
+  if dropped:
+    print(
+        f"Warning: 네이버 코스피 당일 일봉 {dropped[0]} 은 장 마감(15:30 KST)"
+        " 전이라 확정 종가에서 제외합니다."
+    )
+  if len(rows) < 30:
+    raise ValueError("naver kospi history too short")
+  index = pd.to_datetime([r["date"] for r in rows])
+  return pd.Series([r["close"] for r in rows], index=index), dropped
+
+
+def kospi_fallback_closes():
+  """야후 ^KS11 실패·역행 시 쓰는 네이버 보조 시계열. 실패하면 None."""
+  try:
+    series, _ = naver_kospi_closes()
+    return series
+  except Exception as e:
+    print(f"Warning: 네이버 금융 코스피 보조 소스 실패: {e}")
+    return None
+
+
 def get_index_snapshot(yf_ticker, prev=None, max_retries=2):
   """지수 최근 종가·전일 대비·주간 대비를 가져옵니다(실패 시 직전값 유지)."""
   for attempt in range(1, max_retries + 1):
@@ -724,48 +813,89 @@ def get_fx_vol_map(prev=None):
   return out
 
 
+def _realized_vol_payload(closes_series):
+  """종가 시계열로 20거래일 실현변동성(연율 %) 카드를 만듭니다."""
+  closes = [float(c) for c in closes_series.tolist()]
+  if len(closes) < 22:
+    raise ValueError("history too short")
+  rets = [
+      math.log(closes[i] / closes[i - 1]) for i in range(1, len(closes))
+  ][-20:]
+  mean = sum(rets) / len(rets)
+  var = sum((r - mean) ** 2 for r in rets) / (len(rets) - 1)
+  vol = math.sqrt(var * 252) * 100
+  return {
+      "value": round(vol, 2),
+      "chg1d": round((closes[-1] - closes[-2]) / closes[-2] * 100, 2),
+      "kospi": round(closes[-1], 2),
+      "asof": str(closes_series.index[-1].date()),
+  }
+
+
+def _kospi_vol_from_naver(prev, floor_asof):
+  """야후 ^KS11 실패·역행 시 네이버 금융 종가로 변동성을 계산합니다(실패 시 None)."""
+  closes_series = kospi_fallback_closes()
+  if closes_series is None:
+    return None
+  alt_asof = str(closes_series.index[-1].date())
+  if _asof_regressed(alt_asof, {"asof": floor_asof}):
+    print(
+        f"Warning: 네이버 코스피 종가 {alt_asof} 도 직전 {floor_asof} 보다"
+        " 과거라 보조 소스를 쓰지 않습니다."
+    )
+    return None
+  try:
+    payload = _realized_vol_payload(closes_series)
+  except Exception as e:
+    print(f"Warning: 네이버 코스피 변동성 계산 실패: {e}")
+    return None
+  payload["source"] = "naver"
+  STATUS.ok("KOSPI 변동성")
+  print(
+      f"Warning: KOSPI 변동성 — 야후 ^KS11 대신 네이버 금융 종가({alt_asof})로"
+      " 계산했습니다."
+  )
+  return payload
+
+
 def get_kospi_realized_vol(prev=None, min_asof=None, max_retries=2):
   """국장 변동성: 코스피 일간 종가 20거래일 실현변동성(연율 %).
 
   VKOSPI(코스피200 변동성지수)는 무료 공개 API가 없어, 같은 의미의
   변동성 수치를 실제 코스피 종가로 계산합니다(추정값 아님).
+  야후 ^KS11 이 실패하거나 과거 날짜를 돌려주면 네이버 금융 일봉으로 한 번 더
+  시도합니다(2026-12-02 보강).
   """
+  floor_asof = min_asof or (prev or {}).get("asof")
   for attempt in range(1, max_retries + 1):
     try:
       hist = yf.Ticker("^KS11").history(period="3mo")
       closes_series = _last_close(hist)
-      closes = [float(c) for c in closes_series.tolist()]
-      if len(closes) < 22:
-        raise ValueError("history too short")
       asof = str(closes_series.index[-1].date())
       # 역행 가드: 이미 반영된 날짜보다 과거 응답이면 최신 스냅샷을 유지합니다.
-      floor_asof = min_asof or (prev or {}).get("asof")
       if _asof_regressed(asof, {"asof": floor_asof}):
         print(
             f"Warning: ^KS11 응답 날짜 {asof} 가 직전 코스피 스냅샷"
             f" {floor_asof} 보다 과거라 갱신을 건너뜁니다."
         )
+        fallback = _kospi_vol_from_naver(prev, floor_asof)
+        if fallback:
+          return fallback
         STATUS.fail("KOSPI 변동성", f"응답 날짜 {asof} 가 직전 {floor_asof} 보다 과거")
         return prev
-      rets = [
-          math.log(closes[i] / closes[i - 1]) for i in range(1, len(closes))
-      ][-20:]
-      mean = sum(rets) / len(rets)
-      var = sum((r - mean) ** 2 for r in rets) / (len(rets) - 1)
-      vol = math.sqrt(var * 252) * 100
+      payload = _realized_vol_payload(closes_series)
       STATUS.ok("KOSPI 변동성")
-      return {
-          "value": round(vol, 2),
-          "chg1d": round((closes[-1] - closes[-2]) / closes[-2] * 100, 2),
-          "kospi": round(closes[-1], 2),
-          "asof": asof,
-      }
+      return payload
     except Exception as e:
       print(
           f"KOSPI realized vol attempt {attempt}/{max_retries} failed: {e}"
       )
       if attempt < max_retries:
         time.sleep(1.5 * attempt)
+  # 모든 재시도 실패 — 네이버 금융 보조 소스로 한 번 더
+  fallback = _kospi_vol_from_naver(prev, floor_asof)
+  if fallback:
+    return fallback
   STATUS.fail("KOSPI 변동성", "변동성 계산 실패 → 직전값 유지")
   return prev
 
@@ -979,6 +1109,98 @@ def apply_score(item, basis, ctx):
   return item
 
 
+def _build_item(closes_series, display_ticker, name, unit_prefix, unit_suffix):
+  """종가 시계열로 카드 지표(가격·등락·이동평균·1년 고점·RSI·박스 위치)를 만듭니다.
+
+  야후 응답과 네이버 보조 응답이 같은 산식을 쓰도록 여기로 모았습니다.
+  """
+  closes = closes_series.tolist()
+  asof = str(closes_series.index[-1].date())
+  curr = closes[-1]
+  prev_1d = closes[-2] if len(closes) >= 2 else curr
+  prev_1w = closes[-6] if len(closes) >= 6 else closes[0]
+
+  chg1d = round(((curr - prev_1d) / prev_1d) * 100, 1)
+  chg1w = round(((curr - prev_1w) / prev_1w) * 100, 1)
+
+  ma200 = (
+      sum(closes[-200:]) / len(closes[-200:])
+      if len(closes) >= 200
+      else sum(closes) / len(closes)
+  )
+  high_1y = max(closes)
+  low_1y = min(closes)
+  # 1년 고점이 언제였는지(문구에 날짜를 병기해 기준 시점을 분명히 함)
+  high_date = str(
+      closes_series.index[max(range(len(closes)), key=lambda i: closes[i])].date()
+  )
+  rsi = calc_rsi(closes)
+
+  # 채점에 쓰는 원 지표를 그대로 담아 둡니다. 점수(s1~s4)는 main()에서 자산군별
+  # 기준을 붙여 매기므로, 시세 조회가 실패해 직전 스냅샷을 유지할 때도 같은
+  # 산식으로 다시 채점할 수 있습니다.
+  ma_diff_pct = ((curr - ma200) / ma200) * 100
+  mdd_pct = ((high_1y - curr) / high_1y) * 100
+  box_pos = (
+      (curr - low_1y) / (high_1y - low_1y) if high_1y != low_1y else 0.5
+  )
+
+  # 가격 포맷팅
+  if unit_suffix == "원":
+    price_val = curr * 100 if display_ticker == "JPY/KRW" else curr
+    price_str = f"{price_val:,.0f}원"
+  else:
+    price_str = (
+        f"{unit_prefix}{curr:,.1f}"
+        if curr < 1000
+        else f"{unit_prefix}{curr:,.0f}"
+    )
+
+  return {
+      "ticker": display_ticker,
+      "name": name,
+      "price": price_str,
+      "chg1d": chg1d,
+      "chg1w": chg1w,
+      "asof": asof,
+      "raw_price": curr,
+      # 1년 고점 대비 할인율: '국장 vs 미장' 상대 비교에 쓴 뒤 저장 전 제거합니다.
+      "raw_mdd": round(mdd_pct, 2),
+      "raw_high_date": high_date,
+      # 점수 재계산용 원 지표(모달 설명·검증에도 그대로 쓸 수 있습니다)
+      "maDiff": round(ma_diff_pct, 2),
+      "mddPct": round(mdd_pct, 2),
+      "rsi": round(rsi, 1),
+      "boxPos": round(box_pos, 3),
+  }
+
+
+def _kospi_item_from_naver(display_ticker, name, unit_prefix, unit_suffix, prev_item, min_asof):
+  """야후 ^KS11 이 과거 응답·실패일 때 네이버 금융 일봉으로 카드를 만듭니다."""
+  closes_series = kospi_fallback_closes()
+  if closes_series is None:
+    return None
+  alt_asof = str(closes_series.index[-1].date())
+  if _asof_regressed(alt_asof, {"asof": min_asof}):
+    print(
+        f"Warning: 네이버 코스피 종가 {alt_asof} 도 직전 {min_asof} 보다 과거라"
+        " 보조 소스를 쓰지 않습니다."
+    )
+    return None
+  try:
+    item = _build_item(closes_series, display_ticker, name, unit_prefix, unit_suffix)
+  except Exception as e:
+    print(f"Warning: 네이버 코스피 지표 계산 실패: {e}")
+    return None
+  item["source"] = "naver"
+  STATUS.ok(display_ticker)
+  print(
+      f"Warning: {display_ticker} — 야후 ^KS11 대신 네이버 금융 종가({alt_asof})로"
+      " 계산했습니다."
+  )
+  return item
+
+
 def analyze_ticker(
     yf_ticker,
     display_ticker,
@@ -996,7 +1218,6 @@ def analyze_ticker(
         raise ValueError("Data insufficient or empty history")
 
       closes_series = _last_close(hist)
-      closes = closes_series.tolist()
       asof = str(closes_series.index[-1].date())
       # 역행 가드: 이미 반영된 날짜보다 과거 응답이면 직전 정상값을 유지합니다.
       if _asof_regressed(asof, {"asof": min_asof}):
@@ -1004,72 +1225,32 @@ def analyze_ticker(
             f"Warning: {display_ticker} 응답 날짜 {asof} 가 직전"
             f" {min_asof} 보다 과거라 갱신을 건너뜁니다."
         )
+        # 코스피는 네이버 금융 일봉으로 한 번 더 확인합니다(보조 소스도 역행이면 실패).
+        if yf_ticker == "^KS11":
+          fallback = _kospi_item_from_naver(
+              display_ticker, name, unit_prefix, unit_suffix, prev_item, min_asof
+          )
+          if fallback:
+            return fallback
         STATUS.fail(
             display_ticker, f"응답 날짜 {asof} 가 직전 {min_asof} 보다 과거"
         )
         return dict(prev_item) if prev_item else None
-      curr = closes[-1]
-      prev_1d = closes[-2] if len(closes) >= 2 else curr
-      prev_1w = closes[-6] if len(closes) >= 6 else closes[0]
-
-      chg1d = round(((curr - prev_1d) / prev_1d) * 100, 1)
-      chg1w = round(((curr - prev_1w) / prev_1w) * 100, 1)
-
-      ma200 = (
-          sum(closes[-200:]) / len(closes[-200:])
-          if len(closes) >= 200
-          else sum(closes) / len(closes)
-      )
-      high_1y = max(closes)
-      low_1y = min(closes)
-      # 1년 고점이 언제였는지(문구에 날짜를 병기해 기준 시점을 분명히 함)
-      high_date = str(
-          closes_series.index[max(range(len(closes)), key=lambda i: closes[i])].date()
-      )
-      rsi = calc_rsi(closes)
-
-      # 채점에 쓰는 원 지표를 그대로 담아 둡니다. 점수(s1~s4)는 main()에서 자산군별
-      # 기준을 붙여 매기므로, 시세 조회가 실패해 직전 스냅샷을 유지할 때도 같은
-      # 산식으로 다시 채점할 수 있습니다.
-      ma_diff_pct = ((curr - ma200) / ma200) * 100
-      mdd_pct = ((high_1y - curr) / high_1y) * 100
-      box_pos = (
-          (curr - low_1y) / (high_1y - low_1y) if high_1y != low_1y else 0.5
-      )
-
-      # 가격 포맷팅
-      if unit_suffix == "원":
-        price_val = curr * 100 if display_ticker == "JPY/KRW" else curr
-        price_str = f"{price_val:,.0f}원"
-      else:
-        price_str = (
-            f"{unit_prefix}{curr:,.1f}"
-            if curr < 1000
-            else f"{unit_prefix}{curr:,.0f}"
-        )
-
+      item = _build_item(closes_series, display_ticker, name, unit_prefix, unit_suffix)
       STATUS.ok(display_ticker)
-      return {
-          "ticker": display_ticker,
-          "name": name,
-          "price": price_str,
-          "chg1d": chg1d,
-          "chg1w": chg1w,
-          "asof": asof,
-          "raw_price": curr,
-          # 1년 고점 대비 할인율: '국장 vs 미장' 상대 비교에 쓴 뒤 저장 전 제거합니다.
-          "raw_mdd": round(mdd_pct, 2),
-          "raw_high_date": high_date,
-          # 점수 재계산용 원 지표(모달 설명·검증에도 그대로 쓸 수 있습니다)
-          "maDiff": round(ma_diff_pct, 2),
-          "mddPct": round(mdd_pct, 2),
-          "rsi": round(rsi, 1),
-          "boxPos": round(box_pos, 3),
-      }
+      return item
     except Exception as e:
       print(f"Error on {display_ticker} (attempt {attempt}/{max_retries}): {e}")
       if attempt < max_retries:
         time.sleep(1.5 * attempt)
+
+  # 모든 재시도 실패 — 코스피는 네이버 금융 보조 소스로 한 번 더 시도합니다.
+  if yf_ticker == "^KS11":
+    fallback = _kospi_item_from_naver(
+        display_ticker, name, unit_prefix, unit_suffix, prev_item, min_asof
+    )
+    if fallback:
+      return fallback
 
   # 모든 재시도 실패 시 직전 정상 데이터가 있으면 유지 (종목 누락 방지)
   STATUS.fail(display_ticker, "시세 조회 실패 → 직전값 유지")

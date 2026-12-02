@@ -2,9 +2,19 @@
 Sayo-Radar — 6대 자산 바겐세일 신호등 (https://sayo-umber.vercel.app)
 
 ## 구성
-- `index.html` — 화면 전체(정적 HTML + 인라인 JS). 시세는 `data.json` 을 받아 그립니다.
+- `index.html` — 화면 뼈대(정적 HTML). 스크립트는 아래 두 파일로 분리했습니다(2026-12-02).
+- `app.js` — 화면 로직 전체. CSP `script-src 'self'` 를 쓰기 위해 인라인 스크립트·`onclick` 을 모두 이 파일로 옮겼습니다.
+- `sw-register.js` — 서비스 워커 등록·업데이트 배너.
 - `style.css` — **빌드해 둔 Tailwind CSS**. CDN 스크립트(`cdn.tailwindcss.com`, 약 400KB JS)를 쓰지 않아 첫 페인트가 빠릅니다.
 - `update_data.py` — GitHub Actions 가 하루 3회(07·16·23 KST) 실행해 `data.json` 을 갱신합니다.
+
+## 2026-12-02 수정
+- **코스피 보조 소스(네이버 금융)** — 야후 `^KS11` 이 캐시·지연 응답으로 **이미 반영된 날짜보다 과거**(12-02 00:57·08:38 실행에서 11-30)를 돌려주면 코스피 지수·변동성이 하루 종일 직전 값으로 고정되고 실패 배너가 떴습니다. 이제는 같은 실행 안에서 **네이버 금융 지수 일봉**(`api.stock.naver.com/.../index/KOSPI/day`, 키·가입 불필요)으로 한 번 더 받아 계산합니다.
+  - 기존 역행 가드는 그대로입니다: 보조 소스도 직전 스냅샷보다 과거면 쓰지 않고 직전값을 유지합니다.
+  - 한국장 마감(15:30 KST) 전 당일 일봉은 확정 종가로 쓰지 않습니다(`kr_daily_bar_confirmed`, 미국장 `us_daily_bar_confirmed` 와 같은 기준).
+  - 보조 소스로 계산한 값에는 `"source": "naver"` 를 남깁니다. `tests/test_update_data.py` 통과.
+- **preload 경고 제거** — `<link rel="preload" as="fetch">` 가 스크립트의 `fetch()` 와 mode/credentials 가 맞지 않아 쓰이지 않으면서 콘솔 경고만 남겨, preload 를 걷어냈습니다(화면 스크립트가 바로 받음).
+- **CSP `script-src 'self'`** — 인라인 스크립트 2개를 `app.js`·`sw-register.js` 로, 인라인 `onclick` 7곳을 `addEventListener` 로 옮기고 `script-src` 에서 `'unsafe-inline'` 을 뺐습니다(style 은 그대로). `sw.js` 캐시 `v5`.
 
 ## 점수 기준 (2026-11-26 개편)
 - 신호등: **80점 이상 🟢 지금 사요 / 40~79점 🟡 나눠 사요 / 40점 미만 🔴 참아 봐요** (`index.html` 의 `GREEN_MIN = 80`, `getSignalInfo`).

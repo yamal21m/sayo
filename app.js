@@ -1,0 +1,1496 @@
+let currentPeriod = '1D';          // 전역 기간 상태: '1D' | '1W' (레이더·서랍·모달 공통)
+let selectedCatId = null;
+let greensOnly = false;            // '지금 사요!만 모아보기' 토글 상태
+const GREEN_MIN = 80;             // 🟢 '지금 사요!' 커트라인(점) — 범례·필터·모달이 모두 이 값을 쒤니다
+let drawerMode = null;             // null | { kind: 'cat', catId } | { kind: 'greens' }
+let modalTicker = null;            // 모달에 열려 있는 종목
+
+// data.json 을 받기 전에는 임시 샘플 수치를 절대 그리지 않습니다.
+//   (예전엔 하드코딩된 옛날 시세가 실제 시세처럼 2~3초 노출됐음)
+//   카테고리 이름만 미리 잡아 두고 값은 불러온 뒤에 채웁니다.
+let appData = null;
+let dataState = 'loading'; // loading | ready | error
+
+// ── 문자열·수치 안전 도우미 ─────────────────────────────────────────
+//  data.json 값은 자동 파이프라인 산출물이지만, HTML 로 넣기 전에는 항상 이스케이프합니다.
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function escAttr(v) { return esc(v); }
+function num(v, fallback) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+const CATEGORY_SHELL = [
+  { id: 'bonds', icon: '💵', name: '채권 · 환율' },
+  { id: 'metals', icon: '🥈', name: '귀금속 (금·은)' },
+  { id: 'reits', icon: '🏢', name: '부동산 리츠' },
+  { id: 'commodities', icon: '🛢️', name: '원자재 (유가·구리)' },
+  { id: 'stocks', icon: '📈', name: '주식 (미·한)' },
+  { id: 'crypto', icon: '🪙', name: '크립토 (코인)' }
+];
+
+function setText(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Lucian 공통 도우미 — 움직임 줄이기 설정을 모든 모션에서 존중합니다
+// ─────────────────────────────────────────────────────────────
+function prefersReducedMotion() {
+  try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+}
+
+// #098 자리마다 굴러가는 실시간 지표
+//   이전 값에서 목표 값까지 ease-out 으로 차오릅니다. 첫 렌더는 0 에서 시작합니다.
+function rollNumber(el, to, opts) {
+  if (!el) return;
+  const target = Number(to);
+  if (!isFinite(target)) return;
+  const o = opts || {};
+  const fmt = o.format || function (v) { return String(Math.round(v)); };
+  const from = (typeof o.from === 'number' && isFinite(o.from)) ? o.from : (el._rollValue != null ? el._rollValue : 0);
+  el._rollValue = target;
+  if (el._rollRaf) { cancelAnimationFrame(el._rollRaf); el._rollRaf = 0; }
+  const dur = prefersReducedMotion() ? 0 : (o.duration || 640);
+  if (!dur || Math.abs(target - from) < 1e-9) { el.textContent = fmt(target); return; }
+  const start = performance.now();
+  function tick(now) {
+    // rAF 타임스탬프가 시작 시각보다 조금 이르면 t 가 음수가 되어 첫 프레임에 -1 이 스칠 수 있어 0 으로 자릅니다
+    const t = Math.min(1, Math.max(0, (now - start) / dur));
+    const e = 1 - Math.pow(1 - t, 3);
+    el.textContent = fmt(from + (target - from) * e);
+    if (t < 1) el._rollRaf = requestAnimationFrame(tick);
+    else { el.textContent = fmt(target); el._rollRaf = 0; }
+  }
+  el._rollRaf = requestAnimationFrame(tick);
+}
+
+// #228 커서 빛이 번지는 카드 테두리 — 문서 전체 커서 위치를 카드마다 상자 기준 좌표론 변환
+const spot = { x: -500, y: -500, o: 0, target: 0, raf: 0, last: 0, movedAt: 0 };
+function spotPaint() {
+  const cards = document.querySelectorAll('.spot');
+  // 읽기(레이아웃)를 먼저 모두 끝낸 뒤 쓰기(스타일)를 해야 프레임마다 재배치가 한 번만 일어납니다
+  const rects = new Array(cards.length);
+  for (let i = 0; i < cards.length; i++) rects[i] = cards[i].getBoundingClientRect();
+  const oText = spot.o.toFixed(3);
+  for (let i = 0; i < cards.length; i++) {
+    const el = cards[i];
+    const r = rects[i];
+    if (r.width === 0 || r.bottom < -80 || r.top > window.innerHeight + 80) continue;
+    el.style.setProperty('--cx', (spot.x - r.left).toFixed(1) + 'px');
+    el.style.setProperty('--cy', (spot.y - r.top).toFixed(1) + 'px');
+    el.style.setProperty('--o', oText);
+  }
+}
+function spotFrame(now) {
+  spot.raf = 0;
+  const dt = Math.min(0.05, Math.max(0, (now - spot.last) / 1000));
+  spot.last = now;
+  const rate = spot.target ? 9 : 2.6;
+  spot.o += (spot.target - spot.o) * (prefersReducedMotion() ? 1 : Math.min(1, dt * rate));
+  spotPaint();
+  if (Math.abs(spot.target - spot.o) > 0.004 || (now - spot.movedAt) < 140) spot.raf = requestAnimationFrame(spotFrame);
+}
+function spotKick() {
+  if (spot.raf) return;
+  spot.last = performance.now();
+  spot.raf = requestAnimationFrame(spotFrame);
+}
+// 호버가 없는 터치 기기(hover: none)에서는 스포트라이트를 아예 켜지 않습니다
+const spotPointerQuery = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+document.addEventListener('pointermove', function (e) {
+  if (spotPointerQuery && !spotPointerQuery.matches) return;
+  if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+  spot.x = e.clientX;
+  spot.y = e.clientY;
+  spot.target = 1;
+  spot.movedAt = performance.now();
+  spotKick();
+}, { passive: true });
+document.addEventListener('pointerleave', function () { spot.target = 0; spotKick(); });
+window.addEventListener('blur', function () { spot.target = 0; spotKick(); });
+
+// 로딩 중 스켈레톤 (실제 시세처럼 보이는 숫자는 하나도 없음)
+function renderLoading() {
+  dataState = 'loading';
+  setText('update-time', '시세 스냅샷 불러오는 중…');
+  const top = document.getElementById('top-summary');
+  if (top) top.innerHTML = '<span class="text-slate-400 font-semibold">오늘 가장 싼 자산을 계산하는 중입니다…</span>';
+  const pills = document.getElementById('mover-pills');
+  if (pills) pills.innerHTML = '<span class="text-slate-500 font-semibold">가격 데이터를 불러오는 중…</span>';
+  const grid = document.getElementById('category-grid');
+  if (grid) {
+    grid.innerHTML = CATEGORY_SHELL.map(c => `
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-left flex flex-col justify-between h-32 animate-pulse">
+        <div class="text-sm font-bold text-slate-300">${c.icon} ${c.name}</div>
+        <div class="h-7 w-16 bg-slate-800 rounded my-1"></div>
+        <div class="h-6 w-24 bg-slate-800 rounded-full"></div>
+      </div>`).join('');
+  }
+  const ratios = document.getElementById('ratios-list');
+  if (ratios) {
+    ratios.innerHTML = Array.from({ length: 6 }).map(() => `
+      <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3 animate-pulse">
+        <div class="flex items-center justify-between mb-2">
+          <div class="h-2.5 w-8 bg-slate-800 rounded"></div>
+          <div class="h-2.5 w-16 bg-slate-800 rounded-full"></div>
+          <div class="h-2.5 w-8 bg-slate-800 rounded"></div>
+        </div>
+        <div class="h-2.5 w-full bg-slate-800 rounded-full"></div>
+        <div class="h-2 w-2/3 bg-slate-800 rounded mt-2"></div>
+      </div>`).join('');
+  }
+}
+
+// data.json 을 끝내 받지 못했을 때: 가짜 수치 대신 분명한 실패 안내
+function renderLoadError() {
+  dataState = 'error';
+  setText('update-time', '데이터 불러오기 실패');
+  const top = document.getElementById('top-summary');
+  if (top) top.innerHTML = '<span class="text-rose-300 font-bold">시세 데이터를 불러오지 못했습니다.</span> <span class="text-slate-400">잠시 후 새로고침해 주세요.</span>';
+  const pills = document.getElementById('mover-pills');
+  if (pills) pills.innerHTML = '<button type="button" data-retry="1" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1 rounded-full font-bold transition">🔄 다시 불러오기</button>';
+  const grid = document.getElementById('category-grid');
+  if (grid) {
+    grid.innerHTML = `
+      <div class="col-span-2 sm:col-span-3 bg-slate-900 border border-rose-500/40 rounded-2xl p-6 text-center">
+        <div class="text-sm font-bold text-rose-300 mb-1">시세 데이터( data.json )를 받지 못했습니다</div>
+        <p class="text-xs text-slate-400">자동 갱신은 하루 3번(07·16·23시 KST) 돌고 있습니다. 잠시 뒤 다시 열어 주세요.</p>
+        <button type="button" data-retry="1" class="mt-3 text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg">다시 불러오기</button>
+      </div>`;
+  }
+  const ratios = document.getElementById('ratios-list');
+  if (ratios) ratios.innerHTML = '<p class="text-xs text-slate-500">데이터를 받지 못해 표시할 수 없습니다.</p>';
+}
+
+function getSignalInfo(score) {
+  if (score >= 80) return { label: "🟢 지금 사요!", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", textCls: "text-emerald-400" };
+  if (score >= 40) return { label: "🟡 나눠 사요", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", textCls: "text-amber-400" };
+  return { label: "🔴 참아 봐요!", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", textCls: "text-rose-400" };
+}
+
+// data.json 의 updatedAt 은 KST 로 만들어진 문자열입니다. 'KST' 를 붙여 기준 시각을 분명히 하고,
+// 이는 시세·지표 스냅샷 파일이 만들어진 시각임을 '시세 스냅샷' 으로 명시합니다.
+function updatedAtClock(raw) {
+  if (!raw) return null;
+  let t = String(raw).replace(/\s*업데이트\s*$/, '').trim();
+  if (!t) return null;
+  if (!/KST/i.test(t)) t += ' KST';
+  return t;
+}
+
+function formatUpdatedAt(raw) {
+  const t = updatedAtClock(raw);
+  return t ? '시세 스냅샷 ' + t : '시세 스냅샷 시각 정보 없음';
+}
+
+// '2026.11.23 07:39' (KST 문자열) → epoch ms. 형식이 다르면 null.
+function parseUpdatedAt(raw) {
+  const m = String(raw || '').match(/(\d{4})\.(\d{2})\.(\d{2})\s+(\d{2}):(\d{2})/);
+  if (!m) return null;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5])) - 9 * 3600 * 1000;
+}
+
+// 스냅샷이 9시간 이상 지났으면 '· N시간 전' (하루를 넘으면 'N일 M시간 전'), 아니면 null
+//   하루 3회(07·16·23시) 갱신이라 정상 지연(최대 8시간)은 경고로 띄우지 않습니다.
+function snapshotAgeText(raw) {
+  // data.json 이 epoch ms(updatedAtTs)를 주면 그 값을 우선 — 기기 시계 오차는 9시간 고정 보정으로 완화합니다.
+  let ts = appData && Number.isFinite(Number(appData.updatedAtTs)) ? Number(appData.updatedAtTs) : parseUpdatedAt(raw);
+  if (ts == null) return null;
+  let hours = Math.floor((Date.now() - ts) / 3600000);
+  if (!Number.isFinite(hours)) return null;
+  hours = Math.max(0, Math.min(hours, 24 * 365));   // 음수·과대 값 클램프
+  if (hours < 9) return null;
+  if (hours >= 24) return '· ' + Math.floor(hours / 24) + '일 ' + (hours % 24) + '시간 전';
+  return '· ' + hours + '시간 전';
+}
+
+function renderSnapshotAge() {
+  const el = document.getElementById('update-age');
+  if (!el) return;
+  const text = appData ? snapshotAgeText(appData.updatedAt) : null;
+  if (text) {
+    el.textContent = text;
+    el.classList.remove('hidden');
+  } else {
+    el.textContent = '';
+    el.classList.add('hidden');
+  }
+}
+
+// '2026-11-20' → '11/20 종가' (목록·카드의 asof 표기 통일)
+function asofLabel(asof, suffix) {
+  if (asof == null || asof === '') return '기준일 미상';
+  const m = String(asof).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return '기준일 미상';   // 낯선 형식은 원문을 그대로 붙이지 않고 통일
+  return Number(m[2]) + '/' + Number(m[3]) + (suffix === false ? '' : ' 종가');
+}
+
+// 크립토는 24시간 거래라 '종가'라는 표현이 맞지 않습니다 (야후의 마지막 관측 시점 기준)
+function isRoundTheClock(it) {
+  return !!(it && (it.catId === 'crypto' || String(it.catName || '').indexOf('크립토') === 0));
+}
+
+// 행의 종가 라벨은 '가격의 기준일'임을 명시 (등락률 기간은 따로 붙입니다)
+function priceBasisLabel(it) {
+  const date = asofLabel(it && it.asof, false);
+  if (date === '기준일 미상') return '가격 기준 미상';
+  return isRoundTheClock(it) ? '가격 기준 ' + date + ' · 야후 기준' : '가격 기준 ' + asofLabel(it.asof);
+}
+
+// KST 기준 'HH:MM' (보는 사람의 기기 시간대와 무관하게 통일)
+function hhmm(ts) {
+  const d = new Date(Number(ts) + 9 * 60 * 60 * 1000);
+  return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+}
+
+// 등락률 표기 통일 — 0 도 '0.0%' 로 (0% 로 툭 끊겨 보이지 않게)
+function pct1(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return '—';
+  return (n > 0 ? '+' : '') + n.toFixed(1) + '%';
+}
+
+function getAllItems() {
+  const list = [];
+  appData.categories.forEach(c => {
+    c.items.forEach(it => list.push({ ...it, catId: c.id, catName: c.name, catIcon: c.icon }));
+  });
+  return list;
+}
+
+// data.json 의 status.degraded — 일부 소스가 실패해 직전 값을 유지한 상태를 숨기지 않고 알립니다.
+function renderStatus() {
+  const el = document.getElementById('degraded-banner');
+  const title = document.getElementById('degraded-title');
+  const detail = document.getElementById('degraded-detail');
+  if (!el || !title || !detail) return;
+  const st = (appData && appData.status) || null;
+  const failed = st && Array.isArray(st.failed) ? st.failed.filter(Boolean) : [];
+  if (!st || !st.degraded || !failed.length) {
+    el.classList.add('hidden');
+    return;
+  }
+  const total = st.sources && Number(st.sources.total) ? Number(st.sources.total) : null;
+  const shown = failed.slice(0, 8).join(' · ');
+  const more = failed.length > 8 ? ' 외 ' + (failed.length - 8) + '개' : '';
+  title.textContent = total
+    ? '일부 데이터가 갱신되지 않았습니다 · 실패 ' + failed.length + '/' + total + ' 소스'
+    : '일부 데이터가 갱신되지 않았습니다';
+  detail.textContent = shown + more + ' — 해당 항목은 직전 스냅샷 값을 그대로 보여 줍니다.';
+  el.classList.remove('hidden');
+}
+
+function renderAll() {
+  if (!appData || !Array.isArray(appData.categories) || !appData.categories.length) return;
+  const updatedText = formatUpdatedAt(appData.updatedAt);
+  document.getElementById('update-time').textContent = updatedText;
+  renderSnapshotAge();
+  renderStatus();
+  const footerUpdated = document.getElementById('footer-updated');
+  if (footerUpdated) {
+    const clock = updatedAtClock(appData.updatedAt);
+    footerUpdated.textContent = clock ? clock + ' 기준' : updatedText;
+  }
+
+  // 최상단 TOP 2 저평가 자산 자동 추출 (받은 종목이 1개뿐이어도 문구가 로딩 상태로 남지 않게)
+  const sortedByScore = getAllItems().sort((a, b) => b.score - a.score);
+  const topEl = document.getElementById('top-summary');
+  if (topEl) {
+    if (sortedByScore.length >= 2) {
+      topEl.innerHTML =
+        `오늘 가장 싼 자산: <span class="text-emerald-400 font-extrabold">${esc(sortedByScore[0].name)}(${esc(sortedByScore[0].score)}점)</span> · <span class="text-emerald-400 font-extrabold">${esc(sortedByScore[1].name)}(${esc(sortedByScore[1].score)}점)</span>`;
+    } else if (sortedByScore.length === 1) {
+      topEl.innerHTML =
+        `오늘 가장 싼 자산: <span class="text-emerald-400 font-extrabold">${esc(sortedByScore[0].name)}(${esc(sortedByScore[0].score)}점)</span>`;
+    } else {
+      topEl.innerHTML = '<span class="text-amber-300 font-bold">지금은 표시할 종목 데이터가 없습니다.</span>';
+    }
+  }
+
+  renderMovers();
+  renderCategories();
+  renderRatios();
+  renderMarket();
+  renderUsFng();
+  renderLevelCards();
+}
+
+// #039 알약 인디케이터를 선택된 탭 자리로 미끄러뜨립니다
+function movePeriodPill() {
+  const pill = document.getElementById('period-pill');
+  const active = document.getElementById(currentPeriod === '1D' ? 'btn-1d' : 'btn-1w');
+  if (!pill || !active || !active.offsetWidth) return;
+  pill.style.width = active.offsetWidth + 'px';
+  pill.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+}
+
+function setPeriod(p) {
+  currentPeriod = p;
+  const isDay = p === '1D';
+  [['btn-1d', isDay], ['btn-1w', !isDay]].forEach(function (pair) {
+    const b = document.getElementById(pair[0]);
+    if (!b) return;
+    b.classList.toggle('is-active', pair[1]);
+    b.setAttribute('aria-selected', pair[1] ? 'true' : 'false');
+  });
+  movePeriodPill();
+  renderMovers();
+  // 열려 있는 서랍·모달도 같은 기간으로 다시 그립니다 (반쪽 토글 방지)
+  renderDrawer();
+  if (modalTicker && isModalOpen()) renderModal(modalTicker);
+}
+
+function renderMovers() {
+  const key = currentPeriod === '1D' ? 'chg1d' : 'chg1w';
+  const word = currentPeriod === '1D' ? '오늘' : '이번 주';
+  const all = getAllItems();
+  const drops = [...all].sort((a, b) => a[key] - b[key]).slice(0, 3);
+  const rises = [...all].sort((a, b) => b[key] - a[key]).slice(0, 2);
+
+  let html = `<span class="font-bold text-sky-400 mr-1">💧 ${word} 세일 속보:</span>`;
+  drops.forEach(d => {
+    html += `<button type="button" data-ticker="${escAttr(d.ticker)}" class="bg-sky-950/80 hover:bg-sky-900 border border-sky-500/40 text-sky-200 px-2.5 py-1 rounded-full font-semibold transition">${esc(d.ticker)} ${esc(pct1(d[key]))} <span class="text-sky-300/70 font-normal">· ${esc(d.score)}점</span></button>`;
+  });
+  // 등락만으로 '과열'을 단정하지 않습니다 (점수와 모순되던 문구 수정). 라벨 + 점수 병기.
+  html += `<span class="font-bold text-rose-400 ml-2 mr-1">🔥 ${word} 상승 상위:</span>`;
+  rises.forEach(r => {
+    html += `<button type="button" data-ticker="${escAttr(r.ticker)}" class="bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-200 px-2.5 py-1 rounded-full font-semibold transition">${esc(r.ticker)} ${esc(pct1(r[key]))} <span class="text-rose-300/70 font-normal">· ${esc(r.score)}점</span></button>`;
+  });
+  html += `<span class="text-[10px] text-slate-500 self-center">등락률 순위(점수와 별개) · 점수는 100점 만점 매수 매력도</span>`;
+  document.getElementById('mover-pills').innerHTML = html;
+}
+
+const scoreMemo = new Map();   // 카드가 다시 그려져도 점수가 0부터 다시 돌지 않도록 이전 값을 기억
+
+function renderCategories() {
+  if (!appData) return;
+  const grid = document.getElementById('category-grid');
+  let html = '';
+  const cats = appData.categories.filter(cat => !greensOnly || cat.items.some(i => i.score >= GREEN_MIN));
+  cats.forEach(cat => {
+    const avgScore = cat.items.length
+      ? Math.round(cat.items.reduce((s, i) => s + i.score, 0) / cat.items.length)
+      : 0;
+    const sig = getSignalInfo(avgScore);
+    const greens = cat.items.filter(i => i.score >= GREEN_MIN).length;
+    const activeBorder = selectedCatId === cat.id ? 'border-sky-400 ring-2 ring-sky-400/30' : 'border-slate-800';
+    html += `
+      <button type="button" data-cat-id="${escAttr(cat.id)}" class="spot card-hover bg-slate-900 border ${activeBorder} rounded-2xl p-4 text-left flex flex-col justify-between h-32">
+        <div class="text-sm font-bold text-slate-200"><span aria-hidden="true">${esc(cat.icon)}</span> ${esc(cat.name)}${greensOnly ? ` <span class="text-[10px] font-bold text-emerald-400" title="이 카테고리의 80점 이상(지금 사요) 종목 ${greens}개">🟢 ${greens}종목</span>` : ''}</div>
+        <div class="text-3xl font-extrabold ${sig.textCls} my-1"><span class="cat-score" data-roll data-cat="${cat.id}" data-score="${avgScore}">0</span><span class="text-sm font-normal text-slate-400">점</span><span class="text-[10px] font-normal text-slate-500 ml-1">평균</span></div>
+        <div><span class="text-xs font-extrabold px-2.5 py-1 rounded-full border ${sig.cls}">${sig.label}</span></div>
+      </button>
+    `;
+  });
+  if (!cats.length) {
+    html = `<div class="col-span-2 sm:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">지금은 80점 이상인 자산이 없습니다. 전체 보기로 돌아가 점수를 확인해 보세요.</div>`;
+  }
+  grid.innerHTML = html;
+
+  // 카드 점수 롤링 (첫 렌더는 0 → 실제 점수, 이후 재렌더는 이전 값 → 새 값)
+  grid.querySelectorAll('.cat-score').forEach(el => {
+    const to = Number(el.dataset.score);
+    const from = scoreMemo.has(el.dataset.cat) ? scoreMemo.get(el.dataset.cat) : 0;
+    scoreMemo.set(el.dataset.cat, to);
+    rollNumber(el, to, { from: from });
+  });
+
+  // 필터가 실제로 걸렸는지 한 줄로 보여 줍니다
+  const status = document.getElementById('filter-status');
+  if (status) {
+    if (greensOnly) {
+      const greensCount = getAllItems().filter(i => i.score >= GREEN_MIN).length;
+      status.textContent = `필터 적용 중 — 80점 이상 종목이 있는 카테고리 ${cats.length}개 (전체 ${appData.categories.length}개) · 해당 종목 ${greensCount}개 · 🟢 N = 해당 카테고리 80점↑ 종목 수`;
+      status.classList.remove('hidden');
+    } else {
+      status.classList.add('hidden');
+    }
+  }
+}
+
+function openCategory(catId) {
+  if (!appData) return;
+  selectedCatId = catId;
+  drawerMode = { kind: 'cat', catId: catId };
+  renderCategories();
+  const cat = appData.categories.find(c => c.id === catId);
+  if (!cat) return;
+  renderDrawer();
+  setDrawerOpen(true);
+  document.getElementById('drawer-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  syncRadarBtn();
+}
+
+// ⚡ 이상 징후 레이더 제목 버튼: 현재 기간의 등락률 순위 전체를 서랍으로 엽니다
+function openMoversDrawer() {
+  if (!appData) return;
+  selectedCatId = null;
+  drawerMode = { kind: 'movers' };
+  renderCategories();
+  renderDrawer();
+  setDrawerOpen(true);
+  document.getElementById('drawer-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  syncRadarBtn();
+}
+
+// 서랍 열람 상태 (열림/닫힘 트랜지션 + 화면 .hidden 유지)
+let drawerOpen = false;
+function setDrawerOpen(open) {
+  const el = document.getElementById('drawer-section');
+  if (!el) return;
+  drawerOpen = !!open;
+  clearTimeout(el._drawerTimer);
+  if (open) {
+    if (!el.classList.contains('hidden') && el.classList.contains('is-open')) return;   // 이미 열려 있음
+    el.classList.remove('hidden');
+    const target = el.scrollHeight;
+    el.style.maxHeight = '0px';
+    requestAnimationFrame(function () {
+      el.classList.add('is-open');
+      requestAnimationFrame(function () { el.style.maxHeight = target + 'px'; });
+    });
+    el._drawerTimer = setTimeout(function () { el.style.maxHeight = 'none'; }, 520);
+  } else {
+    if (!el.classList.contains('is-open')) {
+      el.classList.add('hidden');
+      el.style.maxHeight = '';
+      return;
+    }
+    el.style.maxHeight = el.scrollHeight + 'px';
+    requestAnimationFrame(function () {
+      el.classList.remove('is-open');
+      el.style.maxHeight = '0px';
+    });
+    el._drawerTimer = setTimeout(function () {
+      el.classList.add('hidden');
+      el.style.maxHeight = '';
+    }, 460);
+  }
+}
+
+// 레이더 버튼의 aria-expanded 를 현재 서랍 상태와 맞춥니다
+function syncRadarBtn() {
+  const btn = document.getElementById('movers-btn');
+  if (!btn) return;
+  const open = !!(drawerMode && drawerMode.kind === 'movers' && drawerOpen);
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+// '지금 사요!'만 모아보기: 카테고리 카드까지 실제로 걸러내고, 다시 누르면 전체 보기로 복귀합니다.
+function filterGreenOnly() {
+  if (!appData) return;
+  greensOnly = !greensOnly;
+  selectedCatId = null;
+  const btn = document.getElementById('filter-btn');
+  if (btn) {
+    btn.textContent = greensOnly ? "↩ 전체 자산 보기" : "🟢 '지금 사요!'만 모아보기";
+    btn.setAttribute('aria-pressed', greensOnly ? 'true' : 'false');
+    btn.className = greensOnly
+      ? "text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/60 px-3 py-1.5 rounded-lg transition self-start sm:self-auto"
+      : "text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg transition self-start sm:self-auto";
+  }
+  renderCategories();
+  if (greensOnly) {
+    drawerMode = { kind: 'greens' };
+    renderDrawer();
+    setDrawerOpen(true);
+    document.getElementById('drawer-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } else {
+    drawerMode = null;
+    setDrawerOpen(false);
+  }
+  syncRadarBtn();
+}
+
+// 서랍은 drawerMode + currentPeriod 를 읽어서 그립니다 (기간 토글 시 같이 갱신됨)
+function renderDrawer() {
+  if (!drawerMode || !appData) return;
+  const periodBadge = `<span class="ml-1.5 align-middle text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">${currentPeriod}</span>`;
+  let items = [];
+  let title = '';
+  if (drawerMode.kind === 'greens') {
+    items = getAllItems().filter(i => i.score >= GREEN_MIN).sort((a, b) => b.score - a.score);
+    title = `🟢 전 자산 '지금 사요!' (80점 이상) ${items.length}종목`;
+  } else if (drawerMode.kind === 'movers') {
+    const key = currentPeriod === '1D' ? 'chg1d' : 'chg1w';
+    items = getAllItems().sort((a, b) => b[key] - a[key]);
+    const word = currentPeriod === '1D' ? '오늘' : '이번 주';
+    title = `⚡ ${word} 등락률 전체 ${items.length}종목`;
+  } else {
+    const cat = appData.categories.find(c => c.id === drawerMode.catId);
+    if (!cat) return;
+    // 카테고리 서랍도 전역/그린 목록과 같은 기준(점수 내림차순)으로 정렬하고,
+    // 행 라벨(크립토 '야후 기준')을 위해 카테고리 정보를 함께 싣습니다.
+    items = [...cat.items]
+      .sort((a, b) => b.score - a.score)
+      .map(it => Object.assign({}, it, { catId: cat.id, catName: cat.name, catIcon: cat.icon }));
+    title = `${cat.icon} ${cat.name} 세부 종목`;
+  }
+  document.getElementById('drawer-title').innerHTML = esc(title) + ' ' + periodBadge;
+  const note = document.getElementById('drawer-note');
+  if (note) {
+    const word = currentPeriod === '1D' ? '오늘' : '이번 주';
+    note.innerHTML = drawerMode.kind === 'movers'
+      ? `👇 <span class="font-bold text-slate-300">${word}(${currentPeriod}) 등락률 순위</span>(점수와 별개) · 종목을 누르면 100점 만점 채점 근거가 뜨고, 행의 날짜는 등락률을 잡은 가격의 종가입니다.`
+      : `👇 종목을 한 번 더 누르면 100점 만점 채점 근거가 뜹니다 · 등락률은 <span class="font-bold text-slate-300">${word}(${currentPeriod})</span> 기준`;
+  }
+  document.getElementById('drawer-list').innerHTML = drawerItemsHtml(items, drawerMode.kind === 'movers');
+}
+
+function drawerItemsHtml(items, withRank) {
+  const key = currentPeriod === '1D' ? 'chg1d' : 'chg1w';
+  let html = '';
+  items.forEach((it, idx) => {
+    const sig = getSignalInfo(it.score);
+    const chg = Number(it[key]);
+    const chgColor = chg < 0 ? 'text-sky-400' : (chg > 0 ? 'text-rose-400' : 'text-slate-400');
+    const rank = withRank ? `<span class="text-[10px] font-bold text-slate-500 mr-1">${idx + 1}.</span>` : '';
+    html += `
+      <button type="button" data-ticker="${escAttr(it.ticker)}" class="w-full text-left cursor-pointer bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 transition">
+        <div class="min-w-0 sm:flex-1">
+          <div class="truncate">${rank}<span class="font-extrabold text-white text-sm">${esc(it.ticker)}</span><span class="text-xs text-slate-400 ml-1.5">${esc(it.name)}</span></div>
+          <div class="text-[10px] text-slate-500 mt-0.5">${priceBasisLabel(it)}<span class="text-slate-600"> · </span>등락 ${currentPeriod}</div>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
+          <span class="text-xs text-slate-300 whitespace-nowrap">${esc(it.price)}</span>
+          <span class="text-xs font-bold ${chgColor} whitespace-nowrap">${esc(pct1(chg))}<span class="ml-1 text-[9px] font-extrabold px-1 py-0.5 rounded bg-slate-800 text-slate-400 align-middle">${currentPeriod}</span></span>
+          <span class="text-sm font-extrabold ${sig.textCls} whitespace-nowrap">${esc(it.score)}점</span>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full border whitespace-nowrap ${sig.cls}">${sig.label}</span>
+        </div>
+      </button>
+    `;
+  });
+  return html;
+}
+
+function closeDrawer() {
+  selectedCatId = null;
+  drawerMode = null;
+  renderCategories();
+  setDrawerOpen(false);
+  syncRadarBtn();
+}
+
+const RATIO_TONE = {
+  strong: { bar: 'bg-emerald-400', text: 'text-emerald-300', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' },
+  mid:    { bar: 'bg-sky-400',     text: 'text-sky-300',     badge: 'bg-sky-500/15 text-sky-300 border-sky-500/40' },
+  weak:   { bar: 'bg-amber-400',   text: 'text-amber-300',   badge: 'bg-amber-500/15 text-amber-300 border-amber-500/40' },
+  flat:   { bar: 'bg-slate-500',   text: 'text-slate-300',   badge: 'bg-slate-700/50 text-slate-300 border-slate-600' }
+};
+
+// 우위 강도 색 구분: 80%+ 진한 에메랄드 / 65~79 하늘색 / 55~64 호박색 / 그 미만 중립
+function ratioTone(pct) {
+  if (pct >= 80) return RATIO_TONE.strong;
+  if (pct >= 65) return RATIO_TONE.mid;
+  if (pct >= 55) return RATIO_TONE.weak;
+  return RATIO_TONE.flat;
+}
+
+function renderRatios() {
+  const list = document.getElementById('ratios-list');
+  if (!list) return;
+  if (!appData || !Array.isArray(appData.ratios) || !appData.ratios.length) {
+    list.innerHTML = '<p class="text-xs text-slate-500">비교 데이터를 받지 못했습니다.</p>';
+    return;
+  }
+  list.innerHTML = appData.ratios.map(r => {
+    // pct 는 우위 퍼센트(50~100) — 문구와 막대가 같은 산식이 되도록 0~100 으로만 잘라 쓥니다
+    const pct = Math.max(0, Math.min(100, num(r.pct, 50)));
+    const tone = ratioTone(pct);
+    const leftWins = r.winnerSide === 'left';
+    // 중앙(50%)에서 우세 쪽으로 얼마나 쏠리는지: 우위 강도만큼 반쪽 트랙을 채움 (트랙 밖으로 넘지 않게)
+    const fill = Math.max(4, Math.min(50, ((pct - 50) / 45) * 50)).toFixed(1);
+    return `
+      <div class="spot bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 mb-2">
+          <span class="text-[11px] font-bold truncate ${leftWins ? tone.text : 'text-slate-500'}">${esc(r.left)}</span>
+          <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border whitespace-nowrap ${tone.badge}">${esc(r.winner)}</span>
+          <span class="text-[11px] font-bold truncate text-right ${leftWins ? 'text-slate-500' : tone.text}">${esc(r.right)}</span>
+        </div>
+        <div class="relative h-2.5 rounded-full bg-slate-800/90 overflow-hidden">
+          <div class="absolute inset-y-0 left-1/2 w-px bg-slate-600"></div>
+          <div class="absolute inset-y-0 rounded-full ${tone.bar} ratio-fill" data-fill="${fill}" style="${leftWins ? 'right:50%' : 'left:50%'};width:0%"></div>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1.5 leading-snug">${esc(r.desc)}</p>
+      </div>
+    `;
+  }).join('');
+
+  // 시소 게이지 막대를 중앙(0)에서 우세 폭으로 차오르게 — 카드마다 살짝 시차를 둡니다
+  list.querySelectorAll('.ratio-fill').forEach(function (el, i) {
+    el.style.transitionDelay = (i * 45) + 'ms';
+    requestAnimationFrame(function () { el.style.width = el.dataset.fill + '%'; });
+  });
+}
+
+function isModalOpen() {
+  const el = document.getElementById('score-modal');
+  return !!el && el.classList.contains('is-open');
+}
+
+function openModal(ticker) {
+  modalTicker = ticker;
+  const el = document.getElementById('score-modal');
+  modalFocusBefore = document.activeElement;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-labelledby', 'modal-name');
+  el.classList.add('is-open');
+  el.setAttribute('aria-hidden', 'false');
+  el.scrollTop = 0;
+  document.body.style.overflow = 'hidden';   // 배경 스크롤 잠금
+  renderModal(ticker);
+  const first = el.querySelector('button, [href], [tabindex]:not([tabindex="-1"])');
+  if (first) first.focus({ preventScroll: true });
+}
+
+let modalFocusBefore = null;
+
+// ─────────────────────────────────────────────────────────────
+// #154 역량을 포개는 다각형 — 4축(200일선·고점할인·RSI·1년박스·공포심리) 다이아몬드 레이더
+//   값은 각 지표의 배점 대비 비율(%), 점선 다이아몬드는 80% 기준선입니다.
+// ─────────────────────────────────────────────────────────────
+const RADAR_AXES = [
+  { key: 's1', max: 35, name: '200일선' },
+  { key: 's2', max: 30, name: '고점할인·RSI' },
+  { key: 's3', max: 20, name: '1년 박스' },
+  { key: 's4', max: 15, name: '공포심리' }
+];
+const RADAR = { cx: 150, cy: 92, r: 64 };
+
+function radarXY(i, v) {
+  const a = -Math.PI / 2 + i * (Math.PI / 2);
+  return [RADAR.cx + Math.cos(a) * RADAR.r * v, RADAR.cy + Math.sin(a) * RADAR.r * v];
+}
+
+function radarPoints(vals) {
+  return vals.map(function (v, i) {
+    return radarXY(i, v).map(function (n) { return n.toFixed(1); }).join(',');
+  }).join(' ');
+}
+
+function radarTexts(vals, total) {
+  const L = [
+    { x: RADAR.cx, y: 16, anchor: 'middle', vy: 28 },
+    { x: 214, y: 88, anchor: 'start', vy: 100 },
+    { x: RADAR.cx, y: 168, anchor: 'middle', vy: 181 },
+    { x: 86, y: 88, anchor: 'end', vy: 100 }
+  ];
+  let out = '';
+  L.forEach(function (l, i) {
+    out += '<text x="' + l.x + '" y="' + l.y + '" text-anchor="' + l.anchor + '">' + RADAR_AXES[i].name + '</text>';
+    out += '<text class="radar-val" x="' + l.x + '" y="' + l.vy + '" text-anchor="' + l.anchor + '">'
+      + Math.round(vals[i] * 100) + '%</text>';
+  });
+  out += '<text class="radar-total" x="' + RADAR.cx + '" y="' + (RADAR.cy + 1) + '" text-anchor="middle">' + Math.round(total) + '</text>';
+  out += '<text class="radar-total-label" x="' + RADAR.cx + '" y="' + (RADAR.cy + 14) + '" text-anchor="middle">총점</text>';
+  return out;
+}
+
+// 다각형 꼭짓점을 현재 좌표에서 목표 좌표로 ease-out 보간 (#154 의 morph 방식)
+function morphRadar(shape, vals, dur) {
+  if (!shape) return;
+  if (shape._af) { cancelAnimationFrame(shape._af); shape._af = 0; }
+  const to = vals.map(function (v, i) { return radarXY(i, v); });
+  const prev = (shape.getAttribute('points') || '').trim().split(/\s+/).map(function (p) {
+    return p.split(',').map(Number);
+  });
+  const from = (prev.length === 4 && prev[0].length === 2) ? prev : vals.map(function () { return [RADAR.cx, RADAR.cy]; });
+  const ms = prefersReducedMotion() ? 0 : (dur || 480);
+  const t0 = performance.now();
+  function tick(now) {
+    let t = ms ? Math.min(1, Math.max(0, (now - t0) / ms)) : 1;
+    t = 1 - Math.pow(1 - t, 3);
+    shape.setAttribute('points', to.map(function (p, i) {
+      return p.map(function (n, j) { return (from[i][j] + (n - from[i][j]) * t).toFixed(1); }).join(',');
+    }).join(' '));
+    if (t < 1) shape._af = requestAnimationFrame(tick);
+    else shape._af = 0;
+  }
+  tick(t0);
+}
+
+function drawRadar(it) {
+  const svg = document.getElementById('m-radar');
+  if (!svg) return;
+  const vals = RADAR_AXES.map(function (ax) {
+    const v = Number(it[ax.key]);
+    return isFinite(v) ? Math.max(0, Math.min(1, v / ax.max)) : 0;
+  });
+  let frame = '';
+  [0.25, 0.5, 0.75, 1].forEach(function (v) {
+    frame += '<polygon class="gridline' + (v === 1 ? ' is-outer' : '') + '" points="' + radarPoints([v, v, v, v]) + '" />';
+  });
+  [0, 1, 2, 3].forEach(function (i) {
+    const p = radarXY(i, 1);
+    frame += '<line class="axis" x1="' + RADAR.cx + '" y1="' + RADAR.cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" />';
+  });
+  const dots = vals.map(function (v, i) {
+    const p = radarXY(i, v);
+    return '<circle class="dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.6" />';
+  }).join('');
+  svg.innerHTML =
+    '<defs><linearGradient id="radarFill" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0%" stop-color="#38bdf8" stop-opacity=".42" />' +
+    '<stop offset="100%" stop-color="#6366f1" stop-opacity=".16" />' +
+    '</linearGradient></defs>' +
+    frame +
+    '<polygon class="ref" points="' + radarPoints([0.8, 0.8, 0.8, 0.8]) + '" />' +
+    '<polygon class="shape" id="m-radar-shape" points="' + radarPoints([0, 0, 0, 0]) + '" />' +
+    '<g>' + dots + '</g>' +
+    radarTexts(vals, it.score);
+  morphRadar(document.getElementById('m-radar-shape'), vals);
+}
+
+// 모달도 currentPeriod 를 반영합니다 (선택한 기간을 진하게 표시)
+function renderModal(ticker) {
+  const it = getAllItems().find(x => x.ticker === ticker);
+  if (!it) return;
+  const sig = getSignalInfo(it.score);
+  const fmtChg = v => pct1(v);
+  const dayCls = currentPeriod === '1D' ? 'text-slate-100 font-bold' : 'text-slate-500';
+  const weekCls = currentPeriod === '1W' ? 'text-slate-100 font-bold' : 'text-slate-500';
+  document.getElementById('modal-cat').textContent = `${it.catIcon} ${it.catName}`;
+  document.getElementById('modal-name').textContent = `${it.ticker} — ${it.name}`;
+  document.getElementById('modal-price').innerHTML =
+    `현재가: ${esc(it.price)} · <span class="${dayCls}">오늘 ${esc(fmtChg(it.chg1d))}</span> / <span class="${weekCls}">주간 ${esc(fmtChg(it.chg1w))}</span>`
+    + `\n<span class="block text-slate-500">${esc(priceBasisLabel(it))} · 점수는 100점 만점 매수 매력도</span>`;
+  document.getElementById('modal-score').className = `text-2xl font-extrabold ${sig.textCls}`;
+  rollNumber(document.getElementById('modal-score'), it.score, { format: v => Math.round(v) + '점' });
+  document.getElementById('modal-signal').textContent = sig.label;
+  document.getElementById('modal-signal').className = `text-xs font-extrabold px-3 py-1 rounded-full border ${sig.cls}`;
+  document.getElementById('modal-badge-box').className = `p-3 rounded-xl border flex items-center justify-between bg-slate-950 border-slate-800`;
+  document.getElementById('modal-comment').textContent = it.comment;
+
+  document.getElementById('m-s1').textContent = `${it.s1} / 35점`;
+  document.getElementById('m-s2').textContent = `${it.s2} / 30점`;
+  document.getElementById('m-s3').textContent = `${it.s3} / 20점`;
+  document.getElementById('m-s4-label').textContent = `4. 공포 심리 — ${it.s4Label || '자산군별 기준'}`;
+  document.getElementById('m-s4').textContent = `${it.s4} / 15점`;
+  document.getElementById('m-s4-basis').textContent = it.s4Basis || '자산군에 맞는 공포 지표로 계산합니다.';
+
+  // #154 레이더 다각형 + 채점표 막대가 차오르기
+  drawRadar(it);
+  const bars = [['m-b1', it.s1 / 35], ['m-b2', it.s2 / 30], ['m-b3', it.s3 / 20], ['m-b4', it.s4 / 15]];
+  bars.forEach((b, i) => {
+    const el = document.getElementById(b[0]);
+    if (!el) return;
+    const w = Math.max(0, Math.min(100, b[1] * 100));
+    el.style.transitionDelay = (i * 40) + 'ms';
+    requestAnimationFrame(() => { el.style.width = w + '%'; });
+  });
+}
+
+function closeModal() {
+  const el = document.getElementById('score-modal');
+  el.classList.remove('is-open');
+  el.setAttribute('aria-hidden', 'true');
+  modalTicker = null;
+  document.body.style.overflow = '';
+  // 모달을 연 버튼으로 초점을 돌려놓습니다 (키보드 사용자)
+  if (modalFocusBefore && typeof modalFocusBefore.focus === 'function' && document.contains(modalFocusBefore)) {
+    modalFocusBefore.focus({ preventScroll: true });
+  }
+  modalFocusBefore = null;
+}
+
+// 외부 자동 업데이트 파일(data.json)을 받은 뒤에만 화면을 그립니다.
+//   받기 전에는 스켈레톤만 보여 주고, 숫자는 절대 지어내지 않습니다.
+const DATA_TIMEOUT_MS = 4000;          // 첫 시도는 짧게
+const DATA_RETRY_TIMEOUT_MS = 6000;    // 재시도는 조금 길게 (기존 8초×2 → 4초+6초로 단축)
+
+// 받은 data.json 을 화면이 기대는 모양으로 정리합니다.
+//   종목이 깨져 있거나 score 가 없는 카테고리가 하나라도 있으면 renderAll 전체가 예외로 멈추던 문제를 막습니다.
+function normalizeData(json) {
+  const rawCats = Array.isArray(json && json.categories) ? json.categories : [];
+  const cats = [];
+  let droppedItems = 0;
+  rawCats.forEach(function (c, ci) {
+    if (!c || typeof c !== 'object') return;
+    const rawItems = Array.isArray(c.items) ? c.items : [];
+    const items = [];
+    rawItems.forEach(function (it) {
+      if (!it || typeof it !== 'object' || it.ticker == null) { droppedItems++; return; }
+      const score = Number(it.score);
+      if (!Number.isFinite(score)) { droppedItems++; return; }   // 점수 없는 종목은 'NaN점' 대신 제외
+      items.push(Object.assign({}, it, {
+        ticker: String(it.ticker),
+        name: it.name == null ? String(it.ticker) : String(it.name),
+        score: score,
+        chg1d: num(it.chg1d, 0),
+        chg1w: num(it.chg1w, 0)
+      }));
+    });
+    if (!items.length) return;
+    cats.push(Object.assign({}, c, {
+      id: c.id == null ? 'cat-' + ci : String(c.id),
+      name: c.name == null ? '이름 없는 카테고리' : String(c.name),
+      icon: c.icon == null ? '' : String(c.icon),
+      items: items
+    }));
+  });
+  return Object.assign({}, json, { categories: cats, _droppedItems: droppedItems });
+}
+
+async function fetchDataOnce(timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || DATA_TIMEOUT_MS);
+  try {
+    const res = await fetch('./data.json', { signal: ctrl.signal, cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = normalizeData(await res.json());
+    if (!json.categories.length) throw new Error('empty data');
+    return json;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 8초 타임아웃 + 1회 재시도. 둘 다 실패하면 '다시 불러오기' 안내를 보입니다.
+//   (예전에는 타임아웃이 없어 스켈레톤이 영원히 남을 수 있었습니다)
+const DATA_STALE_MS = 15 * 60 * 1000;   // 탭을 되돌렸을 때 이 시간 넘게 지난 data.json 이면 다시 받습니다
+let dataFetchedAt = null;               // data.json 을 마지막으로 성공해서 받은 시각
+let dataReloading = false;
+
+async function loadData() {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      appData = await fetchDataOnce(attempt === 1 ? DATA_TIMEOUT_MS : DATA_RETRY_TIMEOUT_MS);
+      dataState = 'ready';
+      dataFetchedAt = Date.now();
+      renderAll();
+      return true;
+    } catch (e) {
+      if (attempt === 1) setText('update-time', '데이터 재요청 중…');
+    }
+  }
+  renderLoadError();
+  return false;
+}
+
+// 탭을 오래 열어 두었다가 돌아왔을 때: 받은 지 15분이 넘었으면 data.json 을 다시 받아
+// 새 스냅샷이 올라왔는지 확인합니다. 실패하면 지금 화면·지금 스냅샷 시각을 그대로 둡니다.
+async function reloadDataIfStale() {
+  if (document.hidden || dataReloading || dataState !== 'ready') return;
+  if (dataFetchedAt == null || Date.now() - dataFetchedAt < DATA_STALE_MS) return;
+  dataReloading = true;
+  try {
+    const json = await fetchDataOnce();
+    appData = json;
+    dataFetchedAt = Date.now();
+    renderAll();
+    if (drawerMode) renderDrawer();
+    if (modalTicker && isModalOpen()) renderModal(modalTicker);
+  } catch (e) {
+    /* 재로드 실패: 화면에 있던 값과 스냅샷 시각을 그대로 유지합니다 */
+  } finally {
+    dataReloading = false;
+  }
+}
+
+function retryLoad() {
+  // 이미 화면에 보고 있던 값이 있으면, 재시도 실패 시 그 화면을 유지합니다 (스켈레톤으로 돌아가지 않음)
+  if (dataState === 'ready') {
+    return fetchDataOnce(DATA_RETRY_TIMEOUT_MS).then(function (json) {
+      appData = json;
+      dataFetchedAt = Date.now();
+      renderAll();
+      if (drawerMode) renderDrawer();
+      if (modalTicker && isModalOpen()) renderModal(modalTicker);
+    }).catch(function () { /* 기존 화면·스냅샷 시각을 그대로 둡니다 */ });
+  }
+  renderLoading();
+  return loadData();
+}
+
+// 방문자 수 카운터 (오늘 / 누적) — countapi.mileshilliard.com (무료·무가입·CORS)
+//  같은 기기(브라우저)에서 하루에 한 번만 +1 되도록 localStorage에 KST 날짜를 기록한다.
+const VISIT_API = 'https://countapi.mileshilliard.com/api/v1';
+const VISIT_KEY_TOTAL = 'sayo_umber_yamal21m_total';
+const VISIT_KEY_DAY_PREFIX = 'sayo_umber_yamal21m_d_';
+const VISIT_STAMP_KEY = 'sayo_visitor_date_v1';
+const VISIT_CACHE_KEY = 'sayo_visitor_cache_v1';
+
+// KST(Asia/Seoul, UTC+9) 기준 오늘 날짜 YYYYMMDD
+function kstTodayString() {
+  const kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  const y = kst.getUTCFullYear();
+  const m = String(kst.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(kst.getUTCDate()).padStart(2, '0');
+  return String(y) + m + d;
+}
+
+// mode: 'hit' 이면 +1, 'get' 이면 읽기만. 키가 없으면 404 → 0, 통신 실패·5초 초과 → null
+async function visitCount(mode, key) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const res = await fetch(VISIT_API + '/' + mode + '/' + key + '?t=' + Date.now(), { cache: 'no-store', signal: ctrl.signal });
+    if (!res.ok) return mode === 'get' && res.status === 404 ? 0 : null;
+    const data = await res.json();
+    const num = Number(data && data.value);
+    return Number.isFinite(num) ? num : null;
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function paintVisitor(today, total) {
+  const elToday = document.getElementById('visitor-today');
+  const elTotal = document.getElementById('visitor-total');
+  if (elToday && today != null) elToday.textContent = Number(today).toLocaleString();
+  if (elTotal && total != null) elTotal.textContent = Number(total).toLocaleString();
+}
+
+function loadVisitorCache() {
+  try {
+    const raw = localStorage.getItem(VISIT_CACHE_KEY);
+    if (!raw) return null;
+    const c = JSON.parse(raw);
+    return c && typeof c === 'object' ? c : null;
+  } catch (e) { return null; }
+}
+
+async function updateVisitorCounter() {
+  const elToday = document.getElementById('visitor-today');
+  const elTotal = document.getElementById('visitor-total');
+  if (!elToday || !elTotal) return;
+
+  const todayKst = kstTodayString();
+  // 1) 마지막 성공값을 먼저 칠합니다 — countapi가 느리거나 막혀도 '-'/'—'가 계속 남지 않게
+  const cache = loadVisitorCache();
+  if (cache) paintVisitor(cache.date === todayKst ? cache.today : null, cache.total);
+
+  let seenDate = null;
+  try { seenDate = localStorage.getItem(VISIT_STAMP_KEY); } catch (e) {}
+  const isFirstVisitToday = seenDate !== todayKst;
+  const mode = isFirstVisitToday ? 'hit' : 'get';
+
+  const [total, today] = await Promise.all([
+    visitCount(mode, VISIT_KEY_TOTAL),
+    visitCount(mode, VISIT_KEY_DAY_PREFIX + todayKst)
+  ]);
+
+  // 오늘 첫 방문에서 +1에 성공했을 때만 날짜 도장을 찍는다 (실패하면 다음 새로고침에 재시도)
+  if (isFirstVisitToday && total !== null && today !== null) {
+    try { localStorage.setItem(VISIT_STAMP_KEY, todayKst); } catch (e) {}
+  }
+
+  paintVisitor(today, total);
+
+  // 카운터 API 가 죽어 저장값도 없으면 '—' 를 남기지 않고 방문자 줄을 숨깁니다
+  const stats = document.getElementById('visitor-stats');
+  if (stats) {
+    if (total === null && today === null && !cache) stats.classList.add('hidden');
+    else stats.classList.remove('hidden');
+  }
+
+  // 2) 성공한 값만 저장하고, 총 네트워크 실패에서는 저장값을 그대로 유지합니다.
+  if (total !== null || today !== null) {
+    const prev = cache || {};
+    const next = {
+      total: total !== null ? total : (prev.total != null ? prev.total : null),
+      today: today !== null ? today : (prev.date === todayKst && prev.today != null ? prev.today : null),
+      date: today !== null ? todayKst : (prev.date || null),
+      savedAt: Date.now()
+    };
+    try { localStorage.setItem(VISIT_CACHE_KEY, JSON.stringify(next)); } catch (e) {}
+  }
+}
+
+updateVisitorCounter();
+
+// ─────────────────────────────────────────────────────────────
+// 시장 온도계: 김치 프리미엄(BTC) + 크립토 공포·탐욕 지수
+//   전부 무료·키 불필요 공개 API. 실패 시 저장값 → data.json → 안내문 순서로 폴백.
+// ─────────────────────────────────────────────────────────────
+const MARKET_CACHE_KEY = 'sayo_market_v1';
+
+const UPBIT_BTC = { name: 'Upbit', url: 'https://api.upbit.com/v1/ticker?markets=KRW-BTC', pick: d => parseFloat(d && d[0] && d[0].trade_price) };
+
+// 해외 BTC/USD 무료 공개 시세 (바이낸스는 지역 차단이 잦아 마지막 순번)
+const OVERSEAS_BTC = [
+  { name: 'Coinbase', url: 'https://api.coinbase.com/v2/prices/BTC-USD/spot', pick: d => parseFloat(d && d.data && d.data.amount) },
+  { name: 'CoinGecko', url: 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd', pick: d => parseFloat(d && d.bitcoin && d.bitcoin.usd) },
+  { name: 'Kraken', url: 'https://api.kraken.com/0/public/Ticker?pair=XBTUSD', pick: d => parseFloat(d && d.result && d.result.XXBTZUSD && d.result.XXBTZUSD.c && d.result.XXBTZUSD.c[0]) },
+  { name: 'OKX', url: 'https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT', pick: d => parseFloat(d && d.data && d.data[0] && d.data[0].last) },
+  { name: 'Binance', url: 'https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', pick: d => parseFloat(d && d.price) }
+];
+
+// 원/달러 환율 무료 공개 소스
+const FX_SOURCES = [
+  { name: 'open.er-api.com', url: 'https://open.er-api.com/v6/latest/USD', pick: d => parseFloat(d && d.rates && d.rates.KRW) },
+  { name: 'frankfurter.dev', url: 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW', pick: d => parseFloat(d && d.rates && d.rates.KRW) },
+  { name: 'jsdelivr', url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', pick: d => parseFloat(d && d.usd && d.usd.krw) }
+];
+
+const FNG_URL = 'https://api.alternative.me/fng/?limit=1';
+let marketState = { kimchi: null, fng: null };
+let marketRefreshedAt = null;      // 시장 온도계 fetch 가 마지막으로 '성공'한 시각 (둘 중 하나라도 받아왔을 때)
+let kimchiRefreshedAt = null;      // 김프를 마지막으로 성공해서 받아온 시각
+let fngRefreshedAt = null;         // 크립토 공탐을 마지막으로 성공해서 받아온 시각
+let marketTried = false;
+let marketTimer = null;
+let marketInFlight = false;    // 겹친 회차가 늦게 도착해 새 값을 덮어쓰지 않게
+let marketFailStreak = 0;      // 연속 실패 횟수 — 실패가 길어지면 5분씩 쉬며 외부 API를 두들기지 않도록
+let marketLastTry = 0;
+
+function jsonWithTimeout(url, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms || 4000);
+  return fetch(url, { signal: ctrl.signal, cache: 'no-store' })
+    .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .finally(() => clearTimeout(timer));
+}
+
+async function firstOk(sources) {
+  for (const s of sources) {
+    try {
+      const value = s.pick(await jsonWithTimeout(s.url));
+      if (value && isFinite(value) && value > 0) return { value: value, name: s.name };
+    } catch (e) { /* 다음 무료 소스로 넘어감 */ }
+  }
+  return null;
+}
+
+function loadMarketCache() {
+  try {
+    const raw = localStorage.getItem(MARKET_CACHE_KEY);
+    if (!raw) return null;
+    const c = JSON.parse(raw);
+    if (!c || !c.savedAt || Date.now() - c.savedAt > 24 * 3600 * 1000) return null;
+    return c;
+  } catch (e) { return null; }
+}
+
+function saveMarketCache() {
+  try {
+    localStorage.setItem(MARKET_CACHE_KEY, JSON.stringify({ kimchi: marketState.kimchi, fng: marketState.fng, savedAt: Date.now() }));
+  } catch (e) { /* 저장 불가 환경(사생활 보호 모드)에서는 그냥 생략 */ }
+}
+
+function kimchiTone(p) {
+  if (p >= 2) return { badge: '김프 강함', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40', text: 'text-rose-400', marker: 'bg-rose-400' };
+  if (p >= 0.2) return { badge: '김프', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40', text: 'text-amber-400', marker: 'bg-amber-400' };
+  if (p > -2) return { badge: '김프 거의 없음', cls: 'bg-slate-700/50 text-slate-300 border-slate-600', text: 'text-slate-200', marker: 'bg-slate-300' };
+  return { badge: '역프리미엄', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/40', text: 'text-sky-400', marker: 'bg-sky-400' };
+}
+
+function fngTone(v) {
+  if (v <= 24) return { label: '극단적 공포', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40', text: 'text-rose-400' };
+  if (v <= 44) return { label: '공포', cls: 'bg-orange-500/20 text-orange-300 border-orange-500/40', text: 'text-orange-400' };
+  if (v <= 55) return { label: '중립', cls: 'bg-slate-700/50 text-slate-300 border-slate-600', text: 'text-slate-200' };
+  if (v <= 75) return { label: '탐욕', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', text: 'text-emerald-400' };
+  return { label: '극단적 탐욕', cls: 'bg-emerald-500/25 text-emerald-200 border-emerald-400/60', text: 'text-emerald-300' };
+}
+
+function fmtWon(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+function fmtUsd(n) { return '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
+
+// ─────────────────────────────────────────────────────────────
+// 시장 온도계 보조: 미장 CNN 공포·탐욕 / VIX / MOVE / 국장 변동성 / 풋·콜
+//   하루 3회 GitHub Actions가 만들어 두는 data.json 값을 그립니다.
+// ─────────────────────────────────────────────────────────────
+const LEVEL_TONE = {
+  calm:  { cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', text: 'text-emerald-400' },
+  ok:    { cls: 'bg-lime-500/20 text-lime-300 border-lime-500/40', text: 'text-lime-300' },
+  mid:   { cls: 'bg-slate-700/50 text-slate-300 border-slate-600', text: 'text-slate-200' },
+  warn:  { cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40', text: 'text-amber-400' },
+  fear:  { cls: 'bg-orange-500/20 text-orange-300 border-orange-500/40', text: 'text-orange-400' },
+  panic: { cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40', text: 'text-rose-400' }
+};
+
+const LEVEL_BANDS = {
+  vix:  [[12, '극도의 안심', 'calm'], [16, '안정', 'calm'], [20, '보통', 'mid'], [25, '긴장', 'warn'], [30, '공포', 'fear'], [999, '극단적 공포', 'panic']],
+  move: [[70, '안정', 'calm'], [90, '보통', 'mid'], [110, '긴장', 'warn'], [130, '불안', 'fear'], [999, '공포', 'panic']],
+  kvol: [[12, '안정', 'calm'], [18, '보통', 'mid'], [25, '긴장', 'warn'], [999, '공포', 'panic']],
+  pc:   [[0.65, '탐욕(콜 우세)', 'ok'], [0.85, '보통', 'mid'], [1.05, '공포(풋 우세)', 'fear'], [999, '극단적 공포', 'panic']]
+};
+
+function cnLevel(kind, v) {
+  const bands = LEVEL_BANDS[kind] || LEVEL_BANDS.vix;
+  for (const b of bands) if (v < b[0]) return { label: b[1], tone: LEVEL_TONE[b[2]] };
+  const last = bands[bands.length - 1];
+  return { label: last[1], tone: LEVEL_TONE[last[2]] };
+}
+
+function signedPct(n) {
+  if (n == null || !isFinite(Number(n))) return '—';
+  const v = Number(n);
+  return (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+}
+
+function fngBarColor(s) {
+  if (s < 25) return 'bg-rose-500';
+  if (s < 45) return 'bg-orange-400';
+  if (s < 56) return 'bg-slate-400';
+  if (s < 76) return 'bg-emerald-400';
+  return 'bg-emerald-500';
+}
+
+function renderUsFng() {
+  const m = (appData && appData.market) || {};
+  const us = m.usFng;
+  const valueEl = document.getElementById('us-fng-value');
+  const badge = document.getElementById('us-fng-badge');
+  const marker = document.getElementById('us-fng-marker');
+  const live = document.getElementById('us-fng-live');
+  const comps = document.getElementById('us-fng-components');
+  if (!valueEl) return;
+
+  if (!us || us.value == null || !isFinite(Number(us.value))) {
+    valueEl.textContent = '—';
+    valueEl.className = 'text-4xl font-extrabold leading-none text-slate-400';
+    badge.textContent = '집계 불가';
+    badge.className = 'text-[11px] font-extrabold px-2 py-0.5 mb-1 rounded-full border border-slate-700 text-slate-400 ml-auto';
+    marker.style.left = '50%';
+    live.textContent = '대기 중';
+    comps.innerHTML = '';
+    return;
+  }
+
+  const v = Math.min(100, Math.max(0, Math.round(Number(us.value) * 10) / 10));
+  const tone = fngTone(v);
+  valueEl.className = 'text-4xl font-extrabold leading-none ' + tone.text;
+  rollNumber(valueEl, v, { format: x => x.toFixed(1) });
+  badge.textContent = us.labelKo || tone.label;
+  badge.className = 'text-[11px] font-extrabold px-2 py-0.5 mb-1 rounded-full border ml-auto ' + tone.cls;
+  marker.style.left = Math.min(99, Math.max(1, v)) + '%';
+  live.textContent = us.timestamp ? '뉴욕 ' + asofLabel(String(us.timestamp).slice(0, 10), false) + ' 마감' : '자동 갱신';
+
+  const list = us.components || [];
+  comps.innerHTML = list.length
+    ? list.map(c => {
+        const s = Math.max(0, Math.min(100, Number(c.score)));
+        const t = fngTone(s);
+        return '<div class="flex items-center gap-2">'
+          + '<span class="text-[11px] text-slate-400 w-[8.5rem] truncate">' + esc(c.name) + ' </span>'
+          + '<div class="flex-1 bg-slate-800 h-1.5 rounded-full overflow-hidden"><div class="fill-bar h-full rounded-full ' + fngBarColor(s) + '" data-fill="' + s + '" style="width:0"></div></div>'
+          + '<span class="text-[11px] font-bold ' + t.text + ' w-7 text-right">' + Math.round(s) + '</span>'
+          + '</div>';
+      }).join('')
+    : '<p class="text-[11px] text-slate-500">구성 지표를 받지 못했습니다.</p>';
+  comps.querySelectorAll('.fill-bar').forEach((el, i) => {
+    el.style.transitionDelay = (80 + i * 40) + 'ms';
+    requestAnimationFrame(() => { el.style.width = el.dataset.fill + '%'; });
+  });
+}
+
+function renderLevelCard(key, obj, cfg) {
+  const valEl = document.getElementById(key + '-value');
+  const badge = document.getElementById(key + '-badge');
+  const marker = document.getElementById(key + '-marker');
+  const detail = document.getElementById(key + '-detail');
+  const live = document.getElementById(key + '-live');
+  if (!valEl) return;
+
+  const v = obj && obj.value != null ? Number(obj.value) : NaN;
+  if (!isFinite(v)) {
+    valEl.textContent = '—';
+    valEl.className = 'text-3xl font-extrabold leading-none text-slate-400';
+    badge.textContent = '집계 불가';
+    badge.className = 'text-[11px] font-extrabold px-2 py-0.5 mb-0.5 rounded-full border border-slate-700 text-slate-400 ml-auto';
+    marker.style.left = '50%';
+    if (live) live.textContent = '데이터 없음';
+    if (detail) detail.textContent = '';   // 어제 문장이 숫자 '—' 밑에 남지 않게
+    return;
+  }
+
+  const lv = cfg.levelFn ? cfg.levelFn(obj, v) : cnLevel(cfg.kind, v);
+  valEl.className = 'text-3xl font-extrabold leading-none ' + lv.tone.text;
+  rollNumber(valEl, v, { format: x => x.toFixed(cfg.digits) });
+  badge.textContent = lv.label;
+  badge.className = 'text-[11px] font-extrabold px-2 py-0.5 mb-0.5 rounded-full border ml-auto ' + lv.tone.cls;
+  marker.style.left = Math.min(99, Math.max(1, ((v - cfg.min) / (cfg.max - cfg.min)) * 100)) + '%';
+  if (live) {
+    // asof 는 '마감된 거래일의 확정 종가' 날짜입니다(미국 지수는 16:00 ET 마감 후에만 확정).
+    const word = cfg.basisWord || '종가';
+    live.textContent = obj.asof
+      ? asofLabel(obj.asof, false) + ' ' + word + ' (' + (cfg.market || '뉴욕') + ')'
+      : '자동 갱신';
+    live.title = cfg.basisTitle || '일봉 종가는 해당 시장 마감(미국장 16:00 ET) 이후에만 확정값으로 표시합니다.';
+  }
+  detail.innerHTML = cfg.detail(obj);
+}
+
+function renderLevelCards() {
+  const m = (appData && appData.market) || {};
+
+  renderLevelCard('vix', m.vix, {
+    kind: 'vix', min: 10, max: 40, digits: 1, market: '뉴욕',
+    detail: o => '전일 대비 ' + signedPct(o.chg1d) + ' · 20을 넘으면 긴장, 30을 넘으면 공포 구간입니다.'
+  });
+
+  renderLevelCard('move', m.move, {
+    kind: 'move', min: 50, max: 150, digits: 1, market: '뉴욕',
+    detail: o => '전일 대비 ' + signedPct(o.chg1d) + ' · 100을 넘으면 채권시장 스트레스가 큰 상태입니다.'
+  });
+
+  renderLevelCard('kvol', m.kospiVol, {
+    kind: 'kvol', min: 8, max: 50, digits: 1, market: '서울',
+    detail: o => (o.kospi != null ? '코스피 ' + Number(o.kospi).toLocaleString('ko-KR') + ' · 전일 ' + signedPct(o.chg1d) : '')
+      + '\n<span class="block text-slate-500">VKOSPI 공식 지수는 무료 공개 API가 없어, 코스피 종가 20거래일 변동성(연율)으로 계산합니다.</span>'
+  });
+
+  const us = m.usFng || {};
+  const pc = us.putCall
+    ? Object.assign({ asof: us.timestamp ? String(us.timestamp).slice(0, 10) : null }, us.putCall)
+    : null;
+  renderLevelCard('pc', pc, {
+    kind: 'pc', min: 0.4, max: 1.4, digits: 2, market: '뉴욕',
+    // 풋/콜 비율은 '종가'가 아니라 CNN이 집계한 최신 값입니다.
+    basisWord: 'CNN 집계', basisTitle: 'CNN이 집계한 최신 시점의 값입니다(종가가 아닙니다).',
+    // 비율 자체보다 CNN이 1년 범위로 환산한 점수를 기준으로 등급을 보여 줍니다.
+    levelFn: (o, raw) => (o.labelKo ? { label: o.labelKo, tone: fngTone(Number(o.score)) } : cnLevel('pc', raw)),
+    detail: o => 'CNN 풋/콜 점수 ' + Number(o.score).toFixed(1) + '점 · 1.00을 넘으면 하락 베팅(풋)이 우세합니다.'
+      + '\n<span class="block text-slate-500">풋옵션 비중이 커질수록 대중이 하락을 두려워한다는 뜻입니다.</span>'
+  });
+}
+
+function renderMarket() {
+  const cache = loadMarketCache();
+  const dataMarket = (appData && appData.market) || {};
+  const kimchi = marketState.kimchi
+    || (cache && cache.kimchi)
+    || (dataMarket.kimchi && dataMarket.kimchi.premium != null ? dataMarket.kimchi : null);
+  const fng = marketState.fng
+    || (cache && cache.fng)
+    || (dataMarket.cryptoFng && dataMarket.cryptoFng.value != null ? dataMarket.cryptoFng : null);
+
+  // 실시간 배지는 '이 브라우저가 시세를 마지막으로 성공해서 받아온 시각'입니다. (스냅샷 시각과 별개)
+  const stampLive = kimchiRefreshedAt ? '김프 실시간 ' + hhmm(kimchiRefreshedAt) : '자동 갱신';
+  const stampCache = cache ? '김프 저장값 ' + hhmm(cache.savedAt) : '자동 갱신';
+  const stampFngLive = fngRefreshedAt ? '공탐 실시간 ' + hhmm(fngRefreshedAt) : '자동 갱신';
+  const stampFngCache = cache ? '공탐 저장값 ' + hhmm(cache.savedAt) : '자동 갱신';
+  const liveTitle = '이 브라우저가 김프·크립토 공탐 지수를 마지막으로 성공해서 다시 받아온 시각(KST)입니다. 위의 시세 스냅샷 시각과는 다른 값입니다.';
+
+  // --- 김치 프리미엄 ---
+  const kPct = document.getElementById('kimchi-pct');
+  const kBadge = document.getElementById('kimchi-badge');
+  const kMarker = document.getElementById('kimchi-marker');
+  const kDetail = document.getElementById('kimchi-detail');
+  const kLive = document.getElementById('kimchi-live');
+
+  if (kimchi && isFinite(Number(kimchi.premium))) {
+    const p = Number(kimchi.premium);
+    const tone = kimchiTone(p);
+    kPct.className = 'text-3xl font-extrabold leading-none ' + tone.text;
+    rollNumber(kPct, p, { format: x => (x > 0 ? '+' : '') + x.toFixed(2) + '%' });
+    kBadge.textContent = tone.badge;
+    kBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 mb-0.5 rounded-full border ' + tone.cls;
+    kMarker.className = 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full ring-2 ring-slate-900 transition-all ' + tone.marker;
+    kMarker.style.left = Math.min(98, Math.max(2, ((p + 10) / 20) * 100)) + '%';
+
+    const meaning = p > 0.2
+      ? '같은 비트코인이 국내(업비트)에서 ' + p.toFixed(1) + '% 더 비쌉니다.'
+      : (p < -0.2 ? '국내가가 해외보다 ' + Math.abs(p).toFixed(1) + '% 쌉니다.' : '국내·해외 가격이 사실상 같습니다.');
+    kDetail.innerHTML = '업비트 ' + fmtWon(kimchi.upbitKrw) + ' · 해외 ' + fmtUsd(kimchi.overseasUsd)
+      + (kimchi.usdSource ? ' (' + kimchi.usdSource + ')' : '') + ' · 환율 ' + Number(kimchi.usdKrw).toFixed(2) + '원'
+      + '\n<span class="block">' + meaning + '</span>';
+    kLive.textContent = kimchiRefreshedAt ? stampLive
+      : (cache && cache.kimchi ? stampCache
+      : (kimchi.stale
+        ? '직전 값 유지' + (kimchi.asof ? ' · ' + asofLabel(kimchi.asof, false) : '')
+        : '자동 갱신'));
+    kLive.title = liveTitle;
+    if (kimchi.stale && !kimchiRefreshedAt && !(cache && cache.kimchi)) {
+      kLive.title = '소스 일부가 실패해 직전 값을 유지했습니다'
+        + (kimchi.staleReason ? ' (' + kimchi.staleReason + ')' : '')
+        + ' · 위의 시세 스냅샷 시각과 다를 수 있습니다.';
+    }
+  } else {
+    kPct.textContent = '—';
+    kPct.className = 'text-3xl font-extrabold leading-none text-slate-400';
+    kBadge.textContent = marketTried ? '집계 불가' : '대조 중';
+    kBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 mb-0.5 rounded-full border border-slate-700 text-slate-400';
+    kMarker.style.left = '50%';   // 어제 위치의 마커가 남지 않게 초기화
+    kDetail.textContent = marketTried
+      ? '시세를 불러오지 못했어요. 잠시 후 새로고침해 주세요.'
+      : '업비트·해외 시세·환율을 대조하는 중입니다.';
+    kLive.textContent = marketTried ? '연결 실패' : '불러오는 중…';
+  }
+
+  // --- 크립토 공포·탐욕 지수 ---
+  const fValue = document.getElementById('fng-value');
+  const fBadge = document.getElementById('fng-badge');
+  const fMarker = document.getElementById('fng-marker');
+  const fLive = document.getElementById('fng-live');
+
+  if (fng && fng.value != null && isFinite(Number(fng.value))) {
+    const v = Math.min(100, Math.max(0, Math.round(Number(fng.value))));
+    const tone = fngTone(v);
+    fValue.className = 'text-4xl font-extrabold leading-none ' + tone.text;
+    rollNumber(fValue, v, { format: x => String(Math.round(x)) });
+    fBadge.textContent = tone.label;
+    fBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 mb-1 rounded-full border ml-auto ' + tone.cls;
+    fMarker.style.left = Math.min(99, Math.max(1, v)) + '%';
+    fLive.textContent = fngRefreshedAt ? stampFngLive
+      : (cache && cache.fng ? stampFngCache
+      : (fng.stale
+        ? '직전 값 유지' + (fng.asof ? ' · ' + asofLabel(fng.asof, false) : '')
+        : '자동 갱신'));
+    fLive.title = liveTitle;
+    if (fng.stale && !fngRefreshedAt && !(cache && cache.fng)) {
+      fLive.title = '대체 API 응답이 없어 직전 값을 유지했습니다 · 위의 시세 스냅샷 시각과 다를 수 있습니다.';
+    }
+  } else {
+    fValue.textContent = '—';
+    fValue.className = 'text-4xl font-extrabold leading-none text-slate-400';
+    fBadge.textContent = marketTried ? '집계 불가' : '대조 중';
+    fBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 mb-1 rounded-full border border-slate-700 text-slate-400 ml-auto';
+    fMarker.style.left = '50%';   // 어제 위치의 마커가 남지 않게 초기화
+    fLive.textContent = marketTried ? '연결 실패' : '불러오는 중…';
+  }
+}
+
+async function refreshMarket(force) {
+  if (marketInFlight) return;   // 60초 폴링·탭 복귀가 겹쳐도 한 번만 돕니다
+  if (!force && marketFailStreak >= 2 && Date.now() - marketLastTry < 5 * 60 * 1000) return;
+  marketInFlight = true;
+  marketLastTry = Date.now();
+  try {
+    await refreshMarketOnce();
+  } finally {
+    marketInFlight = false;
+  }
+}
+
+async function refreshMarketOnce() {
+  const [upbit, overseas, fx, fngRaw] = await Promise.all([
+    firstOk([UPBIT_BTC]),
+    firstOk(OVERSEAS_BTC),
+    firstOk(FX_SOURCES),
+    jsonWithTimeout(FNG_URL).catch(() => null)
+  ]);
+
+  let gotKimchi = false;
+  let gotFng = false;
+
+  if (upbit && overseas && fx) {
+    const overseasKrw = overseas.value * fx.value;
+    marketState.kimchi = {
+      premium: Math.round(((upbit.value - overseasKrw) / overseasKrw) * 10000) / 100,
+      upbitKrw: Math.round(upbit.value),
+      overseasUsd: Math.round(overseas.value * 100) / 100,
+      usdKrw: Math.round(fx.value * 100) / 100,
+      usdSource: overseas.name,
+      fxSource: fx.name
+    };
+    gotKimchi = true;
+  }
+
+  const row = fngRaw && fngRaw.data && fngRaw.data[0];
+  if (row && row.value != null && isFinite(parseFloat(row.value))) {
+    marketState.fng = { value: parseInt(row.value, 10), label: row.value_classification || '' };
+    gotFng = true;
+  }
+
+  // '실시간' 시각은 실제로 새 값을 받아온 경우에만 갱신합니다 (실패한 fetch가 시각만 앞당기지 없게)
+  if (gotKimchi) kimchiRefreshedAt = Date.now();
+  if (gotFng) fngRefreshedAt = Date.now();
+  if (gotKimchi || gotFng) marketRefreshedAt = Date.now();
+  marketTried = true;
+  if (marketState.kimchi || marketState.fng) saveMarketCache();
+  marketFailStreak = (gotKimchi || gotFng) ? 0 : marketFailStreak + 1;
+  renderMarket();
+}
+
+// 1분마다 자동 갱신 (탭이 다시 보일 때도 즉시 한 번)
+refreshMarket(true);
+marketTimer = setInterval(() => {
+  if (document.hidden) return;
+  refreshMarket(false);
+  renderSnapshotAge();   // 탭을 열어 둔 사이에도 'N시간 전' 배지가 사실과 어긋나지 않게
+}, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  refreshMarket(true);
+  reloadDataIfStale();
+  renderSnapshotAge();
+});
+
+// 첫 화면은 로딩 스켈레톤 → data.json 도착 후 실제 수치로 교체
+renderLoading();
+loadData();
+
+// ── 위임 클릭 핸들러 ─────────────────────────────────────────────
+//  종목 코드·카테고리 id 같은 데이터 문자열을 onclick 문자열로 보간하지 않고 data 속성으로 넘깁니다.
+function onDelegatedClick(e) {
+  const t = e.target.closest && e.target.closest('[data-ticker]');
+  if (t) { openModal(t.dataset.ticker); return; }
+  const c = e.target.closest && e.target.closest('[data-cat-id]');
+  if (c) { openCategory(c.dataset.catId); return; }
+  const r = e.target.closest && e.target.closest('[data-retry]');
+  if (r) retryLoad();
+}
+['category-grid', 'mover-pills', 'drawer-list'].forEach(function (id) {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', onDelegatedClick);
+});
+
+// WAI-ARIA 탭: 방향키로 1D/1W 전환
+const tablist = document.querySelector('.seg[role="tablist"]');
+if (tablist) tablist.addEventListener('keydown', function (e) {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  setPeriod(currentPeriod === '1D' ? '1W' : '1D');
+  const next = document.getElementById(currentPeriod === '1D' ? 'btn-1d' : 'btn-1w');
+  if (next) next.focus();
+});
+
+// #039 알약 인디케이터 첫 위치/창 크기 변경 추적
+movePeriodPill();
+window.addEventListener('resize', movePeriodPill);
+window.addEventListener('load', movePeriodPill);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePeriodPill).catch(function () {});
+
+// Esc 로 모달 닫기 + 모달 안에서 Tab 이 배경으로 빠지지 않게 (키보드 사용자)
+document.addEventListener('keydown', function (e) {
+  if (!isModalOpen()) return;
+  if (e.key === 'Escape') { closeModal(); return; }
+  if (e.key !== 'Tab') return;
+  const el = document.getElementById('score-modal');
+  const focusables = el.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+  if (!focusables.length) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (!el.contains(document.activeElement)) { first.focus(); e.preventDefault(); return; }
+  if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+  else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+});
+  
+
+/* ── 정적 버튼 연결 (2026-12-02) ─────────────────────────────────────
+   CSP 를 `script-src 'self'` 로 좁히기 위해 인라인 onclick 7곳을 옮겼습니다.
+   버튼은 모두 정적 마크업이라 스크립트가 실행될 때(DOM 준비 후) 그대로 붙으면 됩니다. */
+function bindStaticHandlers() {
+  function on(id, fn) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', fn);
+  }
+  on('filter-btn', function () { filterGreenOnly(); });
+  on('movers-btn', function () { openMoversDrawer(); });
+  on('btn-1d', function () { setPeriod('1D'); });
+  on('btn-1w', function () { setPeriod('1W'); });
+  on('drawer-close', function () { closeDrawer(); });
+  on('score-modal-close', function () { closeModal(); });
+  const modal = document.getElementById('score-modal');
+  if (modal) {
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeModal();
+    });
+  }
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bindStaticHandlers);
+} else {
+  bindStaticHandlers();
+}
