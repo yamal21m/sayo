@@ -3,7 +3,7 @@
  *  · 오프라인: 캐시된 앱 셸 + 직전에 받아 둔 data.json 으로 화면이 열림
  *  · 교차 출처(업비트·코인베이스·공포탐욕·카운터·환율)는 캐시하지 않고 네트워크 직통
  */
-const CACHE_NAME = 'sayo-shell-v5'; // v5: 인라인 스크립트·onclick 을 app.js 로 옮겨 CSP script-src 'self' 로 좁힘(2026-12-02)
+const CACHE_NAME = 'sayo-shell-v6'; // v6: 새 버전 활성화 시 열린 화면 자동 새로고침(2026-12-04)
 
 const SHELL_URLS = [
   '/',
@@ -29,9 +29,9 @@ self.addEventListener('install', (event) => {
         if (res && res.ok) await cache.put(url, res.clone());
       } catch (e) { /* 오프라인이면 다음 기회에 */ }
     }));
-    // 새 버전은 여기서 바로 활성화하지 않습니다. 이미 열려 있는 화면이 옛 style.css/index.html 을
-    // 참조하는 도중에 캐시가 바뀌면 화면 일부가 깨질 수 있어, 사용자가 배너에서 '새로고침'을
-    // 누를 때(SKIP_WAITING 메시지)만 활성화합니다.
+    // 새 버전은 바로 활성화합니다. 예전에는 사용자가 배너의 '새로고침'을 눌러야 했는데,
+    // 지금은 activate 에서 열려 있는 화면을 한 번 새로 띄워 HTML·CSS·JS 를 같은 버전으로 맞춥니다.
+    await self.skipWaiting();
   })());
 });
 
@@ -43,8 +43,15 @@ self.addEventListener('message', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+    const stale = keys.filter((k) => k !== CACHE_NAME);
+    await Promise.all(stale.map((k) => caches.delete(k)));
     await self.clients.claim();
+    /* 옛 캐시가 있었다는 것은 지금 열려 있는 화면이 옛 index.html·app.js 로 돌고 있을 수 있다는 뜻이다.
+       새 SW가 제어를 가진 뒤 화면을 한 번 다시 띄워 같은 버전으로 맞춘다(첫 설치에는 옛 캐시가 없어 건너뜀). */
+    if (stale.length) {
+      const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      list.forEach((client) => { try { client.navigate(client.url); } catch (e) { /* noop */ } });
+    }
   })());
 });
 
