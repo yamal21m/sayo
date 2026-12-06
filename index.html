@@ -26,7 +26,7 @@
     .card-hover:hover { transform: translateY(-2px); }
     .card-hover:active { transform: translateY(0); }
     /* ⚡ 이상 징후 레이더 제목: 실제로 누를 수 있는 버튼임을 드러내는 스타일 */
-    .radar-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #94a3b8; background: transparent; border: 0; padding: 2px 0; cursor: pointer; text-align: left; }
+    .radar-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 12px; font-weight: 700; color: #94a3b8; background: transparent; border: 0; padding: 6px 4px; cursor: pointer; text-align: left; }
     .radar-btn:hover { color: #f1f5f9; }
     .radar-btn:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; border-radius: 6px; }
     .radar-btn .radar-more { font-size: 11px; font-weight: 600; color: #38bdf8; white-space: nowrap; }
@@ -41,7 +41,7 @@
     .seg-pill { position: absolute; top: 2px; left: 0; height: calc(100% - 4px); width: 0; border-radius: 8px;
       background: #0ea5e9; box-shadow: 0 1px 8px rgba(14, 165, 233, .45);
       transition: transform .34s cubic-bezier(.34, 1.16, .64, 1), width .34s cubic-bezier(.34, 1.16, .64, 1); }
-    .seg-btn { position: relative; z-index: 1; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    .seg-btn { position: relative; z-index: 1; min-height: 40px; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
       color: #94a3b8; white-space: nowrap; transition: color .3s ease; }
     .seg-btn:hover { color: #e2e8f0; }
     .seg-btn.is-active { color: #020617; }
