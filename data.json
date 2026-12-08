@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026.12.09 07:54 KST 업데이트",
-  "updatedAtTs": 1796770474136,
-  "updatedAtISO": "2026-12-09T07:54:34+09:00",
+  "updatedAt": "2026.12.09 07:57 KST 업데이트",
+  "updatedAtTs": 1796770652146,
+  "updatedAtISO": "2026-12-09T07:57:32+09:00",
   "categories": [
     {
       "id": "bonds",
@@ -56,7 +56,9 @@
             }
           ],
           "trap": true,
-          "trapBasis": "5년 -36.4% · 200일선 -2.4% · 1년 -4.9%"
+          "trapBasis": "5년 -36.4% · 200일선 -2.4% · 1년 -4.9%",
+          "halvingMonths": null,
+          "mvrvFallback": false
         },
         {
           "ticker": "IEF",
@@ -106,7 +108,9 @@
             }
           ],
           "trap": true,
-          "trapBasis": "5년 -8.3% · 200일선 -1.1% · 1년 -2.3%"
+          "trapBasis": "5년 -8.3% · 200일선 -1.1% · 1년 -2.3%",
+          "halvingMonths": null,
+          "mvrvFallback": false
         },
         {
           "ticker": "JPY/KRW",
@@ -156,7 +160,9 @@
             }
           ],
           "trap": true,
-          "trapBasis": "5년 -21.9% · 200일선 -9.1% · 1년 -14.0%"
+          "trapBasis": "5년 -21.9% · 200일선 -9.1% · 1년 -14.0%",
+          "halvingMonths": null,
+          "mvrvFallback": false
         },
         {
           "ticker": "SGOV",
@@ -206,18 +212,20 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         },
         {
           "ticker": "USD/KRW",
           "name": "달러 환율",
           "price": "1,318원",
           "chg1d": 0.2,
-          "chg1w": -0.4,
+          "chg1w": -0.5,
           "asof": "2026-12-08",
-          "maDiff": -7.98,
-          "mddPct": 15.2,
-          "rsi": 37.5,
+          "maDiff": -7.99,
+          "mddPct": 15.21,
+          "rsi": 37.3,
           "boxPos": 0.009,
           "ret1y": -10.4,
           "ret5y": 9.4,
@@ -228,7 +236,7 @@
           "s4": 5,
           "s4Label": "환율 20일 변동성",
           "s4Basis": "환율 20일 실현변동성 5.8%",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 38)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 37)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -256,7 +264,9 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         }
       ]
     },
@@ -313,7 +323,9 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         },
         {
           "ticker": "GLD",
@@ -363,7 +375,9 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         }
       ]
     },
@@ -420,7 +434,9 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         },
         {
           "ticker": "VNQ",
@@ -470,7 +486,9 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         },
         {
           "ticker": "TIGER리츠",
@@ -520,7 +538,9 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         }
       ]
     },
@@ -577,7 +597,9 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         },
         {
           "ticker": "CPER",
@@ -627,7 +649,9 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         }
       ]
     },
@@ -684,7 +708,9 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         },
         {
           "ticker": "SOXX",
@@ -734,7 +760,9 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         },
         {
           "ticker": "KOSPI",
@@ -785,7 +813,9 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         },
         {
           "ticker": "SPY",
@@ -835,7 +865,9 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         },
         {
           "ticker": "QQQ",
@@ -885,7 +917,9 @@
             }
           ],
           "trap": false,
-          "trapBasis": null
+          "trapBasis": null,
+          "halvingMonths": null,
+          "mvrvFallback": false
         }
       ]
     },
@@ -901,8 +935,8 @@
           "chg1d": -0.6,
           "chg1w": -11.0,
           "asof": "2026-12-08",
-          "maDiff": -30.82,
-          "mddPct": 57.29,
+          "maDiff": -30.8,
+          "mddPct": 57.27,
           "rsi": 27.1,
           "boxPos": 0.052,
           "ret1y": -54.1,
@@ -949,16 +983,16 @@
         {
           "ticker": "BTC",
           "name": "비트코인 (Bitcoin)",
-          "price": "$47,457",
-          "chg1d": 0.1,
-          "chg1w": -10.1,
+          "price": "$47,503",
+          "chg1d": 0.2,
+          "chg1w": -10.0,
           "asof": "2026-12-08",
-          "maDiff": -32.6,
-          "mddPct": 51.04,
-          "rsi": 24.5,
-          "boxPos": 0.082,
+          "maDiff": -32.54,
+          "mddPct": 50.99,
+          "rsi": 24.7,
+          "boxPos": 0.083,
           "ret1y": -47.6,
-          "ret5y": -0.5,
+          "ret5y": -0.4,
           "halvingMonths": 31.6,
           "mvrvFallback": false,
           "s4Basis": "가격 위치 — 고점 대비 -51.0% · 박스권 0.08",
@@ -1001,14 +1035,14 @@
         {
           "ticker": "SOL",
           "name": "솔라나 (Solana)",
-          "price": "$59.9",
-          "chg1d": 1.1,
+          "price": "$60.0",
+          "chg1d": 1.2,
           "chg1w": -12.9,
           "asof": "2026-12-08",
-          "maDiff": -30.77,
-          "mddPct": 59.18,
-          "rsi": 32.9,
-          "boxPos": 0.037,
+          "maDiff": -30.72,
+          "mddPct": 59.15,
+          "rsi": 33.0,
+          "boxPos": 0.038,
           "ret1y": -55.0,
           "ret5y": -66.9,
           "halvingMonths": 31.6,
@@ -1047,7 +1081,7 @@
               "value": 20
             }
           ],
-          "comment": "사이클 바닥권입니다. 1년 수익률 -55% · 200일선 대비 -30.8% — 장기 적립을 시작할 자리로 봅니다.",
+          "comment": "사이클 바닥권입니다. 1년 수익률 -55% · 200일선 대비 -30.7% — 장기 적립을 시작할 자리로 봅니다.",
           "trap": false,
           "trapBasis": null
         }
@@ -1112,13 +1146,13 @@
   ],
   "market": {
     "kimchi": {
-      "premium": 2.89,
-      "upbitKrw": 64093000,
-      "overseasUsd": 47452.5,
+      "premium": 2.85,
+      "upbitKrw": 64129000,
+      "overseasUsd": 47496.49,
       "usdKrw": 1312.79,
       "usdSource": "Coinbase",
       "fxSource": "open.er-api.com",
-      "asof": "2026-12-09 07:54",
+      "asof": "2026-12-09 07:57",
       "stale": false,
       "staleReason": null
     },
@@ -1240,7 +1274,7 @@
     "fxVol": {
       "USD/KRW": {
         "value": 5.85,
-        "chg1d": 0.16,
+        "chg1d": 0.17,
         "asof": "2026-12-08"
       },
       "JPY/KRW": {
@@ -1397,7 +1431,7 @@
     "sum7": -1974.0,
     "partial": false,
     "partialTickers": [],
-    "fetchedAt": "2026-12-09T07:54:26+09:00",
+    "fetchedAt": "2026-12-09T07:57:25+09:00",
     "stale": false,
     "staleReason": null
   },
@@ -1562,7 +1596,7 @@
         "sum7": -1974.0,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-09T07:54:26+09:00",
+        "fetchedAt": "2026-12-09T07:57:25+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1699,7 +1733,7 @@
         "sum7": -467.7,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-09T07:54:27+09:00",
+        "fetchedAt": "2026-12-09T07:57:26+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1822,7 +1856,7 @@
         "sum7": -6.3,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-09T07:54:27+09:00",
+        "fetchedAt": "2026-12-09T07:57:26+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1901,7 +1935,7 @@
         "sum7": 1404.1,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-09T07:54:28+09:00",
+        "fetchedAt": "2026-12-09T07:57:27+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 721.09,
@@ -1984,7 +2018,7 @@
         "sum7": 610.9,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-09T07:54:29+09:00",
+        "fetchedAt": "2026-12-09T07:57:28+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 346.95,
@@ -2067,7 +2101,7 @@
         "sum7": 93.4,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-09T07:54:30+09:00",
+        "fetchedAt": "2026-12-09T07:57:29+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 24.65,
@@ -2150,7 +2184,7 @@
         "sum7": 9.0,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-09T07:54:31+09:00",
+        "fetchedAt": "2026-12-09T07:57:29+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 399.24,
@@ -2233,7 +2267,7 @@
         "sum7": 24.5,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-09T07:54:32+09:00",
+        "fetchedAt": "2026-12-09T07:57:30+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 163.56,
@@ -2316,7 +2350,7 @@
         "sum7": -3.8,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-09T07:54:33+09:00",
+        "fetchedAt": "2026-12-09T07:57:31+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 88.54,
@@ -2399,7 +2433,7 @@
         "sum7": 128.4,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-09T07:54:34+09:00",
+        "fetchedAt": "2026-12-09T07:57:32+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 62.51,
@@ -2413,12 +2447,12 @@
     "date": "2026-12-07",
     "value": -0.13474,
     "btcCloseUsd": 47408.34,
-    "asOfBlock": 979244,
+    "asOfBlock": 979346,
     "source": "Explore21",
     "chartUrl": "https://charts.explore21.com/bitcoin-mvrv-z-score",
     "license": "CC BY 4.0",
     "attribution": "Data: Explore21 (https://charts.explore21.com/bitcoin-mvrv-z-score), CC BY 4.0",
-    "fetchedAt": "2026-12-09T07:54:17+09:00",
+    "fetchedAt": "2026-12-09T07:57:15+09:00",
     "stale": false,
     "staleReason": null
   },
