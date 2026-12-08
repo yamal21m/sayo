@@ -111,6 +111,40 @@
     .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
       clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
+    /* ─────────────────────────────────────────────────────────────
+       비트코인 현물 ETF 자금 흐름 — 0선을 가운데 둔 상하 막대 + 발행사 칩
+       (Tailwind 빌드 산출물을 다시 만들지 않아도 되도록 자체 클래스로 둡니다)
+       ───────────────────────────────────────────────────────────── */
+    .etf-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
+    .etf-col { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+    .etf-col-val { font-size: 9.5px; font-weight: 800; line-height: 1.15; color: #94a3b8; font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; }
+    .etf-col-val.is-in { color: #34d399; }
+    .etf-col-val.is-out { color: #fb7185; }
+    .etf-col-val.is-zero { color: #64748b; }
+    .etf-track { position: relative; width: 100%; height: 54px; border-radius: 6px; background: rgba(15, 23, 42, .85); }
+    .etf-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #334155; }
+    .etf-bar { position: absolute; left: 16%; right: 16%; border-radius: 3px; }
+    .etf-bar.is-in { bottom: 50%; background: linear-gradient(180deg, #34d399, #059669); }
+    .etf-bar.is-out { top: 50%; background: linear-gradient(0deg, #fb7185, #e11d48); }
+    .etf-col-date { font-size: 9.5px; font-weight: 700; color: #64748b; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .etf-col.is-latest .etf-col-date { color: #e2e8f0; }
+    .etf-col.is-latest .etf-track { box-shadow: inset 0 0 0 1px rgba(56, 189, 248, .55); }
+    .etf-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+    .etf-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; line-height: 1.2;
+      padding: 3px 7px; border-radius: 999px; border: 1px solid transparent; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .etf-chip .etf-chip-name { font-weight: 700; font-size: 10px; opacity: .85; }
+    .etf-chip.is-in { color: #6ee7b7; background: rgba(16, 185, 129, .12); border-color: rgba(16, 185, 129, .35); }
+    .etf-chip.is-out { color: #fda4af; background: rgba(244, 63, 94, .12); border-color: rgba(244, 63, 94, .35); }
+    .etf-chip.is-zero { color: #94a3b8; background: rgba(30, 41, 59, .7); border-color: rgba(51, 65, 85, .9); }
+    @media (min-width: 640px) {
+      .etf-chart { gap: 8px; }
+      .etf-track { height: 78px; }
+      .etf-col-val { font-size: 11px; }
+      .etf-col-date { font-size: 10.5px; }
+      .etf-chip { font-size: 12px; }
+      .etf-chip .etf-chip-name { font-size: 10.5px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .seg-pill, .ratio-fill, .fill-bar, .m-bar,
       #score-modal, #score-modal .modal-panel, #drawer-section {
@@ -219,6 +253,18 @@
       </div>
       <p id="drawer-note" class="text-xs text-slate-400 mb-3">👇 종목을 한 번 더 누르면 100점 만점 채점 근거가 뜹니다.</p>
       <div id="drawer-list" class="space-y-2"></div>
+    </section>
+
+    <!-- 3.5단: 비트코인 현물 ETF 자금 흐름 — 미국 거래일마다 발행사별 순유입/순유출 (Farside Investors) -->
+    <section id="etf-flows-section" class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4" aria-labelledby="etf-title">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="etf-title" class="text-sm font-bold text-slate-300">🏦 비트코인 현물 ETF 자금 흐름</h2>
+        <span id="etf-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">불러오는 중…</span>
+      </div>
+      <p id="etf-summary" class="text-sm font-semibold text-slate-200 mt-1.5 break-keep">ETF 자금 흐름을 불러오는 중입니다…</p>
+      <div id="etf-chart" class="etf-chart" role="list" aria-label="최근 거래일 비트코인 현물 ETF 순유입·순유출 막대 차트"></div>
+      <div id="etf-chips" class="etf-chips"></div>
+      <p id="etf-note" class="text-[11px] text-slate-500 leading-relaxed mt-2 break-keep"></p>
     </section>
 
     <!-- 4단: 상대 가성비 판독기 -->
@@ -376,7 +422,7 @@
 
   <!-- 최하단: 데이터 출처 · 갱신 주기 · 기준 시각 · 면책 -->
   <footer class="max-w-4xl mx-auto px-4 mt-10 mb-4 text-[11px] text-slate-400 leading-relaxed space-y-1.5 border-t border-slate-800 pt-4">
-    <p><strong class="text-slate-400">데이터 출처</strong> — 시세·지수 <span class="text-slate-400">Yahoo Finance</span> · 크립토 공포·탐욕 <span class="text-slate-400">Alternative.me</span> · 김치 프리미엄 <span class="text-slate-400">Upbit · Coinbase(외 Kraken·OKX·Binance)</span> · 환율 <span class="text-slate-400">open.er-api.com</span> · 미장 공포·탐욕·풋/콜 <span class="text-slate-400">CNN Fear &amp; Greed</span> · VIX <span class="text-slate-400">CBOE</span> · MOVE <span class="text-slate-400">ICE BofA</span> · 코스피 변동성은 코스피 종가 20거래일 실현변동성 자체 계산</p>
+    <p><strong class="text-slate-400">데이터 출처</strong> — 시세·지수 <span class="text-slate-400">Yahoo Finance</span> · 크립토 공포·탐욕 <span class="text-slate-400">Alternative.me</span> · 김치 프리미엄 <span class="text-slate-400">Upbit · Coinbase(외 Kraken·OKX·Binance)</span> · 환율 <span class="text-slate-400">open.er-api.com</span> · 미장 공포·탐욕·풋/콜 <span class="text-slate-400">CNN Fear &amp; Greed</span> · VIX <span class="text-slate-400">CBOE</span> · MOVE <span class="text-slate-400">ICE BofA</span> · 비트코인 현물 ETF 자금 흐름 <span class="text-slate-400">Farside Investors</span> · 코스피 변동성은 코스피 종가 20거래일 실현변동성 자체 계산</p>
     <p><strong class="text-slate-400">갱신 주기</strong> — 시세·지표 하루 3회(07:00 · 16:00 · 23:00 KST, GitHub Actions 자동) · 김프·크립토 공포탐욕은 브라우저에서 60초마다 재조회 · 마지막 데이터 갱신 <span id="footer-updated" class="text-slate-400">—</span></p>
     <p><strong class="text-slate-400">기준 시각</strong> — 페이지의 모든 시각은 <span class="text-slate-400">KST(한국 표준시, UTC+9)</span> 기준입니다. 해외 자산 가격은 종목마다 표기된 <span class="text-slate-400">asof(종가 일자)</span>를 따르며, 뉴욕장 종가는 한국시간 다음날 새벽에 확정됩니다.</p>
     <p class="text-slate-400">본 페이지는 공개 시세를 정리한 <strong class="text-slate-300">투자 참고용</strong> 자료이며 투자 자문·권유가 아닙니다. 지표의 오류·지연으로 인한 투자 판단과 결과에 책임지지 않습니다.</p>

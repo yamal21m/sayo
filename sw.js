@@ -3,7 +3,7 @@
  *  · 오프라인: 캐시된 앱 셸 + 직전에 받아 둔 data.json 으로 화면이 열림
  *  · 교차 출처(업비트·코인베이스·공포탐욕·카운터·환율)는 캐시하지 않고 네트워크 직통
  */
-const CACHE_NAME = 'sayo-shell-v9'; // v9: 헤더 🔗 공유 버튼 — PC 는 링크 복사/모바일은 공유 시트(2026-12-08)
+const CACHE_NAME = 'sayo-shell-v10'; // v10: 🏦 비트코인 현물 ETF 자금 흐름 섹션(data.json etfFlows) 추가(2026-12-08)
 
 const SHELL_URLS = [
   '/',

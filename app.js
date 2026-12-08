@@ -145,6 +145,7 @@ function renderLoading() {
         <div class="h-2 w-2/3 bg-slate-800 rounded mt-2"></div>
       </div>`).join('');
   }
+  renderEtfFlows('loading');
 }
 
 // data.json 을 끝내 받지 못했을 때: 가짜 수치 대신 분명한 실패 안내
@@ -166,6 +167,7 @@ function renderLoadError() {
   }
   const ratios = document.getElementById('ratios-list');
   if (ratios) ratios.innerHTML = '<p class="text-xs text-slate-500">데이터를 받지 못해 표시할 수 없습니다.</p>';
+  renderEtfFlows('error');
 }
 
 function getSignalInfo(score) {
@@ -316,6 +318,7 @@ function renderAll() {
   renderMovers();
   renderCategories();
   renderRatios();
+  renderEtfFlows('ready');
   renderMarket();
   renderUsFng();
   renderLevelCards();
@@ -627,6 +630,134 @@ function renderRatios() {
     el.style.transitionDelay = (i * 45) + 'ms';
     requestAnimationFrame(function () { el.style.width = el.dataset.fill + '%'; });
   });
+}
+
+/* ────────────────────────────────────────────────────────────────
+   🏦 비트코인 현물 ETF 자금 흐름 (data.json · etfFlows)
+   · 워크플로가 미국 거래일마다 Farside Investors 표를 읽어 최근 12거래일을 남깁니다
+   · 수집이 실패한 회차는 직전 정상 스냅샷이 그대로 오고 etfFlows.stale=true 가 됩니다
+     → 이때는 지어낸 값 없이 받은 값만 그리고 '직전값 유지'로 표시합니다
+   ──────────────────────────────────────────────────────────────── */
+const ETF_WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
+
+function etfFlowText(v) {
+  if (v == null || v === '' || !isFinite(Number(v))) return '—';
+  const n = Number(v);
+  const sign = n > 0 ? '+' : (n < 0 ? '−' : '');
+  const abs = Math.abs(n);
+  const body = abs >= 1000
+    ? abs.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    : abs.toFixed(1);
+  return sign + '$' + body + 'M';
+}
+
+function etfFlowClass(v) {
+  if (v == null || v === '' || !isFinite(Number(v))) return 'is-zero';
+  const n = Number(v);
+  if (n > 0) return 'is-in';
+  if (n < 0) return 'is-out';
+  return 'is-zero';
+}
+
+// '2026-12-07' → { short: '12/07', label: '12/7 (월)' }
+function etfDateParts(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return { short: '—', label: '—' };
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return {
+    short: Number(m[2]) + '/' + m[3],
+    label: Number(m[2]) + '/' + Number(m[3]) + ' (' + (ETF_WEEKDAY[d.getDay()] || '') + ')'
+  };
+}
+
+function renderEtfFlows(state) {
+  const summaryEl = document.getElementById('etf-summary');
+  const chartEl = document.getElementById('etf-chart');
+  const chipsEl = document.getElementById('etf-chips');
+  const noteEl = document.getElementById('etf-note');
+  const liveEl = document.getElementById('etf-live');
+  if (!summaryEl || !chartEl || !chipsEl || !noteEl || !liveEl) return;
+
+  const f = appData && appData.etfFlows;
+  const sourceNote = '출처 ' + ((f && f.source) || 'Farside Investors') + ' · 단위 $M · 미국 거래일(ET) 마감 뒤 발행사 신고가 모이면 순차 반영';
+
+  // 아직 데이터가 없거나(첫 배포 직후) data.json 자체를 받지 못한 경우
+  if (!f || !Array.isArray(f.days) || !f.days.length) {
+    summaryEl.innerHTML = state === 'error'
+      ? '<span class="text-rose-300 font-bold">ETF 자금 흐름을 불러오지 못했습니다.</span>'
+      : (state === 'ready'
+        ? '<span class="text-amber-300 font-bold">ETF 자금 흐름 데이터가 아직 없습니다.</span> <span class="text-slate-400 font-normal">다음 자동 갱신 때 채워집니다.</span>'
+        : '<span class="text-slate-400 font-normal">ETF 자금 흐름을 불러오는 중입니다…</span>');
+    chartEl.innerHTML = '';
+    chipsEl.innerHTML = '';
+    noteEl.textContent = sourceNote;
+    liveEl.textContent = state === 'error' ? '연결 실패' : (state === 'ready' ? '집계 대기' : '불러오는 중…');
+    return;
+  }
+
+  const days = f.days.slice(-7);
+  const latest = f.latest || {};
+  const total = Number(latest.total);
+  const dp = etfDateParts(latest.date || f.asof);
+  const streak = f.streak || {};
+  const toneCls = total > 0 ? 'text-emerald-400' : (total < 0 ? 'text-rose-300' : 'text-slate-300');
+  const dirWord = total > 0 ? '순유입' : (total < 0 ? '순유출' : '변동 없음');
+
+  let html = dp.label + ' 마감 <span class="' + toneCls + ' font-extrabold">' + etfFlowText(total) + '</span> ' + dirWord;
+  if (Number(streak.days) >= 2 && streak.dir !== 'flat') {
+    const sCls = streak.dir === 'in' ? 'is-in' : 'is-out';
+    const sWord = streak.dir === 'in' ? '순유입' : '순유출';
+    html += ' <span class="etf-chip ' + sCls + '" style="margin-left:4px;vertical-align:1px">🔥 ' + Number(streak.days) + '일 연속 ' + sWord + '</span>';
+  }
+
+  const inDays = days.filter(d => Number(d.total) > 0).length;
+  const outDays = days.filter(d => Number(d.total) < 0).length;
+  const sum7 = (f.sum7 != null) ? Number(f.sum7) : null;
+  const sum5 = (f.sum5 != null) ? Number(f.sum5) : null;
+  const sumTxt = [];
+  if (sum7 != null && isFinite(sum7)) sumTxt.push('최근 7거래일 누적 <span class="' + (sum7 > 0 ? 'text-emerald-300' : sum7 < 0 ? 'text-rose-300' : 'text-slate-300') + ' font-bold">' + etfFlowText(sum7) + '</span>');
+  if (sum5 != null && isFinite(sum5)) sumTxt.push('5거래일 ' + etfFlowText(sum5));
+  sumTxt.push('순유입 ' + inDays + '일 · 순유출 ' + outDays + '일');
+  html += '<span class="block text-xs font-medium text-slate-400 mt-0.5">' + sumTxt.join(' · ') + '</span>';
+  summaryEl.innerHTML = html;
+
+  // 0선을 가운데 둔 상하 막대 — 칸 숫자는 화면 폭에 맞춰 소수 한 자리까지만
+  const scale = Math.max.apply(null, days.map(d => Math.abs(Number(d.total) || 0)).concat([1]));
+  chartEl.innerHTML = days.map(function (d, i) {
+    const v = Number(d.total) || 0;
+    const dd = etfDateParts(d.date);
+    const valTxt = (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const h = Math.abs(v) < 0.05 ? 0 : Math.max(3, Math.min(46, (Math.abs(v) / scale) * 44));
+    const bar = h ? '<div class="etf-bar ' + (v > 0 ? 'is-in' : 'is-out') + '" style="height:' + h.toFixed(1) + '%"></div>' : '';
+    const aria = dd.label + ' ' + etfFlowText(v);
+    return '<div class="etf-col' + (i === days.length - 1 ? ' is-latest' : '') + '" role="listitem" aria-label="' + escAttr(aria) + '" title="' + escAttr(aria) + '">'
+      + '<span class="etf-col-val ' + etfFlowClass(v) + '">' + valTxt + '</span>'
+      + '<div class="etf-track">' + bar + '</div>'
+      + '<span class="etf-col-date">' + esc(dd.short) + '</span>'
+      + '</div>';
+  }).join('');
+
+  // 최신 거래일 발행사별 칩 (IBIT·FBTC·BITB·ARKB·GBTC + 그 외)
+  const main = latest.main || {};
+  const tickers = Array.isArray(f.mainTickers) && f.mainTickers.length ? f.mainTickers : ['IBIT', 'FBTC', 'BITB', 'ARKB', 'GBTC'];
+  const chips = tickers.map(function (t) {
+    return '<span class="etf-chip ' + etfFlowClass(main[t]) + '"><span class="etf-chip-name">' + esc(t) + '</span>' + etfFlowText(main[t]) + '</span>';
+  });
+  if (latest.others != null && isFinite(Number(latest.others))) {
+    chips.push('<span class="etf-chip ' + etfFlowClass(latest.others) + '"><span class="etf-chip-name">그 외</span>' + etfFlowText(latest.others) + '</span>');
+  }
+  chipsEl.innerHTML = chips.join('');
+
+  const notes = [sourceNote];
+  if (f.partial) {
+    const missing = Array.isArray(f.partialTickers) && f.partialTickers.length ? f.partialTickers.join(', ') : '일부 발행사';
+    notes.push(missing + '는 아직 신고 전이라 잠정치');
+  }
+  if (f.stale) notes.push('직전 정상값 유지' + (f.staleReason ? ' (' + f.staleReason + ')' : ''));
+  noteEl.textContent = notes.join(' · ');
+
+  liveEl.textContent = f.stale ? '직전값 유지' : dp.short + ' 마감';
+  liveEl.title = 'Farside Investors 공개 표 기준 · 스냅샷 ' + (f.fetchedAt ? String(f.fetchedAt).replace('T', ' ').slice(0, 16) : '—');
 }
 
 function isModalOpen() {
