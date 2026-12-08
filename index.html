@@ -489,7 +489,7 @@
           <h1 class="text-xl font-extrabold tracking-tight text-white">SAYO <span class="text-xs font-semibold text-slate-400">사요</span></h1>
         </div>
         <div class="hdr-actions">
-          <span id="update-time" class="hdr-time" title="시세·지표 스냅샷 파일(data.json)이 만들어진 시각입니다. 하루 3회(07·16·23시 무렵) GitHub Actions로 갱신되며 지연될 수 있습니다.">불러오는 중…</span>
+          <span id="update-time" class="hdr-time" title="시세·지표 스냅샷 파일(data.json)이 만들어진 시각입니다. 하루 3회(07·16·23시 무렵) GitHub Actions로 갱신되며 지연될 수 있습니다. 크립토 신호(점수)는 진행 중 봉을 쓰지 않고 완료 일봉(UTC 00:00 마감) 종가 기준으로 계산하므로 하루 1회(16:16 KST 무렵) 바뀌고, 카드에 보이는 현재가만 스팟 시세입니다.">불러오는 중…</span>
           <span id="update-age" class="hidden hdr-age" title="마지막 스냅샷이 만들어진 뒤 지난 시간입니다. 다음 자동 갱신 전까지는 이전 값을 보여 줍니다."></span>
           <button type="button" id="share-btn" class="share-btn shrink-0" aria-label="사요레이더 링크 공유하기 — 모바일에서는 공유 시트가, PC에서는 링크 복사가 열립니다" title="사요레이더 링크를 공유합니다 (모바일: 공유 시트 · PC: 링크 복사)">🔗 공유</button>
           <span id="share-live" class="vh" role="status" aria-live="polite"></span>
@@ -931,8 +931,8 @@
 
   <!-- 최하단: 데이터 출처 · 갱신 주기 · 기준 시각 · 면책 -->
   <footer class="max-w-4xl mx-auto px-4 mt-10 mb-4 text-[11px] text-slate-400 leading-relaxed space-y-1.5 border-t border-slate-800 pt-4">
-    <p><strong class="text-slate-400">데이터 출처</strong> — 시세·지수 <span class="text-slate-400">Yahoo Finance</span> · 크립토 공포·탐욕 <span class="text-slate-400">Alternative.me</span> · 김치 프리미엄 <span class="text-slate-400">Upbit · Coinbase(외 Kraken·OKX·Binance)</span> · 환율 <span class="text-slate-400">open.er-api.com</span> · 미장 공포·탐욕·풋/콜 <span class="text-slate-400">CNN Fear &amp; Greed</span> · VIX <span class="text-slate-400">CBOE</span> · MOVE <span class="text-slate-400">ICE BofA</span> · ETF 자금 흐름 <span class="text-slate-400">Farside Investors(BTC·ETH·SOL) · State Street SPDR(SPY·GLD·SPTL·XSD·SDY·XME·XLE)</span> · 코스피 변동성은 코스피 종가 20거래일 실현변동성 자체 계산</p>
-    <p><strong class="text-slate-400">갱신 주기</strong> — 시세·지표 하루 3회(07:00 · 16:00 · 23:00 KST, GitHub Actions 자동) · 김프·크립토 공포탐욕은 브라우저에서 60초마다 재조회 · 마지막 데이터 갱신 <span id="footer-updated" class="text-slate-400">—</span></p>
+    <p><strong class="text-slate-400">데이터 출처</strong> — 시세·지수 <span class="text-slate-400">Yahoo Finance</span> · 크립토 현재가(스팟) <span class="text-slate-400">Coinbase(외 CoinGecko)</span> · 크립토 공포·탐욕 <span class="text-slate-400">Alternative.me</span> · 김치 프리미엄 <span class="text-slate-400">Upbit · Coinbase(외 Kraken·OKX·Binance)</span> · 환율 <span class="text-slate-400">open.er-api.com</span> · 미장 공포·탐욕·풋/콜 <span class="text-slate-400">CNN Fear &amp; Greed</span> · VIX <span class="text-slate-400">CBOE</span> · MOVE <span class="text-slate-400">ICE BofA</span> · ETF 자금 흐름 <span class="text-slate-400">Farside Investors(BTC·ETH·SOL) · State Street SPDR(SPY·GLD·SPTL·XSD·SDY·XME·XLE)</span> · 코스피 변동성은 코스피 종가 20거래일 실현변동성 자체 계산</p>
+    <p><strong class="text-slate-400">갱신 주기</strong> — 시세·지표 하루 3회(07:00 · 16:00 · 23:00 KST, GitHub Actions 자동) · 크립토 신호(점수)는 진행 중 봉을 쓰지 않고 <span class="text-slate-400">완료 일봉(UTC 00:00 마감)</span> 종가로만 계산해 하루 1회 바뀌며, 카드에 보이는 크립토 현재가만 스팟 시세입니다 · 김프·크립토 공포탐욕은 브라우저에서 60초마다 재조회 · 마지막 데이터 갱신 <span id="footer-updated" class="text-slate-400">—</span></p>
     <p><strong class="text-slate-400">기준 시각</strong> — 페이지의 모든 시각은 <span class="text-slate-400">KST(한국 표준시, UTC+9)</span> 기준입니다. 해외 자산 가격은 종목마다 표기된 <span class="text-slate-400">asof(종가 일자)</span>를 따르며, 뉴욕장 종가는 한국시간 다음날 새벽에 확정됩니다.</p>
     <p class="text-slate-400">본 페이지는 공개 시세를 정리한 <strong class="text-slate-300">투자 참고용</strong> 자료이며 투자 자문·권유가 아닙니다. 지표의 오류·지연으로 인한 투자 판단과 결과에 책임지지 않습니다.</p>
     <p class="text-slate-400">SAYO (사요) — "그래서 지금 사요?"</p>

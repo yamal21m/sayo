@@ -574,6 +574,59 @@ def test_crypto_unclosed_bar_guard():
   )
 
 
+def test_crypto_spot_price():
+  """크립토 카드 현재가(스팟) 교체 — 점수·지표는 완료 봉 그대로(네트워크 불필요)."""
+  idx = pd.DatetimeIndex(
+      pd.date_range(end="2026-12-07", periods=400, freq="D", tz="UTC")
+  )
+  series = pd.Series([1000 + i for i in range(400)], index=idx, dtype="float")
+  base = u._build_item(series, "ETH", "이더리움 (Ethereum)", "$", "")
+  last_close = float(base["raw_price"])
+
+  it = u._apply_crypto_spot(
+      base, {"price": 1500.0, "source": "Coinbase", "asof": "2026-12-09T08:32:00+09:00"}, series
+  )
+  check("스팟 — 현재가 교체(1000 이상 소수 없음)", it["price"] == "$1,500", it["price"])
+  check(
+      "스팟 — chg1d = 스팟/마지막 완료 봉 종가",
+      it["chg1d"] == round((1500.0 / last_close - 1) * 100, 1),
+      (it["chg1d"], last_close),
+  )
+  check(
+      "스팟 — chg1w = 스팟/6봉 전 종가",
+      it["chg1w"] == round((1500.0 / series.iloc[-6] - 1) * 100, 1),
+      (it["chg1w"], float(series.iloc[-6])),
+  )
+  check("스팟 — priceSpot·출처·시각 기록",
+        it.get("priceSpot") is True and it.get("priceSource") == "Coinbase" and bool(it.get("priceAsOf")),
+        (it.get("priceSpot"), it.get("priceSource"), it.get("priceAsOf")))
+  check(
+      "스팟 — 채점 지표(maDiff·mddPct·boxPos·rsi·ret1y·asof) 불변",
+      [it[k] for k in ("maDiff", "mddPct", "boxPos", "rsi", "ret1y", "asof")]
+      == [base[k] for k in ("maDiff", "mddPct", "boxPos", "rsi", "ret1y", "asof")],
+      (it["maDiff"], base["maDiff"]),
+  )
+  check(
+      "스팟 — 1000 미만은 소수 1자리",
+      u._apply_crypto_spot(dict(base), {"price": 950.5, "source": "Coinbase"}, series)["price"] == "$950.5",
+      u._apply_crypto_spot(dict(base), {"price": 950.5, "source": "Coinbase"}, series)["price"],
+  )
+
+  # 폴백: 스팟 없음·0·이상값이면 완료 봉 종가 그대로(표기 형식 유지)
+  for label, spot in (
+      ("스팟 없음", None),
+      ("가격 0", {"price": 0, "source": "Coinbase"}),
+      ("필드 누락", {"source": "Coinbase"}),
+      ("40% 초과 이상값", {"price": last_close * 3, "source": "Coinbase"}),
+  ):
+    out = u._apply_crypto_spot(dict(base), spot, series)
+    check(
+        f"스팟 폴백 — {label} → 완료 봉 종가 유지",
+        out["price"] == base["price"] and not out.get("priceSpot"),
+        out["price"],
+    )
+
+
 def test_total_failure():
   """모든 외부 요청이 실패할 때: 직전 값 유지 + degraded + exit 1."""
   tmp = tempfile.mkdtemp(prefix="sayo-fail-")
@@ -635,6 +688,8 @@ if __name__ == "__main__":
   test_us_close_guard()
   print("── 2-0. 크립토 미마감 일봉 제외(UTC 00:00 마감) ──")
   test_crypto_unclosed_bar_guard()
+  print("── 2-0-1. 크립토 현재가(스팟) 교체·폴백 ──")
+  test_crypto_spot_price()
   print("── 2-1. ETF 자금 흐름 표 파싱 ──")
   test_etf_flow_parser()
   test_farside_multi_asset_parser()

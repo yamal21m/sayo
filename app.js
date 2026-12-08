@@ -260,7 +260,17 @@ function isRoundTheClock(it) {
 function priceBasisLabel(it) {
   const date = asofLabel(it && it.asof, false);
   if (date === '기준일 미상') return '가격 기준 미상';
-  return isRoundTheClock(it) ? '가격 기준 ' + date + ' UTC 마감 · 야후 기준' : '가격 기준 ' + asofLabel(it.asof);
+  if (isRoundTheClock(it)) {
+    // 크립토 현재가는 스팟(Coinbase·CoinGecko)이고, 점수·지표는 완료 일봉
+    // (UTC 00:00 마감) 기준입니다 — 둘의 기준일이 다를 수 있어 함께 적습니다.
+    if (it.priceSpot) {
+      const ts = it.priceAsOf ? new Date(it.priceAsOf).getTime() : NaN;
+      const clock = Number.isFinite(ts) ? ' ' + hhmm(ts) : '';
+      return '가격 스팟' + clock + ' · 점수 기준 ' + date + ' UTC 마감';
+    }
+    return '가격 기준 ' + date + ' UTC 마감 · 야후 기준';
+  }
+  return '가격 기준 ' + asofLabel(it.asof);
 }
 
 // KST 기준 'HH:MM' (보는 사람의 기기 시간대와 무관하게 통일)
@@ -313,7 +323,8 @@ function renderAll() {
   if (updateEl) {
     updateEl.textContent = updatedText;
     updateEl.title = fullUpdatedAt(appData.updatedAt)
-      + ' · 하루 3회(07·16·23시 무렵) GitHub Actions 자동 갱신';
+      + ' · 시세 하루 3회(07·16·23시 무렵) GitHub Actions 자동 갱신'
+      + ' · 크립토 신호(점수)는 완료 일봉 기준으로 하루 1회 반영';
   }
   renderSnapshotAge();
   renderStatus();

@@ -382,6 +382,68 @@ def get_kimchi_premium(prev=None):
   }
 
 
+# ── 크립토 스팟 시세 (카드 '현재가' 표시 전용) ──────────────────
+# 24시간 시장의 점수는 진행 중 봉을 쓰지 않고 '완료 일봉'(UTC 00:00 마감) 종가로만
+# 계산합니다(2026-12-09). 그렇게 하면 종가 기준일이 하루 전이 되므로, 화면에 보이는
+# 현재가만 최근 스팟 시세로 보여 줍니다. 스팟은 김프에 이미 쓰는 무료 공개 API
+# (Coinbase → CoinGecko)를 재사용하며, 못 받으면 완료 봉 종가로 표시합니다.
+# 점수·신호·maDiff·mddPct·boxPos·rsi·ret1y 는 스팟과 무관하게 완료 봉 기준입니다.
+CRYPTO_SPOT_MAX_DEVIATION = 0.4  # 완료 봉 종가 대비 40% 넘게 차이나면 이상값으로 보고 버립니다
+CRYPTO_SPOT_IDS = {
+    "BTC": ("BTC", "bitcoin"),
+    "ETH": ("ETH", "ethereum"),
+    "SOL": ("SOL", "solana"),
+}
+
+
+def _coinbase_spot_usd(symbol):
+  data = _http_json(
+      f"https://api.coinbase.com/v2/prices/{symbol}-USD/spot", timeout=8
+  )
+  return float(data["data"]["amount"])
+
+
+def _coingecko_spot_usd(coin_id):
+  data = _http_json(
+      "https://api.coingecko.com/api/v3/simple/price"
+      f"?ids={coin_id}&vs_currencies=usd",
+      timeout=8,
+  )
+  return float(data[coin_id]["usd"])
+
+
+def get_crypto_spot_prices():
+  """크립토 3종 스팟(USD) — {'BTC': {'price','source','asof'}, ...}
+
+  실패한 종목은 키를 비우고 STATUS.fail 로 남깁니다(그 종목은 완료 봉 종가 표시).
+  """
+  now_kst = datetime.now(KST)
+  out = {}
+  for ticker, (symbol, coin_id) in CRYPTO_SPOT_IDS.items():
+    price, source = None, None
+    for name, fetch in (
+        ("Coinbase", lambda: _coinbase_spot_usd(symbol)),
+        ("CoinGecko", lambda: _coingecko_spot_usd(coin_id)),
+    ):
+      try:
+        value = fetch()
+        if value and value > 0:
+          price, source = value, name
+          break
+      except Exception as e:
+        print(f"Warning: {ticker} 스팟({name}) 실패: {e}")
+    if price:
+      STATUS.ok(f"스팟 {ticker}")
+      out[ticker] = {
+          "price": price,
+          "source": source,
+          "asof": now_kst.isoformat(timespec="seconds"),
+      }
+    else:
+      STATUS.fail(f"스팟 {ticker}", "스팟 실패 → 완료 봉 종가로 표시")
+  return out
+
+
 # 2-3. 미국 주식 공포·탐욕 지수(CNN Fear & Greed) — 무료 공개 JSON, 키·가입 불필요
 #   CNN 데이터 허브(production.dataviz.cnn.io)가 브라우저 User-Agent 로 응답합니다.
 #   점수는 0~100 (0 = 극단적 공포, 100 = 극단적 탐색). 실패하면 직전값 유지
@@ -1613,6 +1675,52 @@ def _build_item(closes_series, display_ticker, name, unit_prefix, unit_suffix):
   }
 
 
+def _apply_crypto_spot(item, spot, closes_series):
+  """카드 '현재가'만 최신 스팟으로 바꿉니다(점수·지표는 완료 봉 기준 그대로).
+
+  채점에 쓰는 maDiff·mddPct·boxPos·rsi·ret1y 는 `_build_item` 이 완료 봉으로 계산해
+  둔 값을 손대지 않고, 화면 가격과 그 가격의 등락률(chg1d·chg1w)만 스팟 기준으로
+  맞춥니다(그래야 보이는 가격과 퍼센트가 서로 맞아떨어짐).
+  스팟이 없거나 값이 이상하면 아무것도 바꾸지 않아 완료 봉 종가 표시로 폴백합니다.
+  """
+  try:
+    price = float((spot or {}).get("price"))
+    last_close = float(item.get("raw_price"))
+  except (TypeError, ValueError, AttributeError):
+    return item
+  if price <= 0 or last_close <= 0:
+    return item
+  # 크립토는 모두 USD($) 표기 — 다른 통화 표기가 들어오면 건드리지 않습니다.
+  if not str(item.get("price", "")).startswith("$"):
+    return item
+  if abs(price / last_close - 1) > CRYPTO_SPOT_MAX_DEVIATION:
+    print(
+        f"Warning: {item.get('ticker')} 스팟 {price:,.2f} 가 완료 봉 종가"
+        f" {last_close:,.2f} 와 {CRYPTO_SPOT_MAX_DEVIATION:.0%} 넘게 차이나"
+        " 스팟을 쓰지 않습니다."
+    )
+    return item
+
+  idx = closes_series.index
+  one_year = closes_series[idx > idx[-1] - pd.Timedelta(days=365)]
+  if len(one_year) < 30:
+    one_year = closes_series
+  closes = one_year.tolist()
+  base_1w = closes[-6] if len(closes) >= 6 else closes[0]
+
+  out = dict(item)
+  out["price"] = (
+      f"${price:,.1f}" if price < 1000 else f"${price:,.0f}"
+  )
+  out["raw_price"] = price
+  out["chg1d"] = round((price / last_close - 1) * 100, 1)
+  out["chg1w"] = round((price / base_1w - 1) * 100, 1)
+  out["priceSpot"] = True
+  out["priceSource"] = spot.get("source")
+  out["priceAsOf"] = spot.get("asof")
+  return out
+
+
 def _kospi_item_from_naver(display_ticker, name, unit_prefix, unit_suffix, prev_item, min_asof):
   """야후 ^KS11 이 과거 응답·실패일 때 네이버 금융 일봉으로 카드를 만듭니다."""
   closes_series = kospi_fallback_closes()
@@ -1648,6 +1756,7 @@ def analyze_ticker(
     prev_item=None,
     min_asof=None,
     max_retries=2,
+    spot=None,
 ):
   for attempt in range(1, max_retries + 1):
     try:
@@ -1682,6 +1791,9 @@ def analyze_ticker(
         )
         return dict(prev_item) if prev_item else None
       item = _build_item(closes_series, display_ticker, name, unit_prefix, unit_suffix)
+      if spot and display_ticker in CRYPTO_TICKERS:
+        # 종가 기준일이 하루 전이라, 화면 현재가만 스팟으로 보여 줍니다(지표는 그대로).
+        item = _apply_crypto_spot(item, spot, closes_series)
       STATUS.ok(display_ticker)
       return item
     except Exception as e:
@@ -2504,6 +2616,17 @@ def main():
   if kospi_vol and "value" in kospi_vol:
     kospi_vol["labelKo"] = _level_label(kospi_vol["value"], KOSPI_VOL_LEVELS)
 
+  # 크립토 스팟 시세 — 카드 '현재가' 표시용(점수는 아래에서 완료 일봉 기준으로 채점)
+  crypto_spot = get_crypto_spot_prices()
+  if crypto_spot:
+    print(
+        "크립토 스팟(현재가 표시용): "
+        + " · ".join(
+            f"{t} ${s['price']:,.2f}({s['source']})"
+            for t, s in crypto_spot.items()
+        )
+    )
+
   # 자산군 아이디(cid) · 아이콘 · 이름 · [(야후 심볼, 표시 티커, 이름, 단위 접두, 단위, [채점4] 기준)]
   #   [채점4] 기준: crypto(크립토 공탐) / us(미장 CNN 공탐) / kr(코스피 변동성)
   #             / bonds(MOVE) / fx(환율 실현변동성) / metals(GVZ) / commodities(OVX)
@@ -2602,6 +2725,7 @@ def main():
           prev_item=p_item,
           min_asof=prev_kospi_asof if yf_t == "^KS11" else None,
           max_retries=2,
+          spot=crypto_spot.get(disp_t),
       )
       if res:
         raw_price = res.pop("raw_price", None)
