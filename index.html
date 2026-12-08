@@ -23,6 +23,11 @@
     body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; background-color: #0b0f19; color: #f1f5f9; }
     /* 카드 호버는 살짝 떠오르기만 — 테두리 빛은 #228 스포트라이트가 커서를 따라 그립니다 */
     .card-hover { transition: transform .22s ease, -webkit-transform .22s ease; }
+    /* 선봄 AI 박람회 출품작 배지 (푸터) — 이미지 인라인(data URI)이라 CSP·오프라인에서도 그대로 보인다 */
+    .seonbom-foot { margin-top: 14px; display: flex; justify-content: center; }
+    .seonbom-badge { display: inline-flex; border-radius: 10px; }
+    .seonbom-badge img { display: block; width: 180px; height: 40px; border-radius: 10px; }
+    .seonbom-badge:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
     .card-hover:hover { transform: translateY(-2px); }
     .card-hover:active { transform: translateY(0); }
     /* ⚡ 이상 징후 레이더 제목: 실제로 누를 수 있는 버튼임을 드러내는 스타일 */
@@ -357,6 +362,11 @@
     <p class="text-slate-400">본 페이지는 공개 시세를 정리한 <strong class="text-slate-300">투자 참고용</strong> 자료이며 투자 자문·권유가 아닙니다. 지표의 오류·지연으로 인한 투자 판단과 결과에 책임지지 않습니다.</p>
     <p class="text-slate-400">SAYO (사요) — "그래서 지금 사요?"</p>
     <p class="mt-3 pt-3 border-t border-slate-800 text-xs font-medium text-slate-300 leading-relaxed break-keep">본 내용은 투자 추천·자문·권유가 아니며, 모든 투자 판단과 그에 따른 손실·결과에 대한 책임은 본인에게 있습니다.</p>
+    <div class="seonbom-foot">
+      <a class="seonbom-badge" href="https://seonbom.com/b/sayo-radar-fp9pl?f=badge" target="_blank" rel="noopener" aria-label="선봄 AI 박람회 출품작 — 사요레이더 부스 열기">
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCAxODAgNDAiPjxyZWN0IHdpZHRoPSIxODAiIGhlaWdodD0iNDAiIHJ4PSIxMCIgZmlsbD0iIzE0MWIzNCIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcgNikgc2NhbGUoLjAyNzMpIj48cGF0aCBmaWxsPSIjMjJDMTdBIiBkPSJNMjU2IDBINzY4QzkzMiAwIDEwMjQgOTIgMTAyNCAyNTZWNzY4QzEwMjQgOTMyIDkzMiAxMDI0IDc2OCAxMDI0SDI1NkM5MiAxMDI0IDAgOTMyIDAgNzY4VjI1NkMwIDkyIDkyIDAgMjU2IDBaIi8+PGcgZmlsbD0iI2ZmZiI+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNDY0IDQwMEM0ODIgMjQ2IDU5NiAxMjUgODAxIDE2NEM4MDkgMTY1IDgxNCAxNjkgODEzIDE3OEM4MDkgMzEwIDcyMCA0MjQgNTYyIDQzMUM1MTYgNDMxIDQ4NCA0NTYgNDg0IDUwMkM0OTYgNTA0IDUwNyA1MDkgNTE5IDUxNkw2OTcgNjIwQzc0NyA2NDkgNzQ4IDcxMSA3MDAgNzQxTDUwNSA4NTdDNDU5IDg4NSA0MDIgODU1IDQwMiA3OThWNTU2QzQwMiA1MTkgNDE2IDQ4OCA0MzkgNDY2QzQzMCA0NDkgNDE1IDQ0MiAzODkgNDQzQzI3NCA0NTAgMjA3IDM5MSAxOTUgMjg2QzE5MyAyNzQgMTk2IDI2NyAyMDcgMjYzQzMyMSAyMjEgNDQ1IDI3MiA0NjQgNDAwWk01MDMgNTgyQzQ4NSA1NzIgNDY3IDU4NiA0NjcgNjA3Vjc2NUM0NjcgNzg2IDQ4MyA3OTYgNTAwIDc4Nkw2NDkgNjk2QzY2NCA2ODggNjY0IDY3MyA2NTAgNjY1WiIvPjwvZz48L2c+PHRleHQgeD0iNDQiIHk9IjE3IiBmaWxsPSIjOGE5MGE2IiBmb250LWZhbWlseT0iUHJldGVuZGFyZCxBcHBsZSBTRCBHb3RoaWMgTmVvLE1hbGd1biBHb3RoaWMsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiPkVYSElCSVRFRCBPTjwvdGV4dD48dGV4dCB4PSI0NCIgeT0iMzEiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJQcmV0ZW5kYXJkLEFwcGxlIFNEIEdvdGhpYyBOZW8sTWFsZ3VuIEdvdGhpYyxzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iODAwIj7shKDrtIQg7Lac7ZKI7J6RIOKWsiDtiKztkZztlZjquLA8L3RleHQ+PC9zdmc+Cg==" alt="선봄 출품작 · Exhibited on SEONBOM" width="180" height="40" decoding="async" />
+      </a>
+    </div>
   </footer>
 
   <!-- 상세 100점 채점표 모달 팝업 -->
