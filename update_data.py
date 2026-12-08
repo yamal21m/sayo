@@ -616,6 +616,67 @@ def _asof_regressed(new_asof, prev):
   return str(new_asof) < str(prev_asof)
 
 
+# ── 크립토 일봉 마감 가드 (UTC 00:00) ─────────────────────────────
+# 크립토는 24시간 거래라 야후 일봉의 마지막 행이 '지금 진행 중인 봉'입니다.
+# 그 봉을 종가로 쓰면 하루 안에 점수가 흔들립니다 — 예: ETH maDiff 가 −30%
+# 배점 경계를 미완료 봉 가격에 따라 넘나들어 89 ↔ 95 로 오갔습니다.
+# 일봉은 UTC 00:00 에 마감되므로, 아직 마감되지 않은 UTC 일자는 쓰지 않고
+# 직전 완료 봉을 마지막 종가로 삼습니다(미국장 16:00 ET 가드와 같은 원칙).
+CRYPTO_BAR_CLOSE_CONFIRM = timedelta(minutes=5)
+
+
+def _crypto_bar_date(ts):
+  """크립토 일봉 인덱스를 UTC 기준 날짜로 바꿉니다(봉 라벨 = 마감 전날 UTC)."""
+  try:
+    if getattr(ts, "tzinfo", None) is not None:
+      ts = ts.tz_convert("UTC")
+    else:
+      ts = ts.tz_localize("UTC")
+  except Exception:
+    pass
+  return ts.date()
+
+
+def crypto_daily_bar_complete(bar_date, now_utc=None):
+  """크립토 일봉(UTC 00:00 마감)이 확정 종가인지 판정합니다.
+
+  같은 UTC 일자 봉은 00:00 이 지나야 마감되므로, 지금 시각 기준 아직
+  마감되지 않은 UTC 일자(진행 중 봉)는 False 입니다. 확정에 5분 여유를 둡니다.
+  """
+  now_utc = now_utc or datetime.now(timezone.utc)
+  if getattr(now_utc, "tzinfo", None) is None:
+    now_utc = now_utc.replace(tzinfo=timezone.utc)
+  return bar_date < (now_utc - CRYPTO_BAR_CLOSE_CONFIRM).date()
+
+
+def _drop_unclosed_crypto_bars(closes_series, display_ticker="", now_utc=None):
+  """아직 마감되지 않은 크립토 일봉을 시계열 끝에서 잘라냅니다.
+
+  종가가 NaN 인 행은 `_last_close` 가 이미 빼 두었고, 여기서는 24시간 시장의
+  '진행 중 봉'(값이 있지만 마감 전)을 뺍니다. 자르고 나면 모든 지표
+  (ret1y·maDiff·mddPct·boxPos·RSI·1년 고점)가 같은 완료 봉 기준으로 계산됩니다.
+  """
+  now_utc = now_utc or datetime.now(timezone.utc)  # 테스트에서 가짜 시계를 넣을 수 있습니다.
+  dropped = []
+  while len(closes_series) > 1 and not crypto_daily_bar_complete(
+      _crypto_bar_date(closes_series.index[-1]), now_utc
+  ):
+    dropped.append(str(_crypto_bar_date(closes_series.index[-1])))
+    closes_series = closes_series.iloc[:-1]
+  if dropped and display_ticker:
+    print(
+        f"Warning: {display_ticker} 당일 일봉 {dropped[0]} 은 UTC 00:00 마감 전"
+        " 진행 중인 봉이라 확정 종가에서 제외합니다."
+    )
+  # 봉 라벨·1년 구간 계산이 모두 UTC 날짜 기준이 되도록 인덱스를 UTC 로 맞춥니다
+  # (yfinance 버전에 따라 인덱스 시간대가 다를 수 있음).
+  tz = getattr(closes_series.index, "tz", None)
+  if tz is not None and str(tz) != "UTC":
+    closes_series = closes_series.copy()
+    closes_series.index = closes_series.index.tz_convert("UTC")
+  return closes_series
+
+
 # ── 코스피 보조 소스 (네이버 금융 지수 일봉) ─────────────────────────
 # 2026-12-02 00:57·08:38 KST 실행에서 야후 ^KS11 이 직전 스냅샷(12-01)보다 과거인
 # 11-30 일봉을 돌려줘 코스피 지수·변동성이 하루 종일 12-01 값으로 고정됐습니다.
@@ -1595,6 +1656,13 @@ def analyze_ticker(
         raise ValueError("Data insufficient or empty history")
 
       closes_series = _last_close(hist)
+      if display_ticker in CRYPTO_TICKERS:
+        # 24시간 시장의 진행 중 봉은 종가가 아니므로 마지막 완료 봉만 씁니다.
+        closes_series = _drop_unclosed_crypto_bars(closes_series, display_ticker)
+        if len(closes_series) < 30:
+          raise ValueError(
+              "completed crypto daily bars insufficient"
+          )
       asof = str(closes_series.index[-1].date())
       # 역행 가드: 이미 반영된 날짜보다 과거 응답이면 직전 정상값을 유지합니다.
       if _asof_regressed(asof, {"asof": min_asof}):

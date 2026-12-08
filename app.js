@@ -250,7 +250,8 @@ function asofLabel(asof, suffix) {
   return Number(m[2]) + '/' + Number(m[3]) + (suffix === false ? '' : ' 종가');
 }
 
-// 크립토는 24시간 거래라 '종가'라는 표현이 맞지 않습니다 (야후의 마지막 관측 시점 기준)
+// 크립토도 일봉은 UTC 00:00(=KST 09:00)에 마감됩니다. 진행 중인 봉은 종가가 아니므로
+// update_data.py 가 마지막 '완료 봉'만 써서 지표를 계산합니다(그래서 기준일이 하루 전일 수 있음).
 function isRoundTheClock(it) {
   return !!(it && (it.catId === 'crypto' || String(it.catName || '').indexOf('크립토') === 0));
 }
@@ -259,7 +260,7 @@ function isRoundTheClock(it) {
 function priceBasisLabel(it) {
   const date = asofLabel(it && it.asof, false);
   if (date === '기준일 미상') return '가격 기준 미상';
-  return isRoundTheClock(it) ? '가격 기준 ' + date + ' · 야후 기준' : '가격 기준 ' + asofLabel(it.asof);
+  return isRoundTheClock(it) ? '가격 기준 ' + date + ' UTC 마감 · 야후 기준' : '가격 기준 ' + asofLabel(it.asof);
 }
 
 // KST 기준 'HH:MM' (보는 사람의 기기 시간대와 무관하게 통일)

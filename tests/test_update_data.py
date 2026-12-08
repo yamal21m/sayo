@@ -17,6 +17,8 @@ import tempfile
 import urllib.request
 from datetime import datetime, timezone, timedelta
 
+import pandas as pd
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
@@ -529,6 +531,49 @@ def test_exit_code_branch():
   check("절반 실패(3/6) → exit 1", u.exit_code_for(half) == 1, half.as_dict())
 
 
+def test_crypto_unclosed_bar_guard():
+  """크립토 미마감 일봉(UTC 00:00 마감) 제외 — 가짜 시계로 검증(네트워크 불필요).
+
+  진행 중 봉을 종가로 쓰면 maDiff 등이 배점 경계를 넘나들어 점수가 흔들리므로,
+  마지막 완료 봉만 남는지 확인합니다.
+  """
+  utc = timezone.utc
+  cases = [
+      # (설명, 지금 UTC, 봉 날짜, 완료 여부)
+      ("UTC 23:59 — 당일 봉 진행 중", datetime(2026, 12, 8, 23, 59, tzinfo=utc), (2026, 12, 8), False),
+      ("UTC 00:00 — 마감 직후", datetime(2026, 12, 9, 0, 0, tzinfo=utc), (2026, 12, 8), False),
+      ("UTC 00:04 — 확정 여유 전", datetime(2026, 12, 9, 0, 4, tzinfo=utc), (2026, 12, 8), False),
+      ("UTC 00:06 — 확정", datetime(2026, 12, 9, 0, 6, tzinfo=utc), (2026, 12, 8), True),
+      ("KST 08:21(=UTC 23:21) — 당일 봉 진행 중", datetime(2026, 12, 8, 23, 21, tzinfo=utc), (2026, 12, 8), False),
+      ("KST 08:21(=UTC 23:21) — 전일 봉은 완료", datetime(2026, 12, 8, 23, 21, tzinfo=utc), (2026, 12, 7), True),
+      ("미래 날짜 봉", datetime(2026, 12, 9, 8, 21, tzinfo=utc), (2026, 12, 9), False),
+  ]
+  for name, now_utc, date_parts, want in cases:
+    got = u.crypto_daily_bar_complete(datetime(*date_parts).date(), now_utc)
+    check(f"크립토 완료 봉 판정 — {name}", got is want, f"{got} != {want}")
+
+  # 진행 중 봉 1개만 잘리고, 그 봉의 값이 지표에 섞이지 않는지
+  idx = pd.DatetimeIndex(
+      ["2026-12-06", "2026-12-07", "2026-12-08"], tz="UTC"
+  )
+  series = pd.Series([100.0, 200.0, 250.0], index=idx)
+  now_utc = datetime(2026, 12, 8, 23, 21, tzinfo=utc)  # 12-08 봉은 아직 마감 전
+  kept = u._drop_unclosed_crypto_bars(series, "ETH", now_utc)
+  check("크립토 — 진행 중 봉 1개 제외", len(kept) == 2, len(kept))
+  check(
+      "크립토 — 마지막 종가가 직전 완료 봉(12-07) 종가",
+      kept.index[-1].date().isoformat() == "2026-12-07" and float(kept.iloc[-1]) == 200.0,
+      (str(kept.index[-1]), float(kept.iloc[-1])),
+  )
+  # 봉 2개짜리에서 1개만 남기는 경우(최소 1개는 남김)
+  short = series.iloc[1:]
+  check(
+      "크립토 — 봉이 하나뿐이어도 예외 없이 남김",
+      len(u._drop_unclosed_crypto_bars(short, "ETH", now_utc)) == 1,
+      short,
+  )
+
+
 def test_total_failure():
   """모든 외부 요청이 실패할 때: 직전 값 유지 + degraded + exit 1."""
   tmp = tempfile.mkdtemp(prefix="sayo-fail-")
@@ -588,6 +633,8 @@ if __name__ == "__main__":
   validate_schema(os.path.join(ROOT, "data.json"))
   print("── 2. 미국장 마감 확정 종가 판정 ──")
   test_us_close_guard()
+  print("── 2-0. 크립토 미마감 일봉 제외(UTC 00:00 마감) ──")
+  test_crypto_unclosed_bar_guard()
   print("── 2-1. ETF 자금 흐름 표 파싱 ──")
   test_etf_flow_parser()
   test_farside_multi_asset_parser()
