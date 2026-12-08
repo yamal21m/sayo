@@ -442,6 +442,78 @@ def test_mvrv_parser():
     check("MVRV 파싱 — 빈 응답 거부", True)
 
 
+def test_trend_trap():
+  """가치함정 라벨 3케이스 — 5년 이력 없음 / TLT형(추세 하락) / SPY형(정상)."""
+  # 1) 5년 이력이 없으면 라벨 없음(추정 금지)
+  tiger = {"ticker": "TIGER리츠", "maDiff": -8.77, "ret1y": -10.0, "ret5y": None,
+           "mddPct": 20.22, "rsi": 45.5, "boxPos": 0.063}
+  it = u.apply_score(dict(tiger), "kr", {})
+  check("가치함정 — 5년 이력 없음 → 라벨 없음", it["trap"] is False and it["trapBasis"] is None, it)
+
+  # 2) TLT형 — 5년 -35%, 200일선 아래, 1년 마이너스 → 라벨
+  tlt = {"ticker": "TLT", "maDiff": -1.98, "ret1y": -5.0, "ret5y": -35.2,
+         "mddPct": 8.0, "rsi": 58.4, "boxPos": 0.359}
+  it = u.apply_score(dict(tlt), "bonds", {})
+  check("가치함정 — TLT형 → 라벨 있음", it["trap"] is True, it)
+  check("가치함정 — 근거 문자열", str(it["trapBasis"]).startswith("5년 -35.2%"), it["trapBasis"])
+
+  # 3) SPY형 — 5년 플러스·1년 플러스 → 라벨 없음
+  spy = {"ticker": "SPY", "maDiff": -1.28, "ret1y": 12.0, "ret5y": 80.0,
+         "mddPct": 7.14, "rsi": 46.4, "boxPos": 0.63}
+  it = u.apply_score(dict(spy), "us", {})
+  check("가치함정 — SPY형 → 라벨 없음", it["trap"] is False, it)
+
+  # 4) 크립토·파킹 ETF는 라벨 대상 제외
+  btc = {"ticker": "BTC", "maDiff": -32.0, "ret1y": -47.0, "ret5y": -20.0,
+         "mddPct": 50.6, "rsi": 25.0, "boxPos": 0.09}
+  it = u.apply_score(dict(btc), "crypto", {"mvrv_z": {"date": "2026-12-07", "value": -0.13, "stale": False}})
+  check("가치함정 — 크립토 제외", it["trap"] is False, it)
+  sgov = {"ticker": "SGOV", "maDiff": 1.17, "ret1y": 4.0, "ret5y": 10.0,
+          "mddPct": 0.22, "rsi": 40.4, "boxPos": 0.938}
+  it = u.apply_score(dict(sgov), "bonds", {})
+  check("가치함정 — 파킹 ETF 제외", it["trap"] is False, it)
+
+
+def test_crypto_score():
+  """크립토 새 산식 — BTC 96점·ETH 89·SOL 95(2026-12-08 값), 4축 배점 확인."""
+  ctx = {"mvrv_z": {"date": "2026-12-07", "value": -0.13474, "stale": False}}
+  btc = {"ticker": "BTC", "asof": "2026-12-08", "maDiff": -32.01, "mddPct": 50.61,
+         "rsi": 25.0, "boxPos": 0.09, "ret1y": -47.2, "ret5y": None}
+  it = u.apply_score(dict(btc), "crypto", ctx)
+  check("크립토 — BTC 96점", it["score"] == 96, it["score"])
+  check("크립토 — BTC 배점 40/20/15/21", [it["s1"], it["s2"], it["s3"], it["s4"]] == [40, 20, 15, 21],
+        [it["s1"], it["s2"], it["s3"], it["s4"]])
+  check("크립토 — BTC 4축 이름", [a["name"] for a in it["axes"]] == ["MVRV Z", "반감기 사이클", "200일선", "가격 위치"], it["axes"])
+  check("크립토 — 반감기 경과 개월 기록", isinstance(it.get("halvingMonths"), (int, float)), it.get("halvingMonths"))
+  check("크립토 — 코멘트에 MVRV 인용", "MVRV Z" in it["comment"], it["comment"])
+
+  eth = {"ticker": "ETH", "asof": "2026-12-08", "maDiff": -29.5, "mddPct": 56.47,
+         "rsi": 27.2, "boxPos": 0.065, "ret1y": -53.3}
+  it = u.apply_score(dict(eth), "crypto", ctx)
+  check("크립토 — ETH 89점", it["score"] == 89, it["score"])
+  check("크립토 — ETH 배점 24/20/25/20", [it["s1"], it["s2"], it["s3"], it["s4"]] == [24, 20, 25, 20],
+        [it["s1"], it["s2"], it["s3"], it["s4"]])
+
+  sol = {"ticker": "SOL", "asof": "2026-12-08", "maDiff": -30.24, "mddPct": 58.86,
+         "rsi": 33.0, "boxPos": 0.042, "ret1y": -54.7}
+  it = u.apply_score(dict(sol), "crypto", ctx)
+  check("크립토 — SOL 95점", it["score"] == 95, it["score"])
+  check("크립토 — SOL 표본 안내", it.get("sampleNote") == "표본 1사이클 — 참고용", it.get("sampleNote"))
+
+  # MVRV 결측 시 대체 산식(재정규화) — 나머지 60점을 100점으로
+  stale = u.apply_score(dict(btc), "crypto", {"mvrv_z": {"date": "2026-12-01", "value": -0.13, "stale": False}})
+  check("크립토 — MVRV 결측 폴백 플래그", stale["mvrvFallback"] is True, stale.get("mvrvFallback"))
+  check("크립토 — 폴백 점수 93(56/60 재정규화)", stale["score"] == 93, stale["score"])
+  check("크립토 — 폴백 s1~s4 합계 == score", sum([stale["s1"], stale["s2"], stale["s3"], stale["s4"]]) == stale["score"],
+        [stale["s1"], stale["s2"], stale["s3"], stale["s4"]])
+  check("크립토 — 폴백 3축", len(stale["axes"]) == 3, stale["axes"])
+  check("크립토 — 폴백 코멘트 표시", stale["comment"].startswith("(MVRV 미수신)"), stale["comment"])
+
+  # MVRV 자체가 없어도 예외 없이 대체 산식
+  none_ctx = u.apply_score(dict(btc), "crypto", {})
+  check("크립토 — MVRV 없음 → 폴백", none_ctx["mvrvFallback"] is True and none_ctx["score"] == 93, none_ctx["score"])
+
+
 def test_exit_code_branch():
   s = u.CollectStatus()
   for i in range(4):
@@ -523,6 +595,9 @@ if __name__ == "__main__":
   test_flow_keep_previous()
   print("── 2-2. MVRV Z-Score 응답 파싱 ──")
   test_mvrv_parser()
+  print("── 2-3. 가치함정 라벨·크립토 산식 ──")
+  test_trend_trap()
+  test_crypto_score()
   print("── 3. exit 코드 분기 ──")
   test_exit_code_branch()
   print("── 4. 전면 실패 시뮬레이션 ──")

@@ -943,9 +943,21 @@ def calc_rsi(closes, period=14):
 #   · 환율          : 각 환율 자체의 20거래일 실현변동성(연율 %, ×√252)
 #   변동성 지수는 '평온 → 3점, 공포 이상 → 15점' 선형 스케일로 3~15점을 매깁니다.
 S4_NEUTRAL = 5
-# 파킹 성격 종목(초단기 국채 ETF): 가격이 거의 움직이지 않아 '급등·추격 매수 금지'
+# 파킹 성격 종목(초단기 국채 ETF): 가격이 거의 움직이지 않아 '급등·매수 자제'
 # 같은 코멘트가 사실과 맞지 않습니다. 전용 안내 문구를 쓰기 위한 목록입니다.
 PARKING_TICKERS = {"SGOV"}
+# 크립토(24시간 거래) — 1년을 달력 365일로 계산합니다(§3·검수 지침).
+CRYPTO_TICKERS = {"BTC", "ETH", "SOL"}
+
+# 신호등 커트라인 — 화면(app.js)의 GREEN_MIN 과 같은 값입니다. 컷은 유지(80/40)하고
+# 3색의 의미만 카피로 다시 정의합니다(20년 백테스트: 0~40점 구간 수익률이 평평).
+GREEN_MIN = 80
+RED_MIN = 40
+
+# BTC 반감기 날짜(다음 반감기는 2028-04 예정) — 사이클 위치를 '경과 개월'로 계산합니다.
+HALVING_DATES = ("2012-11-28", "2016-07-09", "2020-05-11", "2024-04-20", "2028-04-15")
+# MVRV Z 스냅샷이 오늘(KST) 기준 이 일수를 넘기면 결측으로 보고 대체 산식(재정규화)을 씁니다.
+MVRV_STALE_DAYS = 3
 S4_LABEL = {
     "crypto": "크립토 공탐",
     "us": "미장 CNN 공탐",
@@ -986,8 +998,302 @@ def kospi_vol_fear_score(vol):
   return 15
 
 
+def _months_since(asof, start):
+  """asof(YYYY-MM-DD) 기준 start 까지의 경과 개월(소수). 30.4375일/월."""
+  try:
+    a = datetime.strptime(str(asof)[:10], "%Y-%m-%d").date()
+    b = datetime.strptime(str(start), "%Y-%m-%d").date()
+  except ValueError:
+    return None
+  return (a - b).days / 30.4375
+
+
+def _mvrv_points(z):
+  """MVRV Z-Score 배점(40점) — 20년 백테스트의 Z 구간별 중앙값·승률 기준."""
+  if z <= 0:
+    return 40
+  if z <= 1:
+    return 32
+  if z <= 2:
+    return 22
+  if z <= 3:
+    return 12
+  if z <= 5:
+    return 5
+  return 0
+
+
+def _halving_points(months):
+  """반감기 사이클 위치 배점(20점). 고점은 경과 12~18개월, 바닥은 24~32개월에 몰려 있었습니다."""
+  if months is None:
+    return 6
+  if months < 6:
+    return 8
+  if months < 12:
+    return 6
+  if months < 18:
+    return 2
+  if months < 24:
+    return 6
+  if months < 32:
+    return 20
+  if months < 40:
+    return 16
+  if months < 48:
+    return 10
+  return 6
+
+
+def _ma_points(diff):
+  """크립토 200일선 이격 배점(15점, BTC)."""
+  if diff <= -30:
+    return 15
+  if diff <= -15:
+    return 12
+  if diff <= 0:
+    return 9
+  if diff <= 10:
+    return 5
+  return 2
+
+
+def _drop_points(mdd):
+  """1년 고점 대비 낙폭 배점(BTC 10점 / ETH·SOL 25점)."""
+  if mdd >= 70:
+    return 10
+  if mdd >= 55:
+    return 8
+  if mdd >= 40:
+    return 6
+  if mdd >= 25:
+    return 4
+  return 2
+
+
+def _box_points(box, crypto_big=False):
+  """1년 박스권 위치 배점(BTC 15점 / ETH·SOL 25점)."""
+  if box < 0.2:
+    return 25 if crypto_big else 15
+  if box < 0.4:
+    return 19 if crypto_big else 11
+  if box < 0.6:
+    return 12 if crypto_big else 7
+  if box < 0.8:
+    return 7 if crypto_big else 4
+  return 3 if crypto_big else 1
+
+
+def _crypto_ma_points(diff):
+  """ETH·SOL 200일선 이격 배점(30점)."""
+  if diff <= -30:
+    return 30
+  if diff <= -15:
+    return 24
+  if diff <= 0:
+    return 18
+  if diff <= 10:
+    return 10
+  return 4
+
+
+def _crypto_mdd_points(mdd):
+  """ETH·SOL 1년 고점 대비 낙폭 배점(25점)."""
+  if mdd >= 70:
+    return 25
+  if mdd >= 55:
+    return 20
+  if mdd >= 40:
+    return 15
+  if mdd >= 25:
+    return 10
+  return 5
+
+
+def _ret1y_points(ret):
+  """ETH·SOL 1년 수익률 배점(20점) — 오르는 자산일수록 저점, 떨어진 자산일수록 고점."""
+  if ret <= -50:
+    return 20
+  if ret <= -20:
+    return 16
+  if ret <= 0:
+    return 12
+  if ret <= 50:
+    return 8
+  return 4
+
+
+def _mvrv_fresh(mvrv, today=None):
+  """MVRV Z 스냅샷이 3일 안의 값인지 확인합니다(§3.5)."""
+  if not isinstance(mvrv, dict) or mvrv.get("stale"):
+    return False
+  value = mvrv.get("value")
+  if isinstance(value, bool) or not isinstance(value, (int, float)):
+    return False
+  date_str = str(mvrv.get("date") or "")
+  if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_str):
+    return False
+  today = today or datetime.now(KST).date()
+  try:
+    mvrv_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+  except ValueError:
+    return False
+  return abs((today - mvrv_date).days) <= MVRV_STALE_DAYS
+
+
+def _apply_crypto_score(item, ctx):
+  """크립토 전용 산식(§3).
+
+  기존 역발상 산식(200일선·고점할인·박스·공탐)은 크립토에서 방향이 반대였습니다
+  (20년 백테스트: 기존 초록불이 2018·2022 하락장 전체를 통과했습니다).
+  그래서 커트라인은 그대로 두고 산식만 바꿉니다.
+    · BTC  : MVRV Z(40) + 반감기 사이클(20) + 200일선(15) + 가격 위치(25)
+    · ETH·SOL: 200일선(30) + 고점 대비 낙폭(25) + 1년 박스(25) + 1년 수익률(20)
+  MVRV 가 3일 넘게 오래되면 BTC는 나머지 60점을 100점으로 재정규화합니다(추정치 생성 없음).
+  """
+  ma_diff = float(item["maDiff"])
+  mdd = float(item["mddPct"])
+  box = float(item["boxPos"])
+  ret1y = item.get("ret1y")
+  ret1y = float(ret1y) if isinstance(ret1y, (int, float)) else None
+  ticker = str(item["ticker"])
+  asof = str(item.get("asof") or "")
+
+  # 반감기 경과 개월 — 구간 판정은 내림, 표시는 반올림(사이클 표와 같은 방식).
+  passed = [d for d in HALVING_DATES if d <= asof] if asof else list(HALVING_DATES)
+  halving = max(passed) if passed else HALVING_DATES[0]
+  months = _months_since(asof, halving) if asof else None
+  item["halvingMonths"] = round(months, 1) if months is not None else None
+
+  if ticker == "BTC":
+    mvrv = ctx.get("mvrv_z") or {}
+    fresh = _mvrv_fresh(mvrv, ctx.get("today"))
+    z = float(mvrv["value"]) if fresh else None
+    a2 = _halving_points(months)
+    a3 = _ma_points(ma_diff)
+    price = _drop_points(mdd) + _box_points(box)
+    if fresh:
+      a1 = _mvrv_points(z)
+      score = a1 + a2 + a3 + price
+      s_vals = [a1, a2, a3, price]
+      axes = [
+          {"key": "a1", "name": "MVRV Z", "max": 40, "value": a1},
+          {"key": "a2", "name": "반감기 사이클", "max": 20, "value": a2},
+          {"key": "a3", "name": "200일선", "max": 15, "value": a3},
+          {"key": "a4", "name": "가격 위치", "max": 25, "value": price},
+      ]
+      item["mvrvFallback"] = False
+      item["s4Basis"] = f"가격 위치 — 고점 대비 -{mdd:.1f}% · 박스권 {box:.2f}"
+    else:
+      # 재정규화(A안): 나머지 60점을 100점 만점으로 환산합니다.
+      raw = a2 + a3 + price
+      score = int(round(raw * 100 / 60))
+      vals = [int(round(v * 100 / 60)) for v in (a2, a3, price)]
+      vals[vals.index(max(vals))] += score - sum(vals)  # 반올림 오차 흡수
+      a1 = 0
+      s_vals = [0, vals[0], vals[1], vals[2]]
+      axes = [
+          {"key": "a2", "name": "반감기 사이클 (MVRV 없음)", "max": int(round(20 * 100 / 60)), "value": vals[0]},
+          {"key": "a3", "name": "200일선 (MVRV 없음)", "max": int(round(15 * 100 / 60)), "value": vals[1]},
+          {"key": "a4", "name": "가격 위치 (MVRV 없음)", "max": int(round(25 * 100 / 60)), "value": vals[2]},
+      ]
+      item["mvrvFallback"] = True
+      item["s4Basis"] = (
+          "MVRV 없이 반감기·200일선·가격 위치로 재정규화")
+    cycle_txt = f"반감기 {months:.0f}개월 경과" if months is not None else "반감기 위치 미상"
+    if fresh:
+      if score >= GREEN_MIN:
+        comment = (
+            f"사이클 바닥권입니다. MVRV Z {z:+.2f} · {cycle_txt} — 장기 적립을 시작할"
+            " 자리로 봅니다.")
+      elif score >= RED_MIN:
+        comment = (
+            f"사이클 중간 구간입니다. MVRV Z {z:+.2f} · {cycle_txt} — 비중은 그대로 두고"
+            " 분할 적립을 이어가세요.")
+      else:
+        comment = (
+            f"고점권입니다. MVRV Z {z:+.2f} · {cycle_txt} — 신규 매수는 미루고"
+            " 비중 조절 자리로 봅니다.")
+    else:
+      if score >= GREEN_MIN:
+        comment = (
+            f"(MVRV 미수신) {cycle_txt} · 200일선 대비 {ma_diff:+.1f}% — 장기 적립을"
+            " 시작할 자리로 봅니다.")
+      elif score >= RED_MIN:
+        comment = (
+            f"(MVRV 미수신) {cycle_txt} · 200일선 대비 {ma_diff:+.1f}% — 분할 적립을"
+            " 이어갈 자리로 봅니다.")
+      else:
+        comment = (
+            f"(MVRV 미수신) {cycle_txt} · 200일선 대비 {ma_diff:+.1f}% — 신규 매수는"
+            " 미루고 비중 조절 자리로 봅니다.")
+    item["s4Label"] = "사이클·가격 위치"
+  else:
+    a1 = _crypto_ma_points(ma_diff)
+    a2 = _crypto_mdd_points(mdd)
+    a3 = _box_points(box, crypto_big=True)
+    a4 = _ret1y_points(ret1y) if ret1y is not None else 12
+    score = a1 + a2 + a3 + a4
+    s_vals = [a1, a2, a3, a4]
+    axes = [
+        {"key": "a1", "name": "200일선", "max": 30, "value": a1},
+        {"key": "a2", "name": "고점 대비 낙폭", "max": 25, "value": a2},
+        {"key": "a3", "name": "1년 박스", "max": 25, "value": a3},
+        {"key": "a4", "name": "1년 수익률", "max": 20, "value": a4},
+    ]
+    item["mvrvFallback"] = False
+    item["s4Label"] = "1년 수익률"
+    item["s4Basis"] = (
+        f"1년 수익률 {ret1y:+.0f}%" if ret1y is not None else "1년 이력 부족 → 중립 12점")
+    ret_txt = f"1년 수익률 {ret1y:+.0f}%" if ret1y is not None else "1년 이력 부족"
+    if score >= GREEN_MIN:
+      comment = (
+          f"사이클 바닥권입니다. {ret_txt} · 200일선 대비 {ma_diff:+.1f}% — 장기 적립을"
+          " 시작할 자리로 봅니다.")
+    elif score >= RED_MIN:
+      comment = (
+          f"추세 중간 구간입니다. {ret_txt} · 200일선 대비 {ma_diff:+.1f}% — 비중은"
+          " 그대로 두고 분할 적립을 이어가세요.")
+    else:
+      comment = (
+          f"고점권입니다. {ret_txt} · 200일선 대비 {ma_diff:+.1f}% — 신규 매수는 미루고"
+          " 비중 조절 자리로 봅니다.")
+    if ticker == "SOL":
+      # SOL은 상장(2021-04) 이후 한 사이클만 있어 표본이 1개입니다.
+      item["sampleNote"] = "표본 1사이클 — 참고용"
+
+  item["score"] = score
+  item["s1"], item["s2"], item["s3"], item["s4"] = s_vals
+  item["axes"] = axes
+  item["comment"] = comment
+  item["trap"] = False
+  item["trapBasis"] = None
+  return item
+
+
+def _trend_trap(item, basis):
+  """가치함정 참고 라벨(§2) — 필터가 아니라 화면 표시입니다.
+
+  조건: (5년 수익률 < 0) AND (종가 < 200일선) AND (1년 수익률 < 0).
+  20년 백테스트에서 TLT 초록불의 74.7%·IEF 100%를 잡았고 SPY·QQQ·GLD는 0%였습니다.
+  라벨이 붙은 초록불이 더 좋았던 자산(KOSPI·CPER·VNQ)도 있어 매수 제외 규칙으로 쓰지 않습니다.
+  크립토는 §3 전용 산식이 사이클을 판정하므로 제외하고, 파킹 ETF·5년 이력 없는 자산도 제외합니다.
+  """
+  if basis == "crypto" or str(item["ticker"]) in PARKING_TICKERS:
+    return False, None
+  ret5 = item.get("ret5y")
+  ret1 = item.get("ret1y")
+  if not isinstance(ret5, (int, float)) or not isinstance(ret1, (int, float)):
+    return False, None
+  ma_diff = float(item["maDiff"])
+  if ret5 < 0 and ma_diff < 0 and ret1 < 0:
+    return True, f"5년 {ret5:+.1f}% · 200일선 {ma_diff:+.1f}% · 1년 {ret1:+.1f}%"
+  return False, None
+
+
 def apply_score(item, basis, ctx):
   """수집한 원 지표(item)로 s1~s4·총점·코멘트를 다시 계산해 item에 채웁니다."""
+  if basis == "crypto":
+    return _apply_crypto_score(item, ctx)
   ma_diff = float(item["maDiff"])
   mdd = float(item["mddPct"])
   rsi = float(item["rsi"])
@@ -1079,26 +1385,27 @@ def apply_score(item, basis, ctx):
 
   total_score = s1 + s2 + s3 + s4
 
-  # 자동 코멘트 생성 (신호등 커트라인 80 / 40 과 같은 기준)
-  if total_score >= 80:
+  # 자동 코멘트 생성 (신호등 커트라인 GREEN_MIN / RED_MIN 과 같은 기준)
+  #   20년 백테스트에서 빨강불 다음 1년(+12.0%)은 전체 평균(+12.4%)과 같았습니다.
+  #   "과열·매수 자제"는 데이터와 반대여서 "추세 상승 · 적립 유지"로 바꿨습니다.
+  if total_score >= GREEN_MIN:
     comment = (
-        f"200일 평균선 대비 {ma_diff:+.1f}%, 1년 고점 대비 -{mdd:.1f}%로"
-        " 과매도 구간입니다. 장기 적립 비중을 늘리기 좋은 초록불 구간입니다."
+        f"200일 평균선 대비 {ma_diff:+.1f}%, 1년 고점 대비 -{mdd:.1f}% — 위기 구간의"
+        " 바닥권입니다. 장기 적립 비중을 늘릴 자리로 봅니다."
     )
-  elif total_score >= 40:
+  elif total_score >= RED_MIN:
     comment = (
         f"장기 추세선 부근의 적정 가치 구간(RSI {rsi:.0f})입니다. 정해진"
         " 날짜에 평소대로 분할 적립을 유지하세요."
     )
   else:
     comment = (
-        "단기 급등으로 장기 평균선 대비"
-        f" {ma_diff:+.1f}% 위치한 과열 구간입니다. 추격 매수는 참아 보고"
-        " 눌림목을 기다리세요."
+        f"200일 평균선 대비 {ma_diff:+.1f}% — 추세가 살아 있는 구간입니다. 정기"
+        " 적립은 그대로 두고, 추가 매수만 나눠서 하세요."
     )
 
   # 대기 자금을 잠시 넣어 두는 파킹 ETF(SGOV 등)는 가격이 하루 몇 센트 안에서만
-  # 움직여 '단기 급등·추격 매수 금지' 라는 코멘트가 사실과 다릅니다.
+  # 움직여 '단기 급등·매수 자제' 라는 코멘트가 사실과 다릅니다.
   if str(item["ticker"]) in PARKING_TICKERS:
     comment = (
         "미국 초단기 국채(0~3개월) 파킹 ETF입니다. 주가가 거의 움직이지 않아"
@@ -1114,16 +1421,70 @@ def apply_score(item, basis, ctx):
   item["s4Label"] = S4_LABEL.get(basis, S4_LABEL["neutral"])
   item["s4Basis"] = s4_basis
   item["comment"] = comment
+  # 모달 4축 레이더용 — 비크립토는 기존 s1~s4 를 같은 배점 그대로 옮겨 적습니다(모양 불변).
+  item["axes"] = [
+      {"key": "s1", "name": "200일선", "max": 35, "value": s1},
+      {"key": "s2", "name": "고점할인·RSI", "max": 30, "value": s2},
+      {"key": "s3", "name": "1년 박스", "max": 20, "value": s3},
+      {"key": "s4", "name": "공포심리", "max": 15, "value": s4},
+  ]
+  trap, trap_basis = _trend_trap(item, basis)
+  item["trap"] = trap
+  item["trapBasis"] = trap_basis
   return item
+
+
+def _close_near(closes_series, target, tol_days=7):
+  """target 날짜와 가장 가까운(±tol_days) 종가. 없으면 None."""
+  idx = closes_series.index
+  if len(idx) == 0:
+    return None
+  pos = idx.searchsorted(target, side="left")
+  best = None
+  for k in (pos - 1, pos):
+    if 0 <= k < len(idx):
+      gap = abs((idx[k] - target).days)
+      if gap <= tol_days and (best is None or gap < best[0]):
+        best = (gap, k)
+  return float(closes_series.iloc[best[1]]) if best else None
+
+
+def _return_pct(closes_series, display_ticker):
+  """1년·n년 수익률(%).
+
+  · 1년: 크립토는 달력 365일(24시간 거래라 행수=일수), 그 외는 252거래일 전 종가.
+    백테스트 스크립트가 크립토에 252행(≈8.3개월)을 쓴 것은 오류로 확정됐습니다.
+  · 5년: 거래일 1,260일 전(크립토는 달력 1,825일). 이력이 모자라면 None(추정 금지).
+  """
+  curr = float(closes_series.iloc[-1])
+  n = len(closes_series)
+  is_crypto = display_ticker in CRYPTO_TICKERS
+  if is_crypto:
+    base1 = _close_near(closes_series, closes_series.index[-1] - pd.Timedelta(days=365))
+    base5 = _close_near(closes_series, closes_series.index[-1] - pd.Timedelta(days=1825))
+  else:
+    base1 = float(closes_series.iloc[-253]) if n >= 253 else None
+    base5 = float(closes_series.iloc[-1261]) if n >= 1261 else None
+  ret1 = round((curr / base1 - 1) * 100, 1) if base1 else None
+  ret5 = round((curr / base5 - 1) * 100, 1) if base5 else None
+  return ret1, ret5
 
 
 def _build_item(closes_series, display_ticker, name, unit_prefix, unit_suffix):
   """종가 시계열로 카드 지표(가격·등락·이동평균·1년 고점·RSI·박스 위치)를 만듭니다.
 
   야후 응답과 네이버 보조 응답이 같은 산식을 쓰도록 여기로 모았습니다.
+  시세 조회 기간을 5~6년으로 늘렸기 때문에, 1년 지표(고점·저점·MA200·RSI·박스)는
+  반드시 마지막 365일 구간으로 잘라 계산합니다. 전체 시계열로 계산하면 s2·s3가 달라집니다.
+  5년 수익률(ret5y)만 전체 시계열에서 계산합니다.
   """
-  closes = closes_series.tolist()
-  asof = str(closes_series.index[-1].date())
+  idx = closes_series.index
+  last_ts = idx[-1]
+  one_year = closes_series[idx > last_ts - pd.Timedelta(days=365)]
+  if len(one_year) < 30:
+    one_year = closes_series
+  closes = one_year.tolist()
+  asof = str(last_ts.date())
   curr = closes[-1]
   prev_1d = closes[-2] if len(closes) >= 2 else curr
   prev_1w = closes[-6] if len(closes) >= 6 else closes[0]
@@ -1140,9 +1501,11 @@ def _build_item(closes_series, display_ticker, name, unit_prefix, unit_suffix):
   low_1y = min(closes)
   # 1년 고점이 언제였는지(문구에 날짜를 병기해 기준 시점을 분명히 함)
   high_date = str(
-      closes_series.index[max(range(len(closes)), key=lambda i: closes[i])].date()
+      one_year.index[max(range(len(closes)), key=lambda i: closes[i])].date()
   )
   rsi = calc_rsi(closes)
+
+  ret1y, ret5y = _return_pct(closes_series, display_ticker)
 
   # 채점에 쓰는 원 지표를 그대로 담아 둡니다. 점수(s1~s4)는 main()에서 자산군별
   # 기준을 붙여 매기므로, 시세 조회가 실패해 직전 스냅샷을 유지할 때도 같은
@@ -1180,6 +1543,9 @@ def _build_item(closes_series, display_ticker, name, unit_prefix, unit_suffix):
       "mddPct": round(mdd_pct, 2),
       "rsi": round(rsi, 1),
       "boxPos": round(box_pos, 3),
+      # 가치함정 라벨(§2)용 — 1년/5년 수익률. 이력이 모자라면 null(추정 금지).
+      "ret1y": ret1y,
+      "ret5y": ret5y,
   }
 
 
@@ -1221,7 +1587,7 @@ def analyze_ticker(
 ):
   for attempt in range(1, max_retries + 1):
     try:
-      hist = yf.Ticker(yf_ticker).history(period="1y")
+      hist = yf.Ticker(yf_ticker).history(period="6y")
       if hist.empty or len(hist) < 30:
         raise ValueError("Data insufficient or empty history")
 
@@ -2035,6 +2401,8 @@ def main():
   fng = fng_info["value"]
   kimchi = get_kimchi_premium(prev_state.get("kimchi"))
   hl_funding = get_hl_funding()
+  # 비트코인 MVRV Z-Score — BTC 채점(40점)에 쓰므로 카테고리 채점 전에 받아 둡니다.
+  mvrv_z = get_btc_mvrv_zscore(prev_state.get("mvrvZScore"))
 
   # 시장 온도계: 미장 CNN 공포·탐욕 + VIX + 채권 MOVE + 국장 변동성
   us_fng = get_cnn_fear_greed(prev_state.get("usFng"))
@@ -2146,6 +2514,8 @@ def main():
       "gvz": gvz,
       "ovx": ovx,
       "fx_vol": fx_vol,
+      "mvrv_z": mvrv_z,
+      "today": datetime.now(KST).date(),
   }
 
   for cid, icon, cname, tickers in config:
@@ -2377,8 +2747,7 @@ def main():
   etf_flows_by_asset = get_etf_flows_all(prev_etf_map)
   etf_flows = (etf_flows_by_asset.get("assets") or {}).get("BTC")
 
-  # 비트코인 MVRV Z-Score (온체인 고평가·저평가) — 실패하면 직전 정상 스냅샷 유지
-  mvrv_z = get_btc_mvrv_zscore(prev_state.get("mvrvZScore"))
+  # 비트코인 MVRV Z-Score 는 위에서 이미 받았습니다(카테고리 채점에 사용).
 
   market = {
       "kimchi": kimchi,

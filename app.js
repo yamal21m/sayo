@@ -172,10 +172,16 @@ function renderLoadError() {
   renderMvrv('error');
 }
 
-function getSignalInfo(score) {
-  if (score >= 80) return { label: "🟢 지금 사요!", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", textCls: "text-emerald-400" };
+function getSignalInfo(score, it) {
+  if (score >= GREEN_MIN) return { label: "🟢 지금 사요!", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", textCls: "text-emerald-400" };
   if (score >= 40) return { label: "🟡 나눠 사요", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", textCls: "text-amber-400" };
-  return { label: "🔴 참아 봐요!", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", textCls: "text-rose-400" };
+  // 같은 빨강이라도 크립토는 의미가 다릅니다(§3): 기존 역발상 산식에서 초록불이 더 위험했습니다.
+  const cryptoRed = isRoundTheClock(it);
+  return {
+    label: cryptoRed ? "🔴 고점권 · 신규 자제" : "🔴 적립은 계속",
+    cls: "bg-rose-500/20 text-rose-300 border-rose-500/40",
+    textCls: "text-rose-400"
+  };
 }
 
 // data.json 의 updatedAt 은 KST 로 만들어진 문자열입니다. 'KST' 를 붙여 기준 시각을 분명히 하고,
@@ -404,19 +410,19 @@ function renderCategories() {
     const avgScore = cat.items.length
       ? Math.round(cat.items.reduce((s, i) => s + i.score, 0) / cat.items.length)
       : 0;
-    const sig = getSignalInfo(avgScore);
+    const sig = getSignalInfo(avgScore, { catId: cat.id });
     const greens = cat.items.filter(i => i.score >= GREEN_MIN).length;
     const activeBorder = selectedCatId === cat.id ? 'border-sky-400 ring-2 ring-sky-400/30' : 'border-slate-800';
     html += `
       <button type="button" data-cat-id="${escAttr(cat.id)}" class="spot card-hover bg-slate-900 border ${activeBorder} rounded-2xl p-4 text-left flex flex-col justify-between h-32">
-        <div class="text-sm font-bold text-slate-200"><span aria-hidden="true">${esc(cat.icon)}</span> ${esc(cat.name)}${greensOnly ? ` <span class="text-[10px] font-bold text-emerald-400" title="이 카테고리의 80점 이상(지금 사요) 종목 ${greens}개">🟢 ${greens}종목</span>` : ''}</div>
+        <div class="text-sm font-bold text-slate-200"><span aria-hidden="true">${esc(cat.icon)}</span> ${esc(cat.name)}${greensOnly ? ` <span class="text-[10px] font-bold text-emerald-400" title="이 카테고리의 ${GREEN_MIN}점 이상(지금 사요) 종목 ${greens}개">🟢 ${greens}종목</span>` : ''}</div>
         <div class="text-3xl font-extrabold ${sig.textCls} my-1"><span class="cat-score" data-roll data-cat="${cat.id}" data-score="${avgScore}">0</span><span class="text-sm font-normal text-slate-400">점</span><span class="text-[10px] font-normal text-slate-500 ml-1">평균</span></div>
         <div><span class="text-xs font-extrabold px-2.5 py-1 rounded-full border ${sig.cls}">${sig.label}</span></div>
       </button>
     `;
   });
   if (!cats.length) {
-    html = `<div class="col-span-2 sm:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">지금은 80점 이상인 자산이 없습니다. 전체 보기로 돌아가 점수를 확인해 보세요.</div>`;
+    html = `<div class="col-span-2 sm:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">지금은 ${GREEN_MIN}점 이상인 자산이 없습니다. 전체 보기로 돌아가 점수를 확인해 보세요.</div>`;
   }
   grid.innerHTML = html;
 
@@ -433,7 +439,7 @@ function renderCategories() {
   if (status) {
     if (greensOnly) {
       const greensCount = getAllItems().filter(i => i.score >= GREEN_MIN).length;
-      status.textContent = `필터 적용 중 — 80점 이상 종목이 있는 카테고리 ${cats.length}개 (전체 ${appData.categories.length}개) · 해당 종목 ${greensCount}개 · 🟢 N = 해당 카테고리 80점↑ 종목 수`;
+      status.textContent = `필터 적용 중 — ${GREEN_MIN}점 이상 종목이 있는 카테고리 ${cats.length}개 (전체 ${appData.categories.length}개) · 해당 종목 ${greensCount}개 · 🟢 N = 해당 카테고리 ${GREEN_MIN}점↑ 종목 수`;
       status.classList.remove('hidden');
     } else {
       status.classList.add('hidden');
@@ -543,7 +549,7 @@ function renderDrawer() {
   let title = '';
   if (drawerMode.kind === 'greens') {
     items = getAllItems().filter(i => i.score >= GREEN_MIN).sort((a, b) => b.score - a.score);
-    title = `🟢 전 자산 '지금 사요!' (80점 이상) ${items.length}종목`;
+    title = `🟢 전 자산 '지금 사요!' (${GREEN_MIN}점 이상) ${items.length}종목`;
   } else if (drawerMode.kind === 'movers') {
     const key = currentPeriod === '1D' ? 'chg1d' : 'chg1w';
     items = getAllItems().sort((a, b) => b[key] - a[key]);
@@ -574,14 +580,14 @@ function drawerItemsHtml(items, withRank) {
   const key = currentPeriod === '1D' ? 'chg1d' : 'chg1w';
   let html = '';
   items.forEach((it, idx) => {
-    const sig = getSignalInfo(it.score);
+    const sig = getSignalInfo(it.score, it);
     const chg = Number(it[key]);
     const chgColor = chg < 0 ? 'text-sky-400' : (chg > 0 ? 'text-rose-400' : 'text-slate-400');
     const rank = withRank ? `<span class="text-[10px] font-bold text-slate-500 mr-1">${idx + 1}.</span>` : '';
     html += `
       <button type="button" data-ticker="${escAttr(it.ticker)}" class="w-full text-left cursor-pointer bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 transition">
         <div class="min-w-0 sm:flex-1">
-          <div class="truncate">${rank}<span class="font-extrabold text-white text-sm">${esc(it.ticker)}</span><span class="text-xs text-slate-400 ml-1.5">${esc(it.name)}</span></div>
+          <div class="flex flex-wrap items-center" style="gap:4px 6px">${rank}<span class="font-extrabold text-white text-sm">${esc(it.ticker)}</span><span class="text-xs text-slate-400">${esc(it.name)}</span>${it.trap ? '<span class="trap-chip text-[10px] font-bold text-amber-300 bg-amber-500/15 rounded-full px-1.5 py-0.5 whitespace-nowrap" title="장기 추세가 아래로 향하는 자산입니다. 과거 이 자산의 초록불은 다음 해 손실이었습니다(20년 백테스트).">⚠️ 추세 하락 · 신뢰도 낮음</span>' : ''}</div>
           <div class="text-[10px] text-slate-500 mt-0.5">${priceBasisLabel(it)}<span class="text-slate-600"> · </span>등락 ${currentPeriod}</div>
         </div>
         <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
@@ -1026,6 +1032,8 @@ let modalFocusBefore = null;
 // ─────────────────────────────────────────────────────────────
 // #154 역량을 포개는 다각형 — 4축(200일선·고점할인·RSI·1년박스·공포심리) 다이아몬드 레이더
 //   값은 각 지표의 배점 대비 비율(%), 점선 다이아몬드는 80% 기준선입니다.
+//   크립토는 배점이 다른 4축(MVRV·반감기·200일선·가격 위치)을 쓰고, MVRV 가 없으면
+//   3축으로 그립니다. 축은 data.json 의 item.axes 가 있으면 그것을 씁니다.
 // ─────────────────────────────────────────────────────────────
 const RADAR_AXES = [
   { key: 's1', max: 35, name: '200일선' },
@@ -1035,28 +1043,42 @@ const RADAR_AXES = [
 ];
 const RADAR = { cx: 150, cy: 92, r: 64 };
 
-function radarXY(i, v) {
-  const a = -Math.PI / 2 + i * (Math.PI / 2);
+// 아이템별 축 — 서버가 내려준 axes 를 먼저 쓰고, 없으면 기존 s1~s4 로 되돌아갑니다.
+function radarAxesOf(it) {
+  const ax = it && Array.isArray(it.axes) ? it.axes.filter(function (a) {
+    return a && typeof a.name === 'string' && Number.isFinite(Number(a.max)) && Number(a.max) > 0;
+  }) : null;
+  if (ax && ax.length >= 3 && ax.length <= 5) return ax;
+  return RADAR_AXES.map(function (a) {
+    return { key: a.key, name: a.name, max: a.max, value: it ? Number(it[a.key]) : 0 };
+  });
+}
+
+function radarXY(i, v, count) {
+  const n = count || 4;
+  const a = -Math.PI / 2 + i * (2 * Math.PI / n);
   return [RADAR.cx + Math.cos(a) * RADAR.r * v, RADAR.cy + Math.sin(a) * RADAR.r * v];
 }
 
 function radarPoints(vals) {
   return vals.map(function (v, i) {
-    return radarXY(i, v).map(function (n) { return n.toFixed(1); }).join(',');
+    return radarXY(i, v, vals.length).map(function (n) { return n.toFixed(1); }).join(',');
   }).join(' ');
 }
 
-function radarTexts(vals, total) {
-  const L = [
-    { x: RADAR.cx, y: 16, anchor: 'middle', vy: 28 },
-    { x: 214, y: 88, anchor: 'start', vy: 100 },
-    { x: RADAR.cx, y: 168, anchor: 'middle', vy: 181 },
-    { x: 86, y: 88, anchor: 'end', vy: 100 }
-  ];
+function radarTexts(vals, total, axes) {
+  const n = axes.length;
   let out = '';
-  L.forEach(function (l, i) {
-    out += '<text x="' + l.x + '" y="' + l.y + '" text-anchor="' + l.anchor + '">' + RADAR_AXES[i].name + '</text>';
-    out += '<text class="radar-val" x="' + l.x + '" y="' + l.vy + '" text-anchor="' + l.anchor + '">'
+  axes.forEach(function (ax, i) {
+    const a = -Math.PI / 2 + i * (2 * Math.PI / n);
+    const p = radarXY(i, 1.16, n);
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    const anchor = Math.abs(cos) < 0.3 ? 'middle' : (cos > 0 ? 'start' : 'end');
+    const nameY = p[1] + (sin < -0.5 ? -2 : (sin > 0.5 ? 8 : 3));
+    const valY = nameY + (sin > 0.5 ? 12 : 10);
+    out += '<text x="' + p[0].toFixed(1) + '" y="' + nameY.toFixed(1) + '" text-anchor="' + anchor + '">' + esc(ax.name) + '</text>';
+    out += '<text class="radar-val" x="' + p[0].toFixed(1) + '" y="' + valY.toFixed(1) + '" text-anchor="' + anchor + '">'
       + Math.round(vals[i] * 100) + '%</text>';
   });
   out += '<text class="radar-total" x="' + RADAR.cx + '" y="' + (RADAR.cy + 1) + '" text-anchor="middle">' + Math.round(total) + '</text>';
@@ -1068,18 +1090,19 @@ function radarTexts(vals, total) {
 function morphRadar(shape, vals, dur) {
   if (!shape) return;
   if (shape._af) { cancelAnimationFrame(shape._af); shape._af = 0; }
-  const to = vals.map(function (v, i) { return radarXY(i, v); });
+  const n = vals.length;
+  const to = vals.map(function (v, i) { return radarXY(i, v, n); });
   const prev = (shape.getAttribute('points') || '').trim().split(/\s+/).map(function (p) {
     return p.split(',').map(Number);
   });
-  const from = (prev.length === 4 && prev[0].length === 2) ? prev : vals.map(function () { return [RADAR.cx, RADAR.cy]; });
+  const from = (prev.length === n && prev[0] && prev[0].length === 2) ? prev : vals.map(function () { return [RADAR.cx, RADAR.cy]; });
   const ms = prefersReducedMotion() ? 0 : (dur || 480);
   const t0 = performance.now();
   function tick(now) {
     let t = ms ? Math.min(1, Math.max(0, (now - t0) / ms)) : 1;
     t = 1 - Math.pow(1 - t, 3);
     shape.setAttribute('points', to.map(function (p, i) {
-      return p.map(function (n, j) { return (from[i][j] + (n - from[i][j]) * t).toFixed(1); }).join(',');
+      return p.map(function (n2, j) { return (from[i][j] + (n2 - from[i][j]) * t).toFixed(1); }).join(',');
     }).join(' '));
     if (t < 1) shape._af = requestAnimationFrame(tick);
     else shape._af = 0;
@@ -1090,20 +1113,22 @@ function morphRadar(shape, vals, dur) {
 function drawRadar(it) {
   const svg = document.getElementById('m-radar');
   if (!svg) return;
-  const vals = RADAR_AXES.map(function (ax) {
-    const v = Number(it[ax.key]);
-    return isFinite(v) ? Math.max(0, Math.min(1, v / ax.max)) : 0;
+  const axes = radarAxesOf(it);
+  const vals = axes.map(function (ax) {
+    const v = Number(ax.value);
+    return isFinite(v) ? Math.max(0, Math.min(1, v / Number(ax.max))) : 0;
   });
+  const ring = vals.map(function () { return 1; });
   let frame = '';
   [0.25, 0.5, 0.75, 1].forEach(function (v) {
-    frame += '<polygon class="gridline' + (v === 1 ? ' is-outer' : '') + '" points="' + radarPoints([v, v, v, v]) + '" />';
+    frame += '<polygon class="gridline' + (v === 1 ? ' is-outer' : '') + '" points="' + radarPoints(ring.map(function () { return v; })) + '" />';
   });
-  [0, 1, 2, 3].forEach(function (i) {
-    const p = radarXY(i, 1);
+  axes.forEach(function (ax, i) {
+    const p = radarXY(i, 1, axes.length);
     frame += '<line class="axis" x1="' + RADAR.cx + '" y1="' + RADAR.cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" />';
   });
   const dots = vals.map(function (v, i) {
-    const p = radarXY(i, v);
+    const p = radarXY(i, v, axes.length);
     return '<circle class="dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.6" />';
   }).join('');
   svg.innerHTML =
@@ -1112,10 +1137,10 @@ function drawRadar(it) {
     '<stop offset="100%" stop-color="#6366f1" stop-opacity=".16" />' +
     '</linearGradient></defs>' +
     frame +
-    '<polygon class="ref" points="' + radarPoints([0.8, 0.8, 0.8, 0.8]) + '" />' +
-    '<polygon class="shape" id="m-radar-shape" points="' + radarPoints([0, 0, 0, 0]) + '" />' +
+    '<polygon class="ref" points="' + radarPoints(ring.map(function () { return 0.8; })) + '" />' +
+    '<polygon class="shape" id="m-radar-shape" points="' + radarPoints(ring.map(function () { return 0; })) + '" />' +
     '<g>' + dots + '</g>' +
-    radarTexts(vals, it.score);
+    radarTexts(vals, it.score, axes);
   morphRadar(document.getElementById('m-radar-shape'), vals);
 }
 
@@ -1123,7 +1148,7 @@ function drawRadar(it) {
 function renderModal(ticker) {
   const it = getAllItems().find(x => x.ticker === ticker);
   if (!it) return;
-  const sig = getSignalInfo(it.score);
+  const sig = getSignalInfo(it.score, it);
   const fmtChg = v => pct1(v);
   const dayCls = currentPeriod === '1D' ? 'text-slate-100 font-bold' : 'text-slate-500';
   const weekCls = currentPeriod === '1W' ? 'text-slate-100 font-bold' : 'text-slate-500';
@@ -1139,23 +1164,77 @@ function renderModal(ticker) {
   document.getElementById('modal-badge-box').className = `p-3 rounded-xl border flex items-center justify-between bg-slate-950 border-slate-800`;
   document.getElementById('modal-comment').textContent = it.comment;
 
-  document.getElementById('m-s1').textContent = `${it.s1} / 35점`;
-  document.getElementById('m-s2').textContent = `${it.s2} / 30점`;
-  document.getElementById('m-s3').textContent = `${it.s3} / 20점`;
-  document.getElementById('m-s4-label').textContent = `4. 공포 심리 — ${it.s4Label || '자산군별 기준'}`;
-  document.getElementById('m-s4').textContent = `${it.s4} / 15점`;
-  document.getElementById('m-s4-basis').textContent = it.s4Basis || '자산군에 맞는 공포 지표로 계산합니다.';
+  // 가치함정 참고 라벨(§2) — 필터가 아니라 '신호 신뢰도 낮음' 안내입니다.
+  const trapEl = document.getElementById('modal-trap');
+  if (trapEl) {
+    if (it.trap) {
+      trapEl.classList.remove('hidden');
+      const basis = it.trapBasis ? it.trapBasis + ' — ' : '';
+      document.getElementById('modal-trap-basis').textContent =
+        basis + '이 자산은 \'싸 보이는 것이 더 싸진\' 구간이었습니다.';
+    } else {
+      trapEl.classList.add('hidden');
+    }
+  }
+  // MVRV 미수신 시 대체 산식 표시(§3.5)
+  const fbEl = document.getElementById('modal-mvrv-fallback');
+  if (fbEl) {
+    if (it.mvrvFallback) {
+      fbEl.textContent = '대체 산식 — MVRV 없이 계산';
+      fbEl.classList.remove('hidden');
+    } else {
+      fbEl.classList.add('hidden');
+    }
+  }
+  // SOL 은 상장 이후 한 사이클만 있어 표본이 1개입니다(참고용 표시).
+  const noteEl = document.getElementById('modal-sample-note');
+  if (noteEl) {
+    if (it.sampleNote) {
+      noteEl.textContent = it.sampleNote;
+      noteEl.classList.remove('hidden');
+    } else {
+      noteEl.classList.add('hidden');
+    }
+  }
+
+  // 채점표 — data.json 의 axes(크립토는 배점이 다름, MVRV 폴백이면 3줄)를 그대로 씁니다.
+  const axes = radarAxesOf(it);
+  // 크립토는 축 이름이 기존과 다릅니다(MVRV·반감기/낙폭·1년 수익률). 비크립토는 기존 문구를 유지합니다.
+  const useAxesNames = !!(it.axes && it.axes[0] && String(it.axes[0].key).charAt(0) === 'a');
+  const tableDefaults = ['1. 200일 장기 평균선 위치', '2. 고점 대비 할인율 & RSI', '3. 1년 박스권 위치', '4. 공포 심리 (자산군별)'];
+  for (let i = 0; i < 4; i++) {
+    const row = document.getElementById('m-row' + (i + 1));
+    const ax = axes[i];
+    if (row) row.classList.toggle('hidden', !ax);
+    if (!ax) continue;
+    const labelEl = document.getElementById('m-s' + (i + 1) + '-label');
+    const valEl = document.getElementById('m-s' + (i + 1));
+    if (labelEl) labelEl.textContent = useAxesNames ? (i + 1) + '. ' + ax.name : tableDefaults[i];
+    if (valEl) valEl.textContent = ax.value + ' / ' + ax.max + '점';
+  }
+  const basisEl = document.getElementById('m-s4-basis');
+  if (basisEl) {
+    if (axes.length >= 4) {
+      basisEl.textContent = it.s4Basis || '자산군에 맞는 공포 지표로 계산합니다.';
+      basisEl.classList.remove('hidden');
+    } else {
+      basisEl.textContent = '';
+      basisEl.classList.add('hidden');
+    }
+  }
 
   // #154 레이더 다각형 + 채점표 막대가 차오르기
+  const radarTitle = document.getElementById('m-radar-title');
+  if (radarTitle) radarTitle.textContent = '🎯 한눈에 보는 ' + axes.length + '개 지표';
   drawRadar(it);
-  const bars = [['m-b1', it.s1 / 35], ['m-b2', it.s2 / 30], ['m-b3', it.s3 / 20], ['m-b4', it.s4 / 15]];
-  bars.forEach((b, i) => {
-    const el = document.getElementById(b[0]);
-    if (!el) return;
-    const w = Math.max(0, Math.min(100, b[1] * 100));
+  for (let i = 0; i < axes.length && i < 4; i++) {
+    const el = document.getElementById('m-b' + (i + 1));
+    if (!el) continue;
+    const ratio = Number(axes[i].max) > 0 ? Number(axes[i].value) / Number(axes[i].max) : 0;
+    const w = Math.max(0, Math.min(100, ratio * 100));
     el.style.transitionDelay = (i * 40) + 'ms';
     requestAnimationFrame(() => { el.style.width = w + '%'; });
-  });
+  }
 }
 
 function closeModal() {
@@ -1169,6 +1248,35 @@ function closeModal() {
     modalFocusBefore.focus({ preventScroll: true });
   }
   modalFocusBefore = null;
+}
+
+// 📊 20년 백테스트 근거 모달 — 숫자는 백테스트 결과값을 마크업에 고정해 두었습니다(JS 계산 없음)
+let backtestFocusBefore = null;
+function isBacktestOpen() {
+  const el = document.getElementById('backtest-modal');
+  return !!el && el.classList.contains('is-open');
+}
+function openBacktestModal() {
+  const el = document.getElementById('backtest-modal');
+  if (!el) return;
+  backtestFocusBefore = document.activeElement;
+  el.classList.add('is-open');
+  el.setAttribute('aria-hidden', 'false');
+  el.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  const first = el.querySelector('button');
+  if (first) first.focus({ preventScroll: true });
+}
+function closeBacktestModal() {
+  const el = document.getElementById('backtest-modal');
+  if (!el) return;
+  el.classList.remove('is-open');
+  el.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  if (backtestFocusBefore && typeof backtestFocusBefore.focus === 'function' && document.contains(backtestFocusBefore)) {
+    backtestFocusBefore.focus({ preventScroll: true });
+  }
+  backtestFocusBefore = null;
 }
 
 // 외부 자동 업데이트 파일(data.json)을 받은 뒤에만 화면을 그립니다.
@@ -1825,6 +1933,10 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePeriod
 
 // Esc 로 모달 닫기 + 모달 안에서 Tab 이 배경으로 빠지지 않게 (키보드 사용자)
 document.addEventListener('keydown', function (e) {
+  if (isBacktestOpen()) {
+    if (e.key === 'Escape') closeBacktestModal();
+    return;
+  }
   if (!isModalOpen()) return;
   if (e.key === 'Escape') { closeModal(); return; }
   if (e.key !== 'Tab') return;
@@ -2118,10 +2230,18 @@ function bindStaticHandlers() {
   on('btn-1w', function () { setPeriod('1W'); });
   on('drawer-close', function () { closeDrawer(); });
   on('score-modal-close', function () { closeModal(); });
+  on('backtest-btn', openBacktestModal);
+  on('backtest-modal-close', closeBacktestModal);
   const modal = document.getElementById('score-modal');
   if (modal) {
     modal.addEventListener('click', function (e) {
       if (e.target === modal) closeModal();
+    });
+  }
+  const backtest = document.getElementById('backtest-modal');
+  if (backtest) {
+    backtest.addEventListener('click', function (e) {
+      if (e.target === backtest) closeBacktestModal();
     });
   }
 }
