@@ -1431,6 +1431,9 @@ def apply_score(item, basis, ctx):
   trap, trap_basis = _trend_trap(item, basis)
   item["trap"] = trap
   item["trapBasis"] = trap_basis
+  # 크립토 전용 필드 — 20종 모두 같은 키를 갖도록 비크립토는 null/false 로 남깁니다(스키마 단순화).
+  item.setdefault("halvingMonths", None)
+  item.setdefault("mvrvFallback", False)
   return item
 
 
