@@ -22,6 +22,12 @@ Sayo-Radar — 6대 자산 바겐세일 신호등 (https://sayo-umber.vercel.app
 - `s4` 는 자산군별 기준: 크립토=크립토 공포탐욕(+마이너스 펀딩비), 미장 주식·리츠=CNN 공포탐욕, 국장=코스피 20일 실현변동성, 채권·환율·귀금속·원자재=중립 고정(5점). 아이템마다 `s4Label`·`s4Basis` 로 근거를 남기고 모달에 표시합니다.
 - 채점 원지표(`maDiff`, `mddPct`, `rsi`, `boxPos`)도 `data.json` 에 저장해, 시세 조회가 실패해 직전 스냅샷을 유지할 때도 같은 산식으로 다시 채점합니다.
 
+## 2026-12-08 공유 버튼
+- 헤더 방문자 줄 오른쪽에 **🔗 공유** 버튼을 추가했습니다.
+  - 손가락(거친 포인터)·모바일 UA: `navigator.share` 시스템 공유 시트(`title`·`text`·`url: https://sayo-umber.vercel.app/`). 사용자가 닫은 `AbortError` 는 조용히 무시.
+  - 마우스 PC·`navigator.share` 미지원: `navigator.clipboard.writeText()` 로 링크 복사 → 버튼이 2.2초간 `✅ 링크 복사됨` 으로 바뀌고 `.vh` 라이브 리전으로도 안내. 클립보드 API 실패 시 `execCommand('copy')` 폴백.
+  - 시각 높이 28px, `::after` 로 누를 수 있는 영역을 44px 까지 넓혀 모바일 터치 기준을 맞췄습니다. `sw.js` 캐시 `v9`.
+
 ## style.css 다시 만들기
 `index.html` 에 클래스를 추가/변경한 뒤에는 아래 명령으로 다시 컴파일해 커밋하세요.
 

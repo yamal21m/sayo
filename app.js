@@ -1469,8 +1469,8 @@ document.addEventListener('keydown', function (e) {
   
 
 /* ── 🔗 공유 버튼 (2026-12-08) ──────────────────────────────────────
-   모바일처럼 navigator.share 가 되는 환경에서는 시스템 공유 시트(title·text·url)를,
-   그 밖(대부분의 데스크톱)에서는 링크 복사로 같은 목적을 이룹니다.
+   손가락으로 쓰는 모바일에서만 시스템 공유 시트(title·text·url)를 열고,
+   마우스로 쓰는 PC(또는 navigator.share 가 없는 환경)에서는 링크 복사로 같은 목적을 이룹니다.
    사용자가 공유 시트를 그냥 닫은 AbortError 는 실패가 아니므로 아무 안내도 하지 않습니다. */
 const SHARE_URL = 'https://sayo-umber.vercel.app/';
 const SHARE_PAYLOAD = {
@@ -1501,6 +1501,17 @@ function legacyCopyText(text) {
   }
   document.body.removeChild(ta);
   return ok;
+}
+
+// 공유 시트를 쓸지 판단 — 손가락(거친 포인터)·모바일 UA 에서만
+// (마우스 쓰는 PC 의 Windows 공유 창은 환경에 따라 아무 일도 없이 닫히거나 실패해,
+//  누르면 아무 반응이 없는 것처럼 보입니다. PC 는 링크 복사가 확실합니다.)
+function prefersNativeShare() {
+  if (typeof navigator.share !== 'function') return false;
+  try {
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+  } catch (e) { /* matchMedia 미지원 → UA 로 판단 */ }
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
 }
 
 async function copyShareUrl() {
@@ -1540,7 +1551,7 @@ async function onShareClick() {
   if (btn && btn.dataset.busy === '1') return;   // 공유 시트가 떠 있는 동안 중복 호출 방지
   if (btn) btn.dataset.busy = '1';
   try {
-    if (typeof navigator.share === 'function') {
+    if (prefersNativeShare()) {
       try {
         await navigator.share(SHARE_PAYLOAD);
         return;                                   // 공유 시트로 넘겼습니다 — 별도 안내 없음
