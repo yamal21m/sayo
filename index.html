@@ -367,10 +367,10 @@
     .tab-panel:focus { outline: none; }
     .tab-panel:focus-visible { outline: none; }
 
-    /* 하단 고정 3탭바 — Liquid Glass(반투명 다크 + 블러) */
+    /* 하단 고정 탭바 — Liquid Glass(반투명 다크 + 블러), 4탭(레이더·매매 체크·지표·ETF·뉴스) */
     .btabs { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%); z-index: 45; width: min(30rem, calc(100% - 20px));
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 6px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 6px;
       border-radius: 22px; border: 1px solid rgba(148, 163, 184, .18);
       background: rgba(15, 23, 42, .72);
       -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
@@ -474,6 +474,73 @@
       .btab { flex-direction: row; justify-content: flex-start; gap: 8px;
         min-height: 52px; padding: 8px 12px; font-size: 12px; }
       .btab-ico { font-size: 18px; }
+    }
+
+    /* ─────────────────────────────────────────────────────────────
+       2026-12-09 — 📰 자산군별 뉴스 탭 (4번째 탭)
+       자산군마다 '왜 지금 이런 신호인지'를 기사로 확인하는 화면입니다.
+       카드 톤만 기존 Liquid Glass 에 맞추고 다른 카드는 건드리지 않습니다.
+       ───────────────────────────────────────────────────────────── */
+    .news-head { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px;
+      border-radius: 18px; border: 1px solid rgba(148, 163, 184, .16);
+      background: rgba(15, 23, 42, .62);
+      -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+      box-shadow: 0 12px 28px rgba(2, 6, 23, .38), inset 0 1px 0 rgba(255, 255, 255, .05); }
+    .news-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .news-title { font-size: 15px; font-weight: 800; color: #f1f5f9; letter-spacing: -.01em; }
+    .news-sub { margin-top: 3px; font-size: 11.5px; font-weight: 600; color: #94a3b8; line-height: 1.45; }
+    .news-updated { font-size: 10.5px; font-weight: 800; color: #7dd3fc; background: rgba(14, 165, 233, .12);
+      border: 1px solid rgba(56, 189, 248, .3); padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+      font-variant-numeric: tabular-nums; }
+    .news-notice { font-size: 11px; font-weight: 700; color: #fcd34d; background: rgba(245, 158, 11, .12);
+      border: 1px solid rgba(245, 158, 11, .35); padding: 6px 10px; border-radius: 10px; }
+    .news-disclaimer { font-size: 10.5px; font-weight: 600; color: #64748b; }
+
+    .news-list { display: flex; flex-direction: column; gap: 14px; }
+    .news-cat { display: flex; flex-direction: column; gap: 8px; }
+    .news-cat-head { display: flex; align-items: center; gap: 6px; padding: 0 2px; }
+    .news-cat-ico { font-size: 15px; line-height: 1; }
+    .news-cat-name { font-size: 12.5px; font-weight: 800; color: #cbd5e1; letter-spacing: -.01em; }
+    .news-cat-count { margin-left: auto; font-size: 10px; font-weight: 800; color: #64748b;
+      background: #1e293b; border: 1px solid rgba(148, 163, 184, .14); padding: 2px 7px; border-radius: 999px;
+      font-variant-numeric: tabular-nums; }
+    .news-cards { display: flex; flex-direction: column; gap: 8px; }
+
+    .news-item { display: block; padding: 12px 13px; min-height: 44px; border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, .14);
+      background: linear-gradient(180deg, rgba(15, 23, 42, .88), rgba(2, 6, 23, .92));
+      box-shadow: 0 6px 16px rgba(2, 6, 23, .32), inset 0 1px 0 rgba(255, 255, 255, .04);
+      text-decoration: none; transition: border-color .18s ease, transform .12s ease; }
+    .news-item:hover { border-color: rgba(56, 189, 248, .42); }
+    .news-item:active { transform: scale(.995); }
+    .news-item:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    .news-item-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      font-size: 10.5px; font-weight: 700; color: #64748b; font-variant-numeric: tabular-nums; }
+    .news-src { color: #7dd3fc; }
+    .news-sep { color: #334155; }
+    .news-also { font-size: 9.5px; font-weight: 800; color: #cbd5e1; background: rgba(148, 163, 184, .14);
+      padding: 1px 6px; border-radius: 999px; }
+    .news-item-title { margin-top: 5px; font-size: 13px; font-weight: 700; line-height: 1.42; color: #e2e8f0;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .news-why { margin-top: 5px; font-size: 11px; font-weight: 600; color: #94a3b8;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .news-why-badge { color: #38bdf8; font-weight: 800; margin-right: 4px; }
+
+    .news-empty, .news-loading { display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 36px 16px; border-radius: 18px; border: 1px dashed rgba(148, 163, 184, .22);
+      background: rgba(15, 23, 42, .5); text-align: center; }
+    .news-empty-ico { font-size: 26px; line-height: 1; opacity: .8; }
+    .news-empty-title { font-size: 13px; font-weight: 800; color: #cbd5e1; }
+    .news-empty-desc, .news-loading { font-size: 11.5px; font-weight: 600; color: #64748b; }
+
+    /* 넓은 화면에서는 자산군을 2열로 — 기사 카드 폭이 너무 넓어지지 않게 */
+    @media (min-width: 900px) {
+      .news-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; align-items: start; }
+    }
+    /* 4탭이 된 좁은 폰에서는 라벨이 넘치지 않게 조금 줄입니다 */
+    @media (max-width: 420px) {
+      .btab { font-size: 10px; gap: 1px; padding: 5px 2px; }
+      .btab-ico { font-size: 15px; }
     }
 
   </style>
@@ -927,6 +994,32 @@
 
     </div><!-- /panel-metrics -->
 
+    <!-- 📰 자산군별 주요 뉴스 — 6대 자산군마다 판단의 근거가 되는 최근 7일 기사 3~5건 -->
+    <div id="panel-news" class="tab-panel" role="tabpanel" aria-labelledby="btab-news" tabindex="0" hidden>
+
+      <section class="news-head" aria-labelledby="news-title">
+        <div class="news-head-row">
+          <div>
+            <h2 id="news-title" class="news-title">📰 자산군별 주요 뉴스</h2>
+            <p class="news-sub">시세·신호를 뒷받침하는 최근 7일 기사 — 자산군마다 큰 이슈 3~5건</p>
+          </div>
+          <span id="news-updated" class="news-updated">불러오는 중…</span>
+        </div>
+        <p id="news-notice" class="news-notice" hidden></p>
+        <p class="news-disclaimer">뉴스는 참고 자료이며 투자 권유가 아닙니다. 제목을 누르면 원문이 새 창에서 열립니다.</p>
+      </section>
+
+      <div id="news-loading" class="news-loading">뉴스를 불러오는 중…</div>
+      <div id="news-list" class="news-list"></div>
+
+      <div id="news-empty" class="news-empty" hidden>
+        <span class="news-empty-ico" aria-hidden="true">📰</span>
+        <p class="news-empty-title">뉴스 준비 중</p>
+        <p class="news-empty-desc">아직 수집된 기사가 없어요. 다음 자동 갱신 때 채워집니다.</p>
+      </div>
+
+    </div><!-- /panel-news -->
+
   </main>
 
   <!-- 최하단: 데이터 출처 · 갱신 주기 · 기준 시각 · 면책 -->
@@ -944,7 +1037,7 @@
     </div>
   </footer>
 
-  <!-- 하단 고정 3탭바 (Liquid Glass) — 레이더 / 매매 체크 / 지표·ETF -->
+  <!-- 하단 고정 4탭바 (Liquid Glass) — 레이더 / 매매 체크 / 지표·ETF / 뉴스 -->
   <nav id="bottom-tabs" class="btabs" role="tablist" aria-label="화면 전환">
     <button type="button" class="btab is-active" id="btab-radar" role="tab" aria-selected="true" aria-controls="panel-radar" data-tab="radar">
       <span class="btab-ico" aria-hidden="true">📊</span><span class="btab-label">레이더</span>
@@ -954,6 +1047,9 @@
     </button>
     <button type="button" class="btab" id="btab-etf" role="tab" aria-selected="false" aria-controls="panel-metrics" data-tab="etf">
       <span class="btab-ico" aria-hidden="true">🏦</span><span class="btab-label">지표 · ETF</span>
+    </button>
+    <button type="button" class="btab" id="btab-news" role="tab" aria-selected="false" aria-controls="panel-news" data-tab="news">
+      <span class="btab-ico" aria-hidden="true">📰</span><span class="btab-label">뉴스</span>
     </button>
   </nav>
 

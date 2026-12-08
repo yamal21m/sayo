@@ -2080,13 +2080,14 @@ async function onTcShareClick() {
   }
 }
 
-/* ── 📊💬🏦 하단 3탭바 (레이더 / 매매 체크 / 지표·ETF) ────────────────
+/* ── 📊💬🏦📰 하단 4탭바 (레이더 / 매매 체크 / 지표·ETF / 뉴스) ──────────
    · 패널을 숨기고 보이는 방식이라 각 화면 상태(서랍·폼·탭 선택)는 그대로 남습니다.
-   · URL 해시(#radar · #community · #etf)와 뒤로 가기가 자연스럽게 이어집니다. */
+   · URL 해시(#radar · #community · #etf · #news)와 뒤로 가기가 자연스럽게 이어집니다. */
 const SCREENS = [
   { id: 'radar', panel: 'panel-radar', btn: 'btab-radar' },
   { id: 'community', panel: 'panel-community', btn: 'btab-community' },
-  { id: 'etf', panel: 'panel-metrics', btn: 'btab-etf' }
+  { id: 'etf', panel: 'panel-metrics', btn: 'btab-etf' },
+  { id: 'news', panel: 'panel-news', btn: 'btab-news' }
 ];
 let activeScreen = 'radar';
 
@@ -2125,6 +2126,8 @@ function setScreen(id, opts) {
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   }
   if (options.closeModal !== false && modalTicker && isModalOpen()) closeModal();
+  // 뉴스 탭을 처음 열었는데 아직 못 받아 왔으면 이때 한 번 더 시도합니다(가짜 기사는 없음).
+  if (target.id === 'news' && !newsLoaded && !newsLoading) loadNews();
 }
 
 function bindScreenTabs() {
@@ -2179,6 +2182,159 @@ function bindScreenTabs() {
 
   // 첫 화면: 해시가 있으면 그 화면, 없으면 레이더 (스크롤은 건드리지 않음)
   setScreen(screenFromHash() || 'radar', { keepHash: true, scroll: false, closeModal: false });
+}
+
+/* ── 📰 자산군별 뉴스 탭 (2026-12-09) ────────────────────────────────
+   news.json 은 news_fetch.py(Google News RSS, 무료·키 없음)가 만드는 파일입니다.
+   · 기사 전문은 싣지 않고 제목·매체·링크·날짜·한 줄 연결(why)만 그립니다.
+   · 파일이 없거나 비면 '뉴스 준비 중' 상태를 보입니다 — 더미 기사를 그리지 않습니다. */
+const NEWS_META = {
+  bond: { icon: '💵' },
+  metal: { icon: '🥈' },
+  reits: { icon: '🏢' },
+  commodity: { icon: '🛢️' },
+  stock: { icon: '📈' },
+  crypto: { icon: '🪙' }
+};
+let newsLoaded = false;
+let newsLoading = false;
+
+function newsEl(id) { return document.getElementById(id); }
+
+function newsShowEmpty(label) {
+  const listEl = newsEl('news-list');
+  if (listEl) listEl.textContent = '';
+  const emptyEl = newsEl('news-empty');
+  if (emptyEl) emptyEl.hidden = false;
+  const upd = newsEl('news-updated');
+  if (upd) upd.textContent = label || '갱신 대기';
+}
+
+function newsCard(item) {
+  const a = document.createElement('a');
+  a.className = 'news-item';
+  const url = String(item && item.url ? item.url : '');
+  if (/^https?:\/\//i.test(url)) {
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  }
+  const top = document.createElement('div');
+  top.className = 'news-item-top';
+  const src = document.createElement('span');
+  src.className = 'news-src';
+  src.textContent = (item && item.source) || '출처 미상';
+  const sep = document.createElement('span');
+  sep.className = 'news-sep';
+  sep.textContent = '·';
+  sep.setAttribute('aria-hidden', 'true');
+  const date = document.createElement('span');
+  date.className = 'news-date';
+  date.textContent = (item && item.published) || '';
+  top.appendChild(src);
+  top.appendChild(sep);
+  top.appendChild(date);
+  const also = Number(item && item.also);
+  if (isFinite(also) && also > 0) {
+    const badge = document.createElement('span');
+    badge.className = 'news-also';
+    badge.textContent = '외 ' + also + '곳';
+    badge.title = '같은 사안을 함께 다룬 다른 매체 수';
+    top.appendChild(badge);
+  }
+
+  const title = document.createElement('p');
+  title.className = 'news-item-title';
+  title.textContent = (item && item.title) || '';
+
+  const why = document.createElement('p');
+  why.className = 'news-why';
+  const whyBadge = document.createElement('span');
+  whyBadge.className = 'news-why-badge';
+  whyBadge.textContent = '왜';
+  why.appendChild(whyBadge);
+  why.appendChild(document.createTextNode((item && item.why) || '해당 자산군 신호의 배경 기사'));
+
+  a.appendChild(top);
+  a.appendChild(title);
+  a.appendChild(why);
+  a.setAttribute('aria-label', ((item && item.title) || '') + ' — ' +
+    ((item && item.source) || '') + ' ' + ((item && item.published) || '') + ' (원문 새 창)');
+  return a;
+}
+
+function renderNews(data, cats) {
+  const listEl = newsEl('news-list');
+  if (!listEl) return;
+  listEl.textContent = '';
+  cats.forEach(function (cat) {
+    const sec = document.createElement('section');
+    sec.className = 'news-cat';
+
+    const head = document.createElement('header');
+    head.className = 'news-cat-head';
+    const ico = document.createElement('span');
+    ico.className = 'news-cat-ico';
+    ico.setAttribute('aria-hidden', 'true');
+    ico.textContent = (NEWS_META[cat.id] && NEWS_META[cat.id].icon) || '📰';
+    const name = document.createElement('h3');
+    name.className = 'news-cat-name';
+    name.textContent = cat.name || cat.id;
+    const cnt = document.createElement('span');
+    cnt.className = 'news-cat-count';
+    cnt.textContent = cat.items.length + '건';
+    head.appendChild(ico);
+    head.appendChild(name);
+    head.appendChild(cnt);
+
+    const cards = document.createElement('div');
+    cards.className = 'news-cards';
+    cat.items.forEach(function (item) { cards.appendChild(newsCard(item)); });
+
+    sec.appendChild(head);
+    sec.appendChild(cards);
+    listEl.appendChild(sec);
+  });
+
+  const upd = newsEl('news-updated');
+  if (upd) upd.textContent = data && data.updatedAt ? '기준 ' + data.updatedAt : '기준 시각 없음';
+  const notice = newsEl('news-notice');
+  if (notice) {
+    if (data && data.partial) {
+      notice.hidden = false;
+      notice.textContent = '일부 자산군은 새 기사를 충분히 받지 못해 직전 수집분을 보여 줍니다.';
+    } else {
+      notice.hidden = true;
+      notice.textContent = '';
+    }
+  }
+  const emptyEl = newsEl('news-empty');
+  if (emptyEl) emptyEl.hidden = true;
+}
+
+async function loadNews() {
+  if (newsLoading) return;
+  newsLoading = true;
+  const loadingEl = newsEl('news-loading');
+  try {
+    const res = await fetch('./news.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const cats = (data && Array.isArray(data.categories) ? data.categories : [])
+      .filter(function (c) { return c && Array.isArray(c.items) && c.items.length; });
+    if (!cats.length) {
+      newsShowEmpty();
+    } else {
+      renderNews(data, cats);
+      newsLoaded = true;
+    }
+  } catch (e) {
+    // 이미 그려 둔 목록이 있으면 그대로 두고, 없을 때만 준비 중 상태를 보입니다.
+    if (!newsLoaded) newsShowEmpty();
+  } finally {
+    newsLoading = false;
+    if (loadingEl) loadingEl.hidden = true;
+  }
 }
 
 function showShareFeedback(ok) {
@@ -2236,6 +2392,7 @@ function bindStaticHandlers() {
   on('share-btn', onShareClick);
   on('tc-share', onTcShareClick);
   bindScreenTabs();
+  loadNews();   // 📰 뉴스 탭 — news.json(하루 3회 갱신) 없으면 '뉴스 준비 중'
   etfAssetId = etfStoredAsset() || etfAssetId;
   on('movers-btn', function () { openMoversDrawer(); });
   on('btn-1d', function () { setPeriod('1D'); });

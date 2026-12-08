@@ -3,7 +3,7 @@
  *  · 오프라인: 캐시된 앱 셸 + 직전에 받아 둔 data.json 으로 화면이 열림
  *  · 교차 출처(업비트·코인베이스·공포탐욕·카운터·환율)는 캐시하지 않고 네트워크 직통
  */
-const CACHE_NAME = 'sayo-shell-v20'; // v20: 크립토 카드 현재가는 스팟(Coinbase), 점수는 완료 일봉(UTC 00:00 마감) 기준 — 표기·푸터에 명시(2026-12-09) / v19: 마지막 완료 봉만 사용 / v18: 좌측 세로 탭 레일
+const CACHE_NAME = 'sayo-shell-v21'; // v21: 📰 자산군별 뉴스 탭 + news.json network-first / v20: 크립토 카드 현재가는 스팟(Coinbase), 점수는 완료 일봉(UTC 00:00 마감) 기준 — 표기·푸터에 명시(2026-12-09) / v19: 마지막 완료 봉만 사용 / v18: 좌측 세로 탭 레일
 
 const SHELL_URLS = [
   '/',
@@ -16,7 +16,8 @@ const SHELL_URLS = [
   '/icons/icon-512.png',
   '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon-180.png',
-  '/data.json'
+  '/data.json',
+  '/news.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -100,7 +101,7 @@ self.addEventListener('fetch', (event) => {
   const path = url.pathname;
   if (path === '/' || path === '/index.html' || path === '/app.js' || path === '/sw-register.js' ||
       path === '/style.css' ||
-      path === '/manifest.webmanifest' || path === '/data.json' ||
+      path === '/manifest.webmanifest' || path === '/data.json' || path === '/news.json' ||
       path.startsWith('/icons/')) {
     event.respondWith(networkFirst(request));
     return;
