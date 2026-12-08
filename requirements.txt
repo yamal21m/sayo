@@ -3,3 +3,5 @@
 #  · pandas<4        : pandas 4 릴리스에서 바뀔 파싱·인덱스·결측 처리 동작을 피합니다
 yfinance==0.2.66
 pandas>=2.2,<4
+#  · openpyxl 3.1.x : State Street(SPDR) 공식 일별 NAV·발행주식수 엑셀 파싱
+openpyxl==3.1.5

@@ -148,6 +148,64 @@ def validate_schema(path):
     check("etfFlows.streak.days 숫자", has_numeric(streak.get("days")), streak)
     check("etfFlows.stale 는 bool", isinstance(etf.get("stale"), bool), etf.get("stale"))
 
+  # 글로벌 ETF 자금 흐름 — 자산별(etfFlowsByAsset) 스키마·하위 호환
+  etf_map = data.get("etfFlowsByAsset")
+  check("etfFlowsByAsset 존재", isinstance(etf_map, dict), type(etf_map).__name__)
+  if isinstance(etf_map, dict):
+    order = etf_map.get("order") or []
+    assets = etf_map.get("assets") or {}
+    check("etfFlowsByAsset.order 10자산", len(order) == 10, order)
+    check(
+        "etfFlowsByAsset 자산 키 == order",
+        set(assets.keys()) == set(order),
+        sorted(assets.keys()),
+    )
+    for aid in order:
+      snap = assets.get(aid) or {}
+      days_a = snap.get("days") or []
+      check(f"[ETF {aid}] days 7~12거래일", isinstance(days_a, list) and 7 <= len(days_a) <= 12, len(days_a))
+      check(
+          f"[ETF {aid}] days 정렬·total 숫자",
+          all(
+              isinstance(d, dict) and has_numeric(d.get("total")) and isinstance(d.get("date"), str)
+              for d in days_a
+          )
+          and [d["date"] for d in days_a] == sorted(d["date"] for d in days_a),
+          [d.get("date") for d in days_a],
+      )
+      latest_a = snap.get("latest") or {}
+      check(
+          f"[ETF {aid}] latest == 마지막 행",
+          bool(days_a) and latest_a.get("date") == days_a[-1].get("date")
+          and latest_a.get("total") == days_a[-1].get("total"),
+          latest_a,
+      )
+      check(f"[ETF {aid}] unit $M", snap.get("unit") == "$M", snap.get("unit"))
+      check(f"[ETF {aid}] source", bool(snap.get("source")), snap.get("source"))
+      check(f"[ETF {aid}] asof == latest.date", snap.get("asof") == latest_a.get("date"), snap.get("asof"))
+      check(f"[ETF {aid}] stale 는 bool", isinstance(snap.get("stale"), bool), snap.get("stale"))
+      check(
+          f"[ETF {aid}] streak.dir",
+          (snap.get("streak") or {}).get("dir") in ("in", "out", "flat"),
+          snap.get("streak"),
+      )
+      if aid in ("BTC", "ETH", "SOL"):
+        check(f"[ETF {aid}] 출처 Farside", snap.get("source") == "Farside Investors", snap.get("source"))
+        check(
+            f"[ETF {aid}] 발행사 칩 키 존재",
+            all(t in (snap.get("latest") or {}).get("main", {}) for t in (snap.get("mainTickers") or [])),
+            snap.get("mainTickers"),
+        )
+      else:
+        check(f"[ETF {aid}] 출처 State Street", snap.get("source") == "State Street SPDR", snap.get("source"))
+        check(f"[ETF {aid}] 운용자산(aum) 숫자", has_numeric(snap.get("aum")), snap.get("aum"))
+        check(f"[ETF {aid}] NAV 숫자", has_numeric(snap.get("nav")), snap.get("nav"))
+    check(
+        "etfFlows 는 etfFlowsByAsset.BTC 와 같은 값(하위 호환)",
+        isinstance(etf, dict) and assets.get("BTC", {}).get("asof") == etf.get("asof"),
+        (assets.get("BTC", {}).get("asof"), etf.get("asof") if isinstance(etf, dict) else None),
+    )
+
   # 비트코인 MVRV Z-Score — Explore21 공개 데이터에서 받은 값만 담기는지
   mvrv = data.get("mvrvZScore")
   check("mvrvZScore 존재", isinstance(mvrv, dict), type(mvrv).__name__)
@@ -225,6 +283,128 @@ def test_etf_flow_parser():
     check("ETF 파싱 — 열 순서가 다르면 거부", False, "거부하지 않음")
   except Exception:
     check("ETF 파싱 — 열 순서가 다르면 거부", True)
+
+
+def test_farside_multi_asset_parser():
+  """Farside ETH·SOL 표 파싱 — 티커 행 우선 검증·발행사 alt 중복·미집계 처리."""
+  eth_tickers = ["ETHA", "ETHB", "FETH"]
+  eth_alts = ["Blackrock", "Blackrock", "Fidelity"]
+
+  def table(tickers, alts, rows):
+    head = "<tr>" + "<th>&nbsp;</th>" + "".join(
+        '<th><img alt="%s"></th>' % a for a in alts
+    ) + "<th>&nbsp;</th></tr>"
+    tick = "<tr>" + "<td>&nbsp;</td>" + "".join(
+        "<td>%s</td>" % t for t in tickers
+    ) + "<td>&nbsp;</td></tr>"
+    body = ""
+    for date, vals, total in rows:
+      body += "<tr><td>%s</td>%s<td>%s</td></tr>" % (
+          date, "".join("<td>%s</td>" % v for v in vals), total
+      )
+    return '<table class="etf">' + head + tick + body + "</table>"
+
+  html = table(eth_tickers, eth_alts, [
+      ("07 Dec 2026", ["27.7", "(30.8)", "(11.2)"], "(33.6)"),
+      ("04 Dec 2026", ["(63.7)", "-", "0.0"], "(70.0)"),
+  ])
+  days = u._parse_etf_flow_table(html, eth_tickers, eth_alts)
+  check("ETH 파싱 — 거래일 2행", len(days) == 2, len(days))
+  check("ETH 파싱 — 합계 음수(괄호)", days[0]["total"] == -70.0, days[0]["total"])
+  check("ETH 파싱 — ETHA 값", days[1]["flows"]["ETHA"] == 27.7, days[1]["flows"])
+  check("ETH 파싱 — '-' 미집계", days[0]["flows"]["ETHB"] is None, days[0]["flows"])
+  check("ETH 파싱 — 미집계 티커 기록", days[0]["missing"] == ["ETHB"], days[0]["missing"])
+
+  # 발행사 로고 alt 가 중복(Blackrock 2개)이어도 티커 행이 있으면 그대로 읽습니다
+  check("ETH 파싱 — alt 중복 허용", days[1]["flows"]["ETHB"] == -30.8, days[1]["flows"])
+
+  # 티커 순서가 바뀌거나 없으면 수치를 붙이지 않고 거부합니다
+  broken = table(["FETH", "ETHB", "ETHA"], eth_alts, [
+      ("07 Dec 2026", ["1", "2", "3"], "6"),
+  ]).replace('<td>FETH</td>', '<td>XXXX</td>')
+  try:
+    u._parse_etf_flow_table(broken, eth_tickers, eth_alts)
+    check("ETH 파싱 — 다른 티커 순서 거부", False, "거부하지 않음")
+  except Exception:
+    check("ETH 파싱 — 다른 티커 순서 거부", True)
+
+  # 실제 설정값이 자산별로 준비돼 있는지(오타·빈 목록 방지)
+  by_id = {m["id"]: m for m in u.ETF_ASSETS}
+  check("ETF 자산 10종 등록", len(u.ETF_ASSETS) == 10, list(by_id))
+  for aid in ("BTC", "ETH", "SOL"):
+    check(f"{aid} 티커/발행사 목록 존재", len(by_id[aid]["tickers"]) == len(by_id[aid]["alts"]), aid)
+  check("ETH 주요 발행사", by_id["ETH"]["main"] == ["ETHA", "FETH", "ETHE", "ETHW"], by_id["ETH"]["main"])
+
+
+def test_ssga_parser():
+  """SPDR 엑셀 파싱 — 순유입 계산·결측 행 건너뜀·분할 가드·티커 검증(네트워크 불필요)."""
+  import io
+  import openpyxl
+
+  def build(rows, ticker="SPY"):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append(["Fund Name:", "Test SPDR Fund"])
+    ws.append(["Ticker Symbol:", ticker])
+    ws.append([])
+    ws.append(["Date", "NAV", "Shares Outstanding", "Total Net Assets"])
+    for r in rows:
+      ws.append(list(r))
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+  # 1,000,000주씩 늘고 NAV 100 → 매일 +100.0 $M
+  base = [("19-Nov-2026", 100.0, 5_000_000), ("20-Nov-2026", 100.0, 6_000_000),
+          ("23-Nov-2026", 100.0, 7_000_000), ("24-Nov-2026", 100.0, 8_000_000),
+          ("25-Nov-2026", 100.0, 9_000_000), ("27-Nov-2026", 100.0, 10_000_000),
+          ("30-Nov-2026", 100.0, 11_000_000), ("01-Dec-2026", 100.0, 12_000_000),
+          ("02-Dec-2026", 100.0, 13_000_000), ("03-Dec-2026", 100.0, 14_000_000),
+          ("04-Dec-2026", 100.0, 15_000_000), ("07-Dec-2026", 100.0, 16_000_000)]
+  days, guarded = u._parse_ssga_nav_history(build(base), expect_ticker="SPY")
+  check("SPDR 파싱 — 첫날 제외 11일", len(days) == 11, len(days))
+  check("SPDR 파싱 — 순유입 100.0 $M", days[-1]["total"] == 100.0, days[-1])
+  check("SPDR 파싱 — 날짜 오름차순", [d["date"] for d in days] == sorted(d["date"] for d in days), days)
+  check("SPDR 파싱 — 가드 없음", guarded is False, guarded)
+
+  # NAV 가 빈 행(휴장·미확정)은 그날을 건너뜁니다
+  with_gap = [r for r in base if r[0] != "04-Dec-2026"] + [("04-Dec-2026", None, 15_500_000)]
+  days_gap, _ = u._parse_ssga_nav_history(build(with_gap), expect_ticker="SPY")
+  check("SPDR 파싱 — NAV 결측일 제외", all(d["date"] != "2026-12-04" for d in days_gap), [d["date"] for d in days_gap])
+
+  # 하루에 발행주식수가 2배로 뛰면(액면분할) 그날은 계산하지 않고 가드 표시
+  split = base + [("08-Dec-2026", 50.0, 32_000_000)]
+  days_split, guarded_split = u._parse_ssga_nav_history(build(split), expect_ticker="SPY")
+  check("SPDR 파싱 — 분할일 가드", guarded_split is True, guarded_split)
+  check("SPDR 파싱 — 분할일 미계산", all(d["date"] != "2026-12-08" for d in days_split), [d["date"] for d in days_split])
+
+  # 다른 펀드 파일이면 거부
+  try:
+    u._parse_ssga_nav_history(build(base, ticker="GLD"), expect_ticker="SPY")
+    check("SPDR 파싱 — 다른 티커 파일 거부", False, "거부하지 않음")
+  except Exception:
+    check("SPDR 파싱 — 다른 티커 파일 거부", True)
+
+  # 열 이름이 없는 엑셀이면 거부
+  wb = openpyxl.Workbook()
+  ws = wb.active
+  ws.append(["Fund Name:", "Broken"])
+  buf = io.BytesIO()
+  wb.save(buf)
+  try:
+    u._parse_ssga_nav_history(buf.getvalue())
+    check("SPDR 파싱 — 헤더 없는 파일 거부", False, "거부하지 않음")
+  except Exception:
+    check("SPDR 파싱 — 헤더 없는 파일 거부", True)
+
+
+def test_flow_keep_previous():
+  """수집 실패 시 직전 스냅샷 유지 — 추정치를 만들지 않는지."""
+  prev = {"asof": "2026-12-05", "days": [{"date": "2026-12-05", "total": 1.0}]}
+  kept = u._keep_previous(prev, "HTTP 503")
+  check("실패 시 직전값 유지", kept is not None and kept["stale"] is True, kept)
+  check("실패 사유 기록", kept["staleReason"] == "HTTP 503", kept)
+  check("직전값 없으면 None", u._keep_previous(None, "HTTP 503") is None)
 
 
 def test_mvrv_parser():
@@ -338,6 +518,9 @@ if __name__ == "__main__":
   test_us_close_guard()
   print("── 2-1. ETF 자금 흐름 표 파싱 ──")
   test_etf_flow_parser()
+  test_farside_multi_asset_parser()
+  test_ssga_parser()
+  test_flow_keep_previous()
   print("── 2-2. MVRV Z-Score 응답 파싱 ──")
   test_mvrv_parser()
   print("── 3. exit 코드 분기 ──")

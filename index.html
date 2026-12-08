@@ -342,34 +342,138 @@
       .radar .dot { animation-delay: 0s !important; animation-duration: .001ms !important; }
       .tc-skel { animation: none !important; }
     }
+    /* ─────────────────────────────────────────────────────────────
+       2026-12-08 개편 — 하단 3탭바 · 모바일 2줄 헤더 · 레이더 압축 · ETF 자산 탭
+       (Tailwind 빌드를 다시 하지 않아도 되도록 자체 클래스로 둡니다)
+       ───────────────────────────────────────────────────────────── */
+
+    /* 페이지 맨 아래가 하단 탭바에 가리지 않게(safe-area 포함) */
+    body { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+
+    /* 화면 탭 패널 — 레이더 / 매매 체크 / 지표·ETF */
+    .tab-panel { display: flex; flex-direction: column; gap: 1.5rem; }
+    .tab-panel[hidden] { display: none !important; }
+    .tab-panel:focus { outline: none; }
+    .tab-panel:focus-visible { outline: none; }
+
+    /* 하단 고정 3탭바 — Liquid Glass(반투명 다크 + 블러) */
+    .btabs { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%); z-index: 45; width: min(30rem, calc(100% - 20px));
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 6px;
+      border-radius: 22px; border: 1px solid rgba(148, 163, 184, .18);
+      background: rgba(15, 23, 42, .72);
+      -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+      box-shadow: 0 12px 32px rgba(2, 6, 23, .55), inset 0 1px 0 rgba(255, 255, 255, .06); }
+    .btab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      min-height: 48px; padding: 5px 4px; border-radius: 16px; color: #94a3b8;
+      font-size: 11px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap;
+      transition: color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+    .btab-ico { font-size: 16px; line-height: 1; }
+    .btab:hover { color: #cbd5e1; }
+    .btab.is-active { color: #e0f2fe; background: rgba(14, 165, 233, .18); box-shadow: inset 0 0 0 1px rgba(56, 189, 248, .38); }
+    .btab:active { transform: scale(.98); }
+    .btab:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+
+    /* 모바일 2줄 컴팩트 헤더 */
+    .hdr { max-width: 56rem; margin: 0 auto; padding: 8px 16px 9px; display: flex; flex-direction: column; gap: 3px; }
+    .hdr-row1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+    .hdr-brand { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .hdr-actions { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .hdr-time { font-size: 10.5px; font-weight: 700; color: #94a3b8; background: #1e293b; padding: 5px 9px;
+      border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .hdr-age { font-size: 10px; font-weight: 800; color: #fcd34d; background: rgba(245, 158, 11, .15);
+      border: 1px solid rgba(245, 158, 11, .4); padding: 4px 7px; border-radius: 999px; white-space: nowrap; }
+    .hdr-row2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+    .hdr-sub { font-size: 12px; font-weight: 800; color: #38bdf8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-sub-tail { display: none; font-weight: 400; color: #94a3b8; }
+    .hdr-visitors { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: #94a3b8; white-space: nowrap; }
+    .hdr-visitors strong { color: #cbd5e1; font-weight: 700; }
+    .hdr-sep { color: #475569; }
+    @media (min-width: 640px) {
+      .hdr { padding: 14px 16px; gap: 6px; }
+      .hdr-sub-tail { display: inline; }
+      .hdr-sub { font-size: 13px; }
+      .hdr-time { font-size: 12px; padding: 5px 10px; }
+      .hdr-visitors { font-size: 11px; }
+    }
+
+    /* ⚡ 이상 징후 레이더 — 제목 1줄 유지 + 칩은 가로 스크롤 한 줄씩 */
+    .radar-btn { white-space: nowrap; flex: 0 1 auto; min-width: 0; }
+    .radar-btn > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .seg-btn { padding: 8px 10px; font-size: 11.5px; }
+    .mv-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+    .mv-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .mv-label { flex: 0 0 auto; font-size: 11px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+    .mv-label.is-down { color: #7dd3fc; }
+    .mv-label.is-up { color: #fda4af; }
+    .mv-scroll { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 2px 0;
+      overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; }
+    .mv-scroll::-webkit-scrollbar { display: none; }
+    .mv-chip { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 34px;
+      padding: 0 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .mv-hint { font-size: 10px; color: #64748b; line-height: 1.4; margin-top: 2px; }
+    @media (min-width: 640px) { .mv-label { font-size: 12px; } }
+
+    /* 🏦 글로벌 ETF 자금 흐름 — 자산 탭(가로 스크롤) */
+    .etf-sub { margin-top: 2px; font-size: 11px; color: #94a3b8; word-break: keep-all; }
+    .etf-tabs { display: flex; gap: 6px; margin-top: 10px; padding-bottom: 2px;
+      overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+    .etf-tabs::-webkit-scrollbar { display: none; }
+    .etf-tab { flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center;
+      gap: 1px; min-height: 44px; padding: 6px 12px; border-radius: 12px; border: 1px solid #1e293b;
+      background: rgba(15, 23, 42, .95); color: #94a3b8; scroll-snap-align: start;
+      transition: color .18s ease, background-color .18s ease, border-color .18s ease; }
+    .etf-tab-label { font-size: 11.5px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+    .etf-tab-ticker { font-size: 9.5px; font-weight: 700; color: #64748b; white-space: nowrap; }
+    .etf-tab:hover { color: #e2e8f0; border-color: #334155; }
+    .etf-tab.is-active { color: #e0f2fe; background: rgba(14, 165, 233, .16); border-color: rgba(56, 189, 248, .55); }
+    .etf-tab.is-active .etf-tab-ticker { color: #7dd3fc; }
+    .etf-tab:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    .etf-panel { animation: etfSwap .22s ease both; }
+    @keyframes etfSwap { from { opacity: .4; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+    /* 매매 체크 제목 — 좁은 화면에서는 '& 한마디'를 접어 한 줄 유지 */
+    .tc-title-tail { white-space: nowrap; }
+    @media (max-width: 400px) { .tc-title-tail { display: none; } }
+
+    /* 최상단 요약 카드 — 모바일에서 한 줄이라도 더 보이게 */
+    @media (max-width: 639px) {
+      .top-card { padding: 12px; gap: 8px; }
+      .top-filter { font-size: 11px; padding: 6px 10px; }
+    }
+
+    /* 매매 체크 카드 헤더의 공유 버튼 */
+    .tc-head-actions { flex: none; display: flex; align-items: center; gap: 6px; }
+    .tc-share { min-height: 32px; padding: 5px 10px; font-size: 11px; }
+    @media (prefers-reduced-motion: reduce) { .etf-panel { animation: none; } .btab:active { transform: none; } }
+
   </style>
 </head>
-<body class="min-h-screen pb-16">
+<body class="min-h-screen">
 
-  <!-- 상단 헤더 -->
+  <!-- 상단 헤더 — 모바일에서는 2줄: (로고 · 갱신 시각 · 공유) / (부제 · 방문자) -->
   <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="text-xl">🚦</span>
+    <div class="hdr">
+      <div class="hdr-row1">
+        <div class="hdr-brand">
+          <span class="text-xl" aria-hidden="true">🚦</span>
           <h1 class="text-xl font-extrabold tracking-tight text-white">SAYO <span class="text-xs font-semibold text-slate-400">사요</span></h1>
         </div>
-        <p class="text-sm font-bold text-sky-400 mt-0.5">"그래서 지금 사요?" <span class="text-xs font-normal text-slate-400">— 6대 자산 바겐세일 신호등</span></p>
-      </div>
-      <div class="flex flex-col items-end gap-1.5 w-full sm:w-auto">
-        <div class="flex flex-wrap items-center justify-end gap-1.5">
-          <span id="update-time" class="text-xs text-slate-400 bg-slate-800 px-2.5 py-1 rounded-full whitespace-nowrap" title="시세·지표 스냅샷 파일(data.json)이 만들어진 시각입니다. 하루 3회(07·16·23시 무렵) GitHub Actions로 갱신되며 지연될 수 있습니다.">시세 스냅샷 불러오는 중…</span>
-          <span id="update-age" class="hidden text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-500/40 px-2 py-1 rounded-full whitespace-nowrap" title="마지막 스냅샷이 만들어진 뒤 지난 시간입니다. 다음 자동 갱신 전까지는 이전 값을 보여 줍니다."></span>
-        </div>
-        <div class="flex items-center justify-between gap-2 w-full sm:w-auto sm:justify-end sm:gap-3">
-          <div id="visitor-stats" class="text-[11px] text-slate-400 flex items-center gap-1.5 font-medium pr-1 whitespace-nowrap" title="방문자 수 — 같은 기기에서는 하루 1회만 집계됩니다 (KST 기준)">
-            <span class="text-slate-500">👥 방문자</span>
-            <span>오늘 <strong id="visitor-today" class="text-slate-300 font-semibold">—</strong></span>
-            <span class="text-slate-600">·</span>
-            <span>누적 <strong id="visitor-total" class="text-slate-300 font-semibold">—</strong></span>
-          </div>
+        <div class="hdr-actions">
+          <span id="update-time" class="hdr-time" title="시세·지표 스냅샷 파일(data.json)이 만들어진 시각입니다. 하루 3회(07·16·23시 무렵) GitHub Actions로 갱신되며 지연될 수 있습니다.">불러오는 중…</span>
+          <span id="update-age" class="hidden hdr-age" title="마지막 스냅샷이 만들어진 뒤 지난 시간입니다. 다음 자동 갱신 전까지는 이전 값을 보여 줍니다."></span>
           <button type="button" id="share-btn" class="share-btn shrink-0" aria-label="사요레이더 링크 공유하기 — 모바일에서는 공유 시트가, PC에서는 링크 복사가 열립니다" title="사요레이더 링크를 공유합니다 (모바일: 공유 시트 · PC: 링크 복사)">🔗 공유</button>
           <span id="share-live" class="vh" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <div class="hdr-row2">
+        <p class="hdr-sub">"그래서 지금 사요?"<span class="hdr-sub-tail"> — 6대 자산 바겐세일 신호등</span></p>
+        <div id="visitor-stats" class="hdr-visitors" title="방문자 수 — 같은 기기에서는 하루 1회만 집계됩니다 (KST 기준)">
+          <span class="hdr-visitors-ico" aria-hidden="true">👥</span>
+          <span>오늘 <strong id="visitor-today">—</strong></span>
+          <span class="hdr-sep" aria-hidden="true">·</span>
+          <span>누적 <strong id="visitor-total">—</strong></span>
         </div>
       </div>
     </div>
@@ -388,15 +492,17 @@
       </div>
     </div>
 
+    <div id="panel-radar" class="tab-panel" role="tabpanel" aria-labelledby="btab-radar" tabindex="0">
+
     <!-- 최상단: 오늘 가장 싼 자산 한 줄 요약 -->
-    <div class="spot bg-gradient-to-r from-emerald-950/60 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div class="top-card spot bg-gradient-to-r from-emerald-950/60 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <span class="text-lg">💡</span>
         <p id="top-summary" class="text-sm sm:text-base font-semibold text-slate-100">
           <span class="text-slate-400 font-semibold">오늘 가장 싼 자산을 계산하는 중입니다…</span>
         </p>
       </div>
-      <button type="button" id="filter-btn" aria-pressed="false" title="80점 이상(초록불) 자산이 있는 카테고리만 남기고, 다시 누르면 전체 보기로 돌아옵니다" class="text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg transition self-start sm:self-auto">
+      <button type="button" id="filter-btn" aria-pressed="false" title="80점 이상(초록불) 자산이 있는 카테고리만 남기고, 다시 누르면 전체 보기로 돌아옵니다" class="top-filter text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg transition self-start sm:self-auto">
         🟢 '지금 사요!'만 모아보기
       </button>
     </div>
@@ -446,14 +552,22 @@
       <div id="drawer-list" class="space-y-2"></div>
     </section>
 
+    </div><!-- /panel-radar -->
+
+    <div id="panel-community" class="tab-panel" role="tabpanel" aria-labelledby="btab-community" tabindex="0" hidden>
+
     <!-- 3.7단: 💬 오늘의 매매 체크 & 한마디 — 익명 실시간 커뮤니티 (Supabase, RLS: 읽기·쓰기만 공개) -->
     <section id="trade-check-section" class="spot tc-section" aria-labelledby="tc-title">
       <div class="tc-head">
         <div>
-          <h2 id="tc-title" class="tc-title">💬 오늘의 매매 체크 &amp; 한마디</h2>
+          <h2 id="tc-title" class="tc-title">💬 오늘의 매매 체크<span class="tc-title-tail"> &amp; 한마디</span></h2>
           <p class="tc-sub">닉네임만 남기면 끝 — 지금 내 선택을 한 줄로 남겨 보세요</p>
         </div>
-        <span id="tc-live" class="tc-live" role="status" aria-live="polite">연결 중…</span>
+        <div class="tc-head-actions">
+          <span id="tc-live" class="tc-live" role="status" aria-live="polite">연결 중…</span>
+          <button type="button" id="tc-share" class="share-btn tc-share" aria-label="오늘의 매매 체크 화면을 내 한마디와 함께 공유하기" title="내 한마디와 함께 이 화면을 공유합니다 (모바일: 공유 시트 · PC: 링크 복사)">🔗 공유하기</button>
+          <span id="tc-share-live" class="vh" role="status" aria-live="polite"></span>
+        </div>
       </div>
 
       <!-- 상단 오늘의 집계 바 (KST 기준 오늘 작성된 글) -->
@@ -559,6 +673,10 @@
       </div>
       <p class="tc-foot">닉네임·자산·선택·한마디는 누구나 볼 수 있게 공개됩니다. 실명·연락처 같은 개인정보는 적지 마세요. 투자 권유가 아닌 개인 기록입니다.</p>
     </section>
+
+    </div><!-- /panel-community -->
+
+    <div id="panel-metrics" class="tab-panel" role="tabpanel" aria-labelledby="btab-etf" tabindex="0" hidden>
 
     <!-- 4단: 상대 가성비 판독기 -->
     <section class="spot bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
@@ -711,16 +829,21 @@
 
     </section>
 
-    <!-- 6단(맨 아래): 비트코인 현물 ETF 자금 흐름 — 미국 거래일마다 발행사별 순유입/순유출 (Farside Investors) · 푸터 바로 위 -->
+    <!-- 6단: 🏦 글로벌 ETF 자금 흐름 — 자산 탭(비트코인·이더리움·솔라나·S&P 500·금·장기국채·반도체·배당·금속·에너지)
+         크립토는 Farside Investors, 주식·채권·금은 State Street(SPDR) 공식 일별 이력 기준 · 푸터 바로 위 -->
     <section id="etf-flows-section" class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4" aria-labelledby="etf-title">
       <div class="flex items-center justify-between gap-2">
-        <h2 id="etf-title" class="text-sm font-bold text-slate-300">🏦 비트코인 현물 ETF 자금 흐름</h2>
+        <h2 id="etf-title" class="text-sm font-bold text-slate-300">🏦 글로벌 ETF 자금 흐름</h2>
         <span id="etf-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">불러오는 중…</span>
       </div>
-      <p id="etf-summary" class="text-sm font-semibold text-slate-200 mt-1.5 break-keep">ETF 자금 흐름을 불러오는 중입니다…</p>
-      <div id="etf-chart" class="etf-chart" role="list" aria-label="최근 거래일 비트코인 현물 ETF 순유입·순유출 막대 차트"></div>
-      <div id="etf-chips" class="etf-chips"></div>
-      <p id="etf-note" class="text-[11px] text-slate-500 leading-relaxed mt-2 break-keep"></p>
+      <p class="etf-sub">어느 ETF로 돈이 들어오고(＋) 나가는지(−) — 자산 탭을 눌러 보세요</p>
+      <div id="etf-tabs" class="etf-tabs" role="tablist" aria-label="ETF 자산 선택"></div>
+      <div id="etf-panel" class="etf-panel" role="tabpanel" aria-label="선택한 자산의 일별 ETF 자금 흐름">
+        <p id="etf-summary" class="text-sm font-semibold text-slate-200 mt-1.5 break-keep">ETF 자금 흐름을 불러오는 중입니다…</p>
+        <div id="etf-chart" class="etf-chart" role="list" aria-label="최근 거래일 ETF 순유입·순유출 막대 차트"></div>
+        <div id="etf-chips" class="etf-chips"></div>
+        <p id="etf-note" class="text-[11px] text-slate-500 leading-relaxed mt-2 break-keep"></p>
+      </div>
     </section>
 
     <!-- 7단: 🧭 비트코인 MVRV Z-Score — 온체인 고평가·저평가 (Explore21 무료 공개 API · CC BY 4.0) -->
@@ -772,11 +895,13 @@
       <p class="mv-note">출처 <a href="https://charts.explore21.com/bitcoin-mvrv-z-score" target="_blank" rel="noopener">Explore21</a> · CC BY 4.0 · 투자 판단의 참고 지표일 뿐 권유가 아닙니다<span id="mvrv-note"></span></p>
     </section>
 
+    </div><!-- /panel-metrics -->
+
   </main>
 
   <!-- 최하단: 데이터 출처 · 갱신 주기 · 기준 시각 · 면책 -->
   <footer class="max-w-4xl mx-auto px-4 mt-10 mb-4 text-[11px] text-slate-400 leading-relaxed space-y-1.5 border-t border-slate-800 pt-4">
-    <p><strong class="text-slate-400">데이터 출처</strong> — 시세·지수 <span class="text-slate-400">Yahoo Finance</span> · 크립토 공포·탐욕 <span class="text-slate-400">Alternative.me</span> · 김치 프리미엄 <span class="text-slate-400">Upbit · Coinbase(외 Kraken·OKX·Binance)</span> · 환율 <span class="text-slate-400">open.er-api.com</span> · 미장 공포·탐욕·풋/콜 <span class="text-slate-400">CNN Fear &amp; Greed</span> · VIX <span class="text-slate-400">CBOE</span> · MOVE <span class="text-slate-400">ICE BofA</span> · 비트코인 현물 ETF 자금 흐름 <span class="text-slate-400">Farside Investors</span> · 코스피 변동성은 코스피 종가 20거래일 실현변동성 자체 계산</p>
+    <p><strong class="text-slate-400">데이터 출처</strong> — 시세·지수 <span class="text-slate-400">Yahoo Finance</span> · 크립토 공포·탐욕 <span class="text-slate-400">Alternative.me</span> · 김치 프리미엄 <span class="text-slate-400">Upbit · Coinbase(외 Kraken·OKX·Binance)</span> · 환율 <span class="text-slate-400">open.er-api.com</span> · 미장 공포·탐욕·풋/콜 <span class="text-slate-400">CNN Fear &amp; Greed</span> · VIX <span class="text-slate-400">CBOE</span> · MOVE <span class="text-slate-400">ICE BofA</span> · ETF 자금 흐름 <span class="text-slate-400">Farside Investors(BTC·ETH·SOL) · State Street SPDR(SPY·GLD·SPTL·XSD·SDY·XME·XLE)</span> · 코스피 변동성은 코스피 종가 20거래일 실현변동성 자체 계산</p>
     <p><strong class="text-slate-400">갱신 주기</strong> — 시세·지표 하루 3회(07:00 · 16:00 · 23:00 KST, GitHub Actions 자동) · 김프·크립토 공포탐욕은 브라우저에서 60초마다 재조회 · 마지막 데이터 갱신 <span id="footer-updated" class="text-slate-400">—</span></p>
     <p><strong class="text-slate-400">기준 시각</strong> — 페이지의 모든 시각은 <span class="text-slate-400">KST(한국 표준시, UTC+9)</span> 기준입니다. 해외 자산 가격은 종목마다 표기된 <span class="text-slate-400">asof(종가 일자)</span>를 따르며, 뉴욕장 종가는 한국시간 다음날 새벽에 확정됩니다.</p>
     <p class="text-slate-400">본 페이지는 공개 시세를 정리한 <strong class="text-slate-300">투자 참고용</strong> 자료이며 투자 자문·권유가 아닙니다. 지표의 오류·지연으로 인한 투자 판단과 결과에 책임지지 않습니다.</p>
@@ -788,6 +913,19 @@
       </a>
     </div>
   </footer>
+
+  <!-- 하단 고정 3탭바 (Liquid Glass) — 레이더 / 매매 체크 / 지표·ETF -->
+  <nav id="bottom-tabs" class="btabs" role="tablist" aria-label="화면 전환">
+    <button type="button" class="btab is-active" id="btab-radar" role="tab" aria-selected="true" aria-controls="panel-radar" data-tab="radar">
+      <span class="btab-ico" aria-hidden="true">📊</span><span class="btab-label">레이더</span>
+    </button>
+    <button type="button" class="btab" id="btab-community" role="tab" aria-selected="false" aria-controls="panel-community" data-tab="community">
+      <span class="btab-ico" aria-hidden="true">💬</span><span class="btab-label">매매 체크</span>
+    </button>
+    <button type="button" class="btab" id="btab-etf" role="tab" aria-selected="false" aria-controls="panel-metrics" data-tab="etf">
+      <span class="btab-ico" aria-hidden="true">🏦</span><span class="btab-label">지표 · ETF</span>
+    </button>
+  </nav>
 
   <!-- 상세 100점 채점표 모달 팝업 -->
   <div id="score-modal" aria-hidden="true" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">

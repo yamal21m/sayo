@@ -8,6 +8,18 @@ Sayo-Radar — 6대 자산 바겐세일 신호등 (https://sayo-umber.vercel.app
 - `style.css` — **빌드해 둔 Tailwind CSS**. CDN 스크립트(`cdn.tailwindcss.com`, 약 400KB JS)를 쓰지 않아 첫 페인트가 빠릅니다.
 - `update_data.py` — GitHub Actions 가 하루 3회(07·16·23 KST) 실행해 `data.json` 을 갱신합니다.
 
+## 2026-12-08 🏦 글로벌 ETF 자금 흐름(10자산) · 하단 3탭바 · 모바일 컴팩트
+- **자산 확장**: `🏦 비트코인 현물 ETF 자금 흐름` → **`🏦 글로벌 ETF 자금 흐름`**. 카드 위에 자산 탭을 두고 탭마다 최근 7거래일 막대·최근 거래일 순유입/유출($M)·5·7거래일 누적·기준일·출처를 부드럽게 바꿔 그립니다.
+  - **크립토 3종** — `BTC`·`ETH`·`SOL`: [Farside Investors](https://farside.co.uk/btc/) 표를 직접 읽습니다(발행사별 값까지). 표의 **티커 행**을 먼저 검증하고(없으면 발행사 로고 `alt` 순서), 순서가 다르면 수치를 붙이지 않고 실패 처리합니다.
+  - **SPDR 7종** — `SPY`(S&P 500)·`GLD`(금)·`SPTL`(미국 장기 국채)·`XSD`(미국 반도체)·`SDY`(미국 배당)·`XME`(금속·광업)·`XLE`(에너지): State Street 공식 일별 엑셀 `navhist-us-en-{ticker}.xlsx`(키·가입 불필요)을 읽어 **`(Shares_t − Shares_{t−1}) × NAV_t / 1e6` = 순유입·순유출($M)** 을 계산합니다. 티커가 다른 파일·NAV 결측 행은 건너뛰고, 하루 발행주식수가 50% 넘게 뛰거나(분할) 유출입이 운용자산의 35%를 넘으면 그날은 계산에서 제외합니다(`splitGuard`).
+  - **넣지 않은 자산과 이유**: `QQQ`(Invesco)·`SLV/TLT/SOXX`(iShares)·`SMH`(VanEck)·`SCHD`(Schwab)·`COPX`(Global X)·`USO`(USCF) — 공식 일별 발행주식수·NAV 파일이 SPA·403·429 로 막히거나 공개 파일이 없어, **추정치를 만들지 않고 제외**했습니다(대신 같은 자산군을 SPDR 로 커버: 반도체 `XSD`, 장기채 `SPTL`, 배당 `SDY`, 광업 `XME`, 에너지 `XLE`). 야후 파이낸스도 ETF 발행주식수 이력을 주지 않습니다.
+- **`data.json` 스키마**: 최상위 **`etfFlowsByAsset = { order: [10자산], assets: { BTC: {...}, ... } }`** 를 새로 두고, 기존 **`etfFlows`(BTC)** 는 하위 호환으로 그대로 유지합니다(값 동일). 자산 스냅샷은 `asof·unit·source·sourceUrl·unitLabel·days[{date,total,…}]·latest·streak·sum5·sum7·partial·stale·staleReason·fetchedAt` 이고 SPDR 자산은 `aum·nav·shares·splitGuard` 가 더해집니다.
+- **실패 처리**: 자산마다 3회 재시도(지수 백오프) · 실패하면 **직전 정상 스냅샷 유지 + `stale`** · `status.degraded` 기록(소스 44개 중 실패 수). 추정치·가짜 행은 만들지 않습니다.
+- **UI**: 하단 고정 **3탭바(📊 레이더 / 💬 매매 체크 / 🏦 지표·ETF)** — Liquid Glass(반투명+블러)·`env(safe-area-inset-bottom)`·터치 48px·URL 해시(`#radar`·`#community`·`#etf`)·뒤로 가기 대응, 패널이 바뀌면 맨 위로 부드럽게 이동. 본문 아래 패딩 104px 로 탭바에 가리지 않습니다.
+- **모바일 컴팩트**: 헤더를 2줄(로고·갱신 시각·공유 / 부제·방문자)로 줄이고, `⚡ 이상 징후 레이더` 제목은 한 줄 고정 + 세일 속보·상승 상위를 **각각 가로 스크롤 한 줄**로 바꿔 375×812 첫 화면에서 6대 자산 카드가 바로 보입니다.
+- **💬 매매 체크 카드 공유**: 카드 헤더 우측 `🔗 공유하기` — 자산·선택·한마디를 담아 `navigator.share`(모바일) / `문구+링크` 복사(PC). 헤더의 🔗 공유 버튼은 그대로.
+- `sw.js` 캐시 **`sayo-shell-v14`**. `tests/test_update_data.py` 에 Farside ETH 파싱·SPDR 엑셀(결측·분할 가드·티커 검증)·직전값 유지·자산별 스키마 검증을 추가(255개 검사 통과).
+
 ## 2026-12-02 수정
 - **코스피 보조 소스(네이버 금융)** — 야후 `^KS11` 이 캐시·지연 응답으로 **이미 반영된 날짜보다 과거**(12-02 00:57·08:38 실행에서 11-30)를 돌려주면 코스피 지수·변동성이 하루 종일 직전 값으로 고정되고 실패 배너가 떴습니다. 이제는 같은 실행 안에서 **네이버 금융 지수 일봉**(`api.stock.naver.com/.../index/KOSPI/day`, 키·가입 불필요)으로 한 번 더 받아 계산합니다.
   - 기존 역행 가드는 그대로입니다: 보조 소스도 직전 스냅샷보다 과거면 쓰지 않고 직전값을 유지합니다.

@@ -1,3 +1,4 @@
+import io
 import json
 import math
 import os
@@ -93,6 +94,7 @@ def load_previous_state():
       "kospiVol": None,
       "fxVol": None,
       "etfFlows": None,
+      "etfFlowsByAsset": None,
       "mvrvZScore": None,
   }
   if not os.path.exists("data.json"):
@@ -140,6 +142,7 @@ def load_previous_state():
         "kospiVol": prev_market.get("kospiVol"),
         "fxVol": prev_market.get("fxVol"),
         "etfFlows": data.get("etfFlows"),
+        "etfFlowsByAsset": data.get("etfFlowsByAsset"),
         "mvrvZScore": data.get("mvrvZScore"),
     }
   except Exception as e:
@@ -1270,15 +1273,21 @@ def analyze_ticker(
   return None
 
 
-# ── 비트코인 현물 ETF 자금 흐름 (Farside Investors) ────────────────────
-#   미국 거래일마다 발행사별 일별 순유입(+)·순유출(−)을 백만 달러($M) 표로
-#   공개합니다. 표를 그대로 읽되, 발행사 열 순서가 바뀌면 엉뚱한 티커에 숫자가
-#   붙으므로 헤더(발행사 로고 alt)를 먼저 검증하고, 검증에 실패하면 수치를 쓰지
-#   않고 status.degraded + 직전 정상 스냅샷 유지로 넘깁니다(추정치 생성 금지).
+# ── 글로벌 ETF 자금 흐름 (Farside Investors · State Street SPDR) ───────
+#   미국 거래일마다 'ETF 로 들어온 돈(+)/나간 돈(−)'을 백만 달러($M)로 봅니다.
+#     · 크립토(BTC·ETH·SOL) : Farside Investors 가 발행사별 일별 순유입·순유출을
+#                             표로 공개합니다. 표의 열 순서가 바뀌면 엉뚱한 티커에
+#                             숫자가 붙으므로 먼저 티커 행(없으면 발행사 로고 alt)을
+#                             검증하고, 검증에 실패하면 수치를 쓰지 않습니다.
+#     · 주식·채권·금(SPY·GLD·SPTL·XSD·SDY·XME·XLE) : State Street(SPDR) 공식
+#                             'NAV·발행주식수 일별 이력' 엑셀을 받아
+#                             (Shares_t − Shares_{t−1}) × NAV_t / 1e6 으로 계산합니다.
+#   어떤 자산이든 수집이 실패하면 추정치를 만들지 않고 직전 정상 스냅샷을 그대로
+#   유지하며(status.degraded · stale=true), 쓸 수 있는 직전값도 없으면 비웁니다.
 ETF_FLOW_URL = "https://farside.co.uk/btc/"
 ETF_FLOW_SOURCE = "Farside Investors"
 ETF_FLOW_LABEL = "비트코인 ETF 자금 흐름"
-# 표의 발행사 열 순서(헤더 로고 alt) → 표시 티커. 마지막 칸은 전 종목 합계입니다.
+# BTC 표의 발행사 열 순서(헤더 로고 alt) → 표시 티커. 마지막 칸은 전 종목 합계입니다.
 ETF_FLOW_ISSUERS = [
     ("Blackrock", "IBIT"),
     ("Fidelity", "FBTC"),
@@ -1309,22 +1318,189 @@ ETF_FLOW_HEADERS = {
     "Referer": "https://farside.co.uk/",
 }
 
+# State Street(SPDR) 공식 일별 이력 엑셀 — 키 없이 열리는 공개 파일입니다.
+#   열: Date · NAV · Shares Outstanding · Total Net Assets
+SSGA_SOURCE = "State Street SPDR"
+SSGA_BASE = (
+    "https://www.ssga.com/library-content/products/fund-data/etfs/us/"
+    "navhist-us-en-{file}.xlsx"
+)
+SSGA_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+        " (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept": (
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,"
+        "application/octet-stream,*/*"
+    ),
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": "https://www.ssga.com/",
+}
+
+# 화면 탭 순서 = 이 목록 순서. 한 자산이 실패해도 나머지는 그대로 그립니다.
+ETF_ASSETS = [
+    {
+        "id": "BTC",
+        "provider": "farside",
+        "nameKo": "비트코인",
+        "nameEn": "Bitcoin spot ETF",
+        "kind": "crypto",
+        "unitLabel": "현물 ETF 12종 합계 · 발행사별",
+        "label": ETF_FLOW_LABEL,
+        "url": ETF_FLOW_URL,
+        "tickers": [ticker for _, ticker in ETF_FLOW_ISSUERS],
+        "alts": [name for name, _ in ETF_FLOW_ISSUERS],
+        "main": ETF_FLOW_MAIN,
+    },
+    {
+        "id": "ETH",
+        "provider": "farside",
+        "nameKo": "이더리움",
+        "nameEn": "Ethereum spot ETF",
+        "kind": "crypto",
+        "unitLabel": "현물 ETF 11종 합계 · 발행사별",
+        "label": "이더리움 ETF 자금 흐름",
+        "url": "https://farside.co.uk/eth/",
+        "tickers": [
+            "ETHA", "ETHB", "FETH", "ETHW", "TETH", "ETHV",
+            "QETH", "EZET", "MSSE", "ETHE", "ETH",
+        ],
+        "alts": [
+            "Blackrock", "Blackrock", "Fidelity", "Bitwise", "21Shares", "VanEck",
+            "Invesco", "Franklin", "ms", "Grayscale", "Grayscale",
+        ],
+        "main": ["ETHA", "FETH", "ETHE", "ETHW"],
+    },
+    {
+        "id": "SOL",
+        "provider": "farside",
+        "nameKo": "솔라나",
+        "nameEn": "Solana spot ETF",
+        "kind": "crypto",
+        "unitLabel": "현물 ETF 7종 합계 · 발행사별",
+        "label": "솔라나 ETF 자금 흐름",
+        "url": "https://farside.co.uk/sol/",
+        "tickers": ["BSOL", "VSOL", "FSOL", "TSOL", "SOEZ", "MSOL", "GSOL"],
+        "alts": ["Bitwise", "VanEck", "VanEck", "VanEck", "Franklin", "ms", "Grayscale"],
+        "main": ["BSOL", "FSOL", "GSOL"],
+    },
+    {
+        "id": "SPY",
+        "provider": "ssga",
+        "nameKo": "S&P 500",
+        "nameEn": "SPDR S&P 500 ETF Trust",
+        "kind": "us",
+        "unitLabel": "SPDR S&P 500(SPY) · 발행주식수 × NAV",
+        "label": "S&P 500 ETF 자금 흐름",
+        "url": "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy",
+        "file": "spy",
+        "tickerCheck": "SPY",
+        "main": [],
+    },
+    {
+        "id": "GLD",
+        "provider": "ssga",
+        "nameKo": "금",
+        "nameEn": "SPDR Gold Shares",
+        "kind": "metals",
+        "unitLabel": "SPDR 금(GLD) · 발행주식수 × NAV",
+        "label": "금 ETF 자금 흐름",
+        "url": "https://www.ssga.com/us/en/intermediary/etfs/spdr-gold-shares-gld",
+        "file": "gld",
+        "tickerCheck": "GLD",
+        "main": [],
+    },
+    {
+        "id": "SPTL",
+        "provider": "ssga",
+        "nameKo": "미국 장기 국채",
+        "nameEn": "SPDR Portfolio Long Term Treasury ETF",
+        "kind": "bonds",
+        "unitLabel": "SPDR 장기국채(SPTL) · 발행주식수 × NAV",
+        "label": "미국 장기 국채 ETF 자금 흐름",
+        "url": "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-portfolio-long-term-treasury-index-etf-sptl",
+        "file": "sptl",
+        "tickerCheck": "SPTL",
+        "main": [],
+    },
+    {
+        "id": "XSD",
+        "provider": "ssga",
+        "nameKo": "미국 반도체",
+        "nameEn": "SPDR S&P Semiconductor ETF",
+        "kind": "us",
+        "unitLabel": "SPDR 반도체(XSD) · 발행주식수 × NAV",
+        "label": "미국 반도체 ETF 자금 흐름",
+        "url": "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-semiconductor-etf-xsd",
+        "file": "xsd",
+        "tickerCheck": "XSD",
+        "main": [],
+    },
+    {
+        "id": "SDY",
+        "provider": "ssga",
+        "nameKo": "미국 배당",
+        "nameEn": "SPDR S&P Dividend ETF",
+        "kind": "us",
+        "unitLabel": "SPDR 배당(SDY) · 발행주식수 × NAV",
+        "label": "미국 배당 ETF 자금 흐름",
+        "url": "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-dividend-etf-sdy",
+        "file": "sdy",
+        "tickerCheck": "SDY",
+        "main": [],
+    },
+    {
+        "id": "XME",
+        "provider": "ssga",
+        "nameKo": "금속·광업",
+        "nameEn": "SPDR S&P Metals & Mining ETF",
+        "kind": "commodities",
+        "unitLabel": "SPDR 금속·광업(XME) · 발행주식수 × NAV",
+        "label": "금속·광업 ETF 자금 흐름",
+        "url": "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-metals-mining-etf-xme",
+        "file": "xme",
+        "tickerCheck": "XME",
+        "main": [],
+    },
+    {
+        "id": "XLE",
+        "provider": "ssga",
+        "nameKo": "에너지",
+        "nameEn": "Energy Select Sector SPDR Fund",
+        "kind": "commodities",
+        "unitLabel": "SPDR 에너지(XLE) · 발행주식수 × NAV",
+        "label": "에너지 ETF 자금 흐름",
+        "url": "https://www.ssga.com/us/en/intermediary/etfs/state-street-energy-select-sector-spdr-etf-xle",
+        "file": "xle",
+        "tickerCheck": "XLE",
+        "main": [],
+    },
+]
+
 
 def _etf_http_get(url, max_retries=3):
   """Farside 표 HTML 을 브라우저와 같은 헤더로 받아옵니다(3회 재시도)."""
+  return _flow_http_get(url, ETF_FLOW_HEADERS, max_retries=max_retries).decode(
+      "utf-8", errors="replace"
+  )
+
+
+def _flow_http_get(url, headers, max_retries=3, timeout=25):
+  """공개 데이터 파일을 받아옵니다 — 지수 백오프로 최대 max_retries 회."""
   last_err = None
   for attempt in range(max_retries):
     try:
-      req = urllib.request.Request(url, headers=ETF_FLOW_HEADERS)
-      with urllib.request.urlopen(req, timeout=25) as res:
+      req = urllib.request.Request(url, headers=headers)
+      with urllib.request.urlopen(req, timeout=timeout) as res:
         if res.status != 200:
           raise RuntimeError(f"HTTP {res.status}")
-        return res.read().decode("utf-8", errors="replace")
+        return res.read()
     except Exception as e:  # noqa: BLE001 — 소스별 실패는 상태로만 남깁니다
       last_err = e
       if attempt < max_retries - 1:
         time.sleep(1.5 * (attempt + 1))
-  raise RuntimeError(f"{ETF_FLOW_SOURCE} 응답 실패: {last_err}")
+  raise RuntimeError(f"응답 실패: {last_err}")
 
 
 def _etf_cell_text(cell):
@@ -1348,38 +1524,56 @@ def _etf_value(text):
   return round(-value if negative else value, 1)
 
 
-def _parse_etf_flow_table(page):
-  """Farside 의 ETF 표에서 최근 일별 순유입/순유출을 뽑습니다."""
+def _etf_cell_alt(cell):
+  m = re.search(r'alt="([^"]*)"', cell or "", re.I)
+  return m.group(1).strip() if m else ""
+
+
+def _parse_etf_flow_table(page, tickers=None, alts=None, max_days=ETF_FLOW_DAYS):
+  """Farside 의 ETF 표에서 최근 일별 순유입/순유출을 뽑습니다.
+
+  tickers/alts 를 주지 않으면 비트코인 표 기준입니다. 열 순서 검증은
+  티커 행(IBIT·FBTC…)을 먼저 보고, 없으면 발행사 로고 alt 순서로 확인합니다.
+  어느 쪽도 맞지 않으면 수치를 티커에 붙이지 않고 예외를 냅니다.
+  """
+  tickers = list(tickers or [t for _, t in ETF_FLOW_ISSUERS])
+  alts = list(alts or [n for n, _ in ETF_FLOW_ISSUERS])
+
   tables = re.findall(r"<table[^>]*\betf\b[^>]*>([\s\S]*?)</table>", page, re.I)
   if not tables:
     raise RuntimeError("ETF 자금 흐름 표를 찾지 못했습니다")
   rows = re.findall(r"<tr[\s\S]*?</tr>", tables[0], re.I)
   if not rows:
     raise RuntimeError("ETF 표에 행이 없습니다")
+  rows_cells = [re.findall(r"<t[hd][\s\S]*?</t[hd]>", row, re.I) for row in rows]
 
-  # 1) 헤더 검증 — 발행사 열 순서가 예상과 달라지면 숫자를 티커에 붙이지 않습니다.
-  head = next((r for r in rows if re.search(r"Blackrock", r, re.I)), None)
-  if head is None:
-    raise RuntimeError("ETF 표 헤더(발행사)를 확인하지 못했습니다")
-  head_cells = re.findall(r"<t[hd][\s\S]*?</t[hd]>", head, re.I)
-  alts = []
-  for cell in head_cells:
-    m = re.search(r'alt="([^"]*)"', cell, re.I)
-    alts.append(m.group(1).strip() if m else "")
-  expected = [name for name, _ in ETF_FLOW_ISSUERS]
-  if len(alts) < len(expected) + 2:
-    raise RuntimeError(f"ETF 표 열 수가 예상과 다릅니다({len(alts)}열)")
-  if alts[1:len(expected) + 1] != expected:
-    raise RuntimeError(
-        "ETF 표 발행사 열 순서가 예상과 다릅니다: "
-        + ",".join(alts[1:len(expected) + 1])
-    )
+  # 1) 헤더 검증 — 티커 행이 가장 확실하고, 없으면 발행사 alt 순서로 확인합니다.
+  #    티커처럼 생긴 행이 있는데 순서가 다르면 alt 로 넘어가지 않고 바로 거부합니다
+  #    (열 순서가 바뀐 표에 우리 순서로 숫자를 붙이는 사고 방지).
+  width = None
+  for cells in rows_cells:
+    texts = [_etf_cell_text(c) for c in cells]
+    inner = texts[1:-1]
+    if len(inner) >= 2 and all(re.fullmatch(r"[A-Z]{2,6}", t or "") for t in inner):
+      if inner != tickers:
+        raise RuntimeError(
+            "ETF 표 티커 열 순서가 예상과 다릅니다: " + ",".join(inner)
+        )
+      width = len(texts)
+      break
+  if width is None:
+    for cells in rows_cells:
+      row_alts = [_etf_cell_alt(c) for c in cells]
+      if len(row_alts) >= len(alts) + 2 and row_alts[1:len(alts) + 1] == alts:
+        width = len(row_alts)
+        break
+  if width is None:
+    raise RuntimeError("ETF 표 헤더(티커·발행사 순서)를 확인하지 못했습니다")
 
   # 2) 날짜 행만 골라 수치를 읽습니다. (헤더·수수료·Total/Average 행은 제외)
   days = []
-  for row in rows:
-    cells = re.findall(r"<t[hd][\s\S]*?</t[hd]>", row, re.I)
-    if len(cells) != len(alts):
+  for cells in rows_cells:
+    if len(cells) != width:
       continue
     label = _etf_cell_text(cells[0])
     if not re.fullmatch(r"\d{1,2} [A-Z][a-z]{2} \d{4}", label):
@@ -1393,7 +1587,7 @@ def _parse_etf_flow_table(page):
       continue
     flows = {}
     missing = []
-    for idx, (_, ticker) in enumerate(ETF_FLOW_ISSUERS):
+    for idx, ticker in enumerate(tickers):
       value = _etf_value(_etf_cell_text(cells[idx + 1]))
       flows[ticker] = value
       if value is None:
@@ -1408,87 +1602,312 @@ def _parse_etf_flow_table(page):
     days.pop()
   if not days:
     raise RuntimeError("ETF 표에서 일별 수치를 읽지 못했습니다")
-  return days[-ETF_FLOW_DAYS:]
+  return days[-max_days:]
 
 
-def get_btc_etf_flows(prev=None, max_retries=3):
-  """비트코인 현물 ETF 일별 자금 흐름 — 실패하면 직전 정상 스냅샷을 유지합니다."""
+def _etf_streak(days):
+  """연속 순유입/순유출 일수 — 0(변동 없음)은 연속을 끊습니다."""
+  dir_word, count = "flat", 0
+  for day in reversed(days):
+    value = day.get("total")
+    if value is None or value == 0:
+      break
+    side = "in" if value > 0 else "out"
+    if dir_word == "flat":
+      dir_word, count = side, 1
+    elif dir_word == side:
+      count += 1
+    else:
+      break
+  return {"dir": dir_word, "days": count}
+
+
+def _build_flow_snapshot(days, meta, extra=None):
+  """자산 공통 스냅샷(최근 거래일·연속·5/7거래일 누적)을 만듭니다."""
+  latest = days[-1]
+  main_tickers = list(meta.get("main") or [])
+  main_flows = {t: latest["flows"].get(t) for t in main_tickers}
+  main_complete = bool(main_tickers) and all(v is not None for v in main_flows.values())
+  others = (
+      round(latest["total"] - sum(main_flows.values()), 1)
+      if main_complete
+      else None
+  )
+
+  def _sum(last_n):
+    part = [d["total"] for d in days[-last_n:]]
+    return round(sum(part), 1) if len(part) == last_n else None
+
+  out_days = []
+  for day in days:
+    row = {"date": day["date"], "total": day["total"]}
+    for ticker in main_tickers:
+      row[ticker] = day["flows"].get(ticker)
+    out_days.append(row)
+
+  snapshot = {
+      "id": meta["id"],
+      "nameKo": meta["nameKo"],
+      "nameEn": meta.get("nameEn"),
+      "kind": meta.get("kind"),
+      "unitLabel": meta.get("unitLabel"),
+      "asof": latest["date"],
+      "unit": "$M",
+      "source": meta["source"],
+      "sourceUrl": meta["url"],
+      "mainTickers": main_tickers,
+      "days": out_days,
+      "latest": {
+          "date": latest["date"],
+          "total": latest["total"],
+          "main": main_flows,
+          "others": others,
+      },
+      "streak": _etf_streak(days),
+      "sum5": _sum(5),
+      "sum7": _sum(7),
+      "partial": bool(latest.get("missing")),
+      "partialTickers": list(latest.get("missing") or []),
+      "fetchedAt": datetime.now(KST).isoformat(timespec="seconds"),
+      "stale": False,
+      "staleReason": None,
+  }
+  if extra:
+    snapshot.update(extra)
+    snapshot["stale"] = False
+    snapshot["staleReason"] = None
+  return snapshot
+
+
+def _keep_previous(prev, reason):
+  """수집 실패 시 직전 정상 스냅샷 유지(추정치 생성 금지)."""
+  if prev and prev.get("days"):
+    keep = dict(prev)
+    keep["stale"] = True
+    keep["staleReason"] = reason
+    return keep
+  return None
+
+
+def get_farside_asset_flows(meta, prev=None, max_retries=3):
+  """Farside 표 기반 자산(크립토) 일별 자금 흐름."""
   prev = prev if isinstance(prev, dict) else None
   try:
-    page = _etf_http_get(ETF_FLOW_URL, max_retries=max_retries)
-    days = _parse_etf_flow_table(page)
+    page = _etf_http_get(meta["url"], max_retries=max_retries)
+    days = _parse_etf_flow_table(page, meta["tickers"], meta["alts"])
     latest = days[-1]
     if _asof_regressed(latest["date"], prev):
       raise RuntimeError(
           f"직전 스냅샷({prev.get('asof')})보다 과거 응답({latest['date']})"
       )
-
-    main_flows = {t: latest["flows"].get(t) for t in ETF_FLOW_MAIN}
-    main_complete = all(v is not None for v in main_flows.values())
-    others = (
-        round(latest["total"] - sum(main_flows.values()), 1)
-        if main_complete
-        else None
-    )
-
-    # 연속 순유입/순유출 일수 — 0(변동 없음)은 연속을 끊습니다.
-    streak_dir, streak_n = "flat", 0
-    for day in reversed(days):
-      value = day["total"]
-      if value == 0:
-        break
-      side = "in" if value > 0 else "out"
-      if streak_dir == "flat":
-        streak_dir, streak_n = side, 1
-      elif streak_dir == side:
-        streak_n += 1
-      else:
-        break
-
-    def _sum(last_n):
-      part = [d["total"] for d in days[-last_n:]]
-      return round(sum(part), 1) if len(part) == last_n else None
-
-    out_days = []
-    for day in days:
-      row = {"date": day["date"], "total": day["total"]}
-      for ticker in ETF_FLOW_MAIN:
-        row[ticker] = day["flows"].get(ticker)
-      out_days.append(row)
-
-    STATUS.ok(ETF_FLOW_LABEL)
-    return {
-        "asof": latest["date"],
-        "unit": "$M",
-        "source": ETF_FLOW_SOURCE,
-        "sourceUrl": ETF_FLOW_URL,
-        "mainTickers": ETF_FLOW_MAIN,
-        "days": out_days,
-        "latest": {
-            "date": latest["date"],
-            "total": latest["total"],
-            "main": main_flows,
-            "others": others,
-        },
-        "streak": {"dir": streak_dir, "days": streak_n},
-        "sum5": _sum(5),
-        "sum7": _sum(7),
-        "partial": bool(latest["missing"]),
-        "partialTickers": latest["missing"],
-        "fetchedAt": datetime.now(KST).isoformat(timespec="seconds"),
-        "stale": False,
-        "staleReason": None,
-    }
+    snapshot = _build_flow_snapshot(days, dict(meta, source=ETF_FLOW_SOURCE))
+    STATUS.ok(meta["label"])
+    return snapshot
   except Exception as e:  # noqa: BLE001 — 실패는 status 와 직전값 유지로 처리
     reason = str(e)[:200] or "실패"
-    STATUS.fail(ETF_FLOW_LABEL, reason)
-    print(f"Warning: {ETF_FLOW_LABEL} 수집 실패 — {reason}")
-    if prev and prev.get("days"):
-      keep = dict(prev)
-      keep["stale"] = True
-      keep["staleReason"] = reason
-      return keep
+    STATUS.fail(meta["label"], reason)
+    print(f"Warning: {meta['label']} 수집 실패 — {reason}")
+    return _keep_previous(prev, reason)
+
+
+# ── State Street(SPDR) 일별 NAV·발행주식수 엑셀 ────────────────────────
+#   순유입·순유출 = (Shares_t − Shares_{t−1}) × NAV_t / 1e6 ($M)
+#   · 액면분할·주식수 재기재처럼 하루 사이 발행주식수가 50% 넘게 뛰면 그날은
+#     계산하지 않고 건너뜁니다(가짜 플로우 방지).
+#   · NAV·발행주식수가 비어 있는 행(휴장·미확정)은 건너뜁니다.
+SSGA_SPLIT_GUARD = 0.5      # 하루 발행주식수 변화 50% 초과 → 분할로 보고 제외
+SSGA_FLOW_GUARD = 0.35      # 하루 순유입/유출이 운용자산의 35% 초과 → 이상치로 보고 제외
+SSGA_MIN_DAYS = 7           # 7거래일 막대를 그릴 수 있어야 채택
+
+
+def _ssga_num(value):
+  if isinstance(value, bool) or value is None:
     return None
+  if isinstance(value, (int, float)):
+    return float(value) if math.isfinite(float(value)) else None
+  token = str(value).strip().replace(",", "").replace("$", "")
+  if not token or token in {"-", "–", "—", "n/a", "N/A", "NaN"}:
+    return None
+  try:
+    out = float(token)
+  except ValueError:
+    return None
+  return out if math.isfinite(out) else None
+
+
+def _ssga_date(value):
+  if isinstance(value, datetime):
+    return value.date()
+  if hasattr(value, "year") and hasattr(value, "month") and hasattr(value, "day"):
+    try:
+      return datetime(value.year, value.month, value.day).date()
+    except Exception:  # noqa: BLE001
+      return None
+  token = str(value or "").strip()
+  for fmt in ("%d-%b-%Y", "%Y-%m-%d", "%m/%d/%Y", "%d/%m/%Y"):
+    try:
+      return datetime.strptime(token, fmt).date()
+    except ValueError:
+      continue
+  return None
+
+
+def _parse_ssga_nav_history(blob, expect_ticker=None, max_days=ETF_FLOW_DAYS):
+  """SPDR 엑셀에서 일별 순유입·순유출($M)을 계산합니다(네트워크 불필요)."""
+  try:
+    import openpyxl
+  except ImportError as e:  # noqa: BLE001
+    raise RuntimeError("openpyxl 미설치 — requirements.txt 를 확인하세요") from e
+
+  try:
+    workbook = openpyxl.load_workbook(
+        io.BytesIO(blob), read_only=True, data_only=True
+    )
+  except Exception as e:  # noqa: BLE001
+    raise RuntimeError(f"엑셀 파일을 열지 못했습니다: {e}") from e
+  sheet = workbook[workbook.sheetnames[0]]
+  rows = [row for row in sheet.iter_rows(values_only=True)]
+  workbook.close()
+
+  # 1) 파일이 맞는지(티커) · 열 위치(Date·NAV·Shares Outstanding) 확인
+  ticker_seen = None
+  columns = None
+  for row in rows:
+    if not row:
+      continue
+    head = str(row[0] or "").strip().lower()
+    if head.startswith("ticker symbol"):
+      ticker_seen = str(row[1] or "").strip()
+      continue
+    if head == "date":
+      names = {}
+      for idx, cell in enumerate(row):
+        if cell is None:
+          continue
+        names[str(cell).strip().lower()] = idx
+      if "nav" in names and "shares outstanding" in names:
+        columns = (names["date"], names["nav"], names["shares outstanding"])
+        break
+  if expect_ticker and ticker_seen and expect_ticker.upper() not in ticker_seen.upper():
+    raise RuntimeError(f"다른 펀드 파일입니다(티커 {ticker_seen})")
+  if columns is None:
+    raise RuntimeError("NAV·발행주식수 열을 찾지 못했습니다")
+
+  date_idx, nav_idx, shares_idx = columns
+  records = []
+  for row in rows:
+    if not row or len(row) <= shares_idx:
+      continue
+    day = _ssga_date(row[date_idx])
+    if day is None:
+      continue
+    nav = _ssga_num(row[nav_idx])
+    shares = _ssga_num(row[shares_idx])
+    if nav is None or shares is None or nav <= 0 or shares <= 0:
+      continue
+    records.append({"date": day.isoformat(), "nav": nav, "shares": shares})
+
+  # 같은 날짜가 여러 번 나오면 마지막 값을 씁니다(정정 공시 대응)
+  by_date = {}
+  for rec in records:
+    by_date[rec["date"]] = rec
+  records = [by_date[d] for d in sorted(by_date)]
+  if len(records) < SSGA_MIN_DAYS + 1:
+    raise RuntimeError(f"일별 이력이 부족합니다({len(records)}행)")
+  # 2000년대 초 설정(seed) 구간의 급증까지 분할로 오인하지 않도록 화면에 쓰는 구간만 봅니다.
+  records = records[-(max_days + 3):]
+
+  guarded = False
+  flows = []
+  for i, rec in enumerate(records):
+    if i == 0:
+      continue
+    prev = records[i - 1]
+    delta = rec["shares"] - prev["shares"]
+    aum = rec["shares"] * rec["nav"] / 1e6
+    skip = False
+    if prev["shares"] > 0 and abs(delta) > SSGA_SPLIT_GUARD * prev["shares"]:
+      skip = True
+    if aum > 0 and abs(delta * rec["nav"] / 1e6) > SSGA_FLOW_GUARD * aum:
+      skip = True
+    if skip:
+      guarded = True
+      continue
+    flows.append(
+        {
+            "date": rec["date"],
+            "total": round(delta * rec["nav"] / 1e6, 1),
+            "flows": {},
+            "missing": [],
+            "_nav": rec["nav"],
+            "_shares": rec["shares"],
+        }
+    )
+  if len(flows) < SSGA_MIN_DAYS:
+    raise RuntimeError(f"계산 가능한 거래일이 부족합니다({len(flows)}일)")
+
+  return flows[-max_days:], guarded
+
+
+def get_ssga_asset_flows(meta, prev=None, max_retries=3):
+  """SPDR 공식 엑셀 기반 자산 일별 자금 흐름."""
+  prev = prev if isinstance(prev, dict) else None
+  url = SSGA_BASE.format(file=meta["file"])
+  try:
+    blob = _flow_http_get(url, SSGA_HEADERS, max_retries=max_retries, timeout=30)
+    days, guarded = _parse_ssga_nav_history(
+        blob, expect_ticker=meta.get("tickerCheck")
+    )
+    if _asof_regressed(days[-1]["date"], prev):
+      raise RuntimeError(
+          f"직전 스냅샷({prev.get('asof')})보다 과거 응답({days[-1]['date']})"
+      )
+    newest = days[-1]
+    extra = {
+        "nav": round(newest["_nav"], 2),
+        "shares": int(newest["_shares"]),
+        "aum": round(newest["_shares"] * newest["_nav"] / 1e6, 1),
+        "splitGuard": guarded,
+    }
+    snapshot = _build_flow_snapshot(days, dict(meta, source=SSGA_SOURCE), extra)
+    STATUS.ok(meta["label"])
+    return snapshot
+  except Exception as e:  # noqa: BLE001 — 실패는 status 와 직전값 유지로 처리
+    reason = str(e)[:200] or "실패"
+    STATUS.fail(meta["label"], reason)
+    print(f"Warning: {meta['label']} 수집 실패 — {reason}")
+    return _keep_previous(prev, reason)
+
+
+def get_etf_flows_all(prev_map=None):
+  """모든 ETF 자산을 차례로 수집해 {order, assets} 로 묶습니다.
+
+  prev_map 은 data.json 의 etfFlowsByAsset(또는 자산 id→스냅샷 dict)입니다.
+  한 자산이 실패해도 나머지는 그대로 담고, 실패한 자산은 직전 스냅샷을 유지합니다.
+  """
+  prev_map = prev_map if isinstance(prev_map, dict) else {}
+  prev_assets = prev_map.get("assets") if isinstance(prev_map.get("assets"), dict) else prev_map
+  prev_assets = prev_assets if isinstance(prev_assets, dict) else {}
+
+  order = [meta["id"] for meta in ETF_ASSETS]
+  assets = {}
+  for meta in ETF_ASSETS:
+    prev = prev_assets.get(meta["id"])
+    if meta["provider"] == "farside":
+      snapshot = get_farside_asset_flows(meta, prev)
+    else:
+      snapshot = get_ssga_asset_flows(meta, prev)
+    if snapshot:
+      assets[meta["id"]] = snapshot
+  return {"order": order, "assets": assets}
+
+
+def get_btc_etf_flows(prev=None, max_retries=3):
+  """[하위 호환] 비트코인 현물 ETF 일별 자금 흐름만 수집합니다."""
+  meta = next(m for m in ETF_ASSETS if m["id"] == "BTC")
+  return get_farside_asset_flows(meta, prev, max_retries=max_retries)
+
+
 
 
 # ── 비트코인 MVRV Z-Score (Explore21 · CC BY 4.0) ─────────────────────
@@ -1945,8 +2364,18 @@ def main():
     )
   _add_ratio("구리 vs 금", payload)
 
-  # 비트코인 현물 ETF 자금 흐름 — 실패해도 직전 정상 스냅샷을 유지하고 status 에 남깁니다.
-  etf_flows = get_btc_etf_flows(prev_state.get("etfFlows"))
+  # 글로벌 ETF 자금 흐름(BTC·ETH·SOL·SPY·GLD·SPTL·XSD·SDY·XME·XLE)
+  #   실패한 자산은 직전 정상 스냅샷을 유지하고 status 에 남깁니다(추정치 생성 금지).
+  prev_etf_map = prev_state.get("etfFlowsByAsset")
+  if not isinstance(prev_etf_map, dict) or not prev_etf_map.get("assets"):
+    prev_etf_map = {"assets": {"BTC": prev_state.get("etfFlows")}}
+  elif prev_etf_map.get("assets", {}).get("BTC") is None and prev_state.get("etfFlows"):
+    # 예전 스키마(data.json 의 etfFlows 만 있던 시점)에서 넘어올 때 BTC 직전값을 이어받습니다.
+    prev_etf_map = dict(prev_etf_map)
+    prev_etf_map["assets"] = dict(prev_etf_map["assets"])
+    prev_etf_map["assets"]["BTC"] = prev_state.get("etfFlows")
+  etf_flows_by_asset = get_etf_flows_all(prev_etf_map)
+  etf_flows = (etf_flows_by_asset.get("assets") or {}).get("BTC")
 
   # 비트코인 MVRV Z-Score (온체인 고평가·저평가) — 실패하면 직전 정상 스냅샷 유지
   mvrv_z = get_btc_mvrv_zscore(prev_state.get("mvrvZScore"))
@@ -1971,8 +2400,10 @@ def main():
       "categories": categories,
       "ratios": ratios,
       "market": market,
-      # 미국 거래일마다 갱신되는 비트코인 현물 ETF 자금 흐름(최근 12거래일)
+      # 미국 거래일마다 갱신되는 ETF 자금 흐름(자산별 최근 12거래일)
+      #   etfFlows 는 하위 호환(비트코인) — 화면은 etfFlowsByAsset 을 먼저 봅니다.
       "etfFlows": etf_flows,
+      "etfFlowsByAsset": etf_flows_by_asset,
       # 비트코인 MVRV Z-Score(온체인 고평가·저평가) — Explore21 무료 공개 API, CC BY 4.0
       "mvrvZScore": mvrv_z,
       # 조용한 열화 방지: 소스별 성공/실패를 남깁니다(화면은 degraded 일 때 경고 배너).
@@ -2044,30 +2475,36 @@ def main():
   )
   print(f"🟢 지금 사요(80점↑): {', '.join(greens) if greens else '없음'}")
 
-  if etf_flows and etf_flows.get("asof"):
-    etf_latest = etf_flows.get("latest") or {}
-    etf_total = etf_latest.get("total")
-    if isinstance(etf_total, (int, float)):
-      print(f"BTC spot ETF flows: {etf_flows['asof']} {etf_total:+.1f} $M")
-    else:
-      print(f"BTC spot ETF flows: {etf_flows['asof']} (합계 없음)")
-    etf_note = []
-    if etf_flows.get("partial"):
-      etf_note.append(
-          "미집계 " + ",".join(etf_flows.get("partialTickers") or [])
-      )
-    if etf_flows.get("stale"):
-      etf_note.append("직전값 유지")
-    if etf_note:
-      print("  · " + " · ".join(etf_note))
-    streak = etf_flows.get("streak") or {}
+  etf_assets = (etf_flows_by_asset or {}).get("assets") or {}
+  for asset_id in (etf_flows_by_asset or {}).get("order") or []:
+    snap = etf_assets.get(asset_id)
+    if not snap or not snap.get("asof"):
+      print(f"Warning: {asset_id} ETF flows unavailable this run.")
+      continue
+    latest = snap.get("latest") or {}
+    total = latest.get("total")
+    head = f"{asset_id} ETF flows: {snap['asof']}"
     print(
-        f"  · 최근 5거래일 {etf_flows.get('sum5')} $M ·"
-        f" 최근 7거래일 {etf_flows.get('sum7')} $M ·"
-        f" 연속 {streak.get('dir')} {streak.get('days')}일"
+        f"{head} {total:+.1f} $M" if isinstance(total, (int, float)) else f"{head} (합계 없음)"
     )
-  else:
-    print("Warning: BTC spot ETF flows unavailable this run.")
+    note = []
+    if snap.get("partial"):
+      note.append("미집계 " + ",".join(snap.get("partialTickers") or []))
+    if snap.get("stale"):
+      note.append("직전값 유지")
+    if snap.get("splitGuard"):
+      note.append("분할 의심일 제외")
+    if note:
+      print("  · " + " · ".join(note))
+    streak = snap.get("streak") or {}
+    tail = (
+        f"  · 최근 5거래일 {snap.get('sum5')} $M"
+        f" · 최근 7거래일 {snap.get('sum7')} $M"
+        f" · 연속 {streak.get('dir')} {streak.get('days')}일"
+    )
+    if isinstance(snap.get("aum"), (int, float)):
+      tail += f" · 운용자산 {snap['aum']:,.0f} $M"
+    print(tail)
 
   if mvrv_z and mvrv_z.get("date"):
     mvrv_note = " (직전값 유지)" if mvrv_z.get("stale") else ""

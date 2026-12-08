@@ -188,9 +188,18 @@ function updatedAtClock(raw) {
   return t;
 }
 
-function formatUpdatedAt(raw) {
+// 헤더 알약은 '12.08 19:52 갱신' 처럼 짧게 — 전체 문구는 title(툴팁)에 둡니다.
+function fullUpdatedAt(raw) {
   const t = updatedAtClock(raw);
   return t ? '시세 스냅샷 ' + t : '시세 스냅샷 시각 정보 없음';
+}
+
+function formatUpdatedAt(raw) {
+  const t = updatedAtClock(raw);
+  if (!t) return '갱신 시각 정보 없음';
+  const m = t.match(/(\d{4})\.(\d{2})\.(\d{2})\s+(\d{2}):(\d{2})/);
+  if (!m) return t;
+  return Number(m[2]) + '.' + m[3] + ' ' + m[4] + ':' + m[5] + ' 갱신';
 }
 
 // '2026.11.23 07:39' (KST 문자열) → epoch ms. 형식이 다르면 null.
@@ -293,7 +302,12 @@ function renderStatus() {
 function renderAll() {
   if (!appData || !Array.isArray(appData.categories) || !appData.categories.length) return;
   const updatedText = formatUpdatedAt(appData.updatedAt);
-  document.getElementById('update-time').textContent = updatedText;
+  const updateEl = document.getElementById('update-time');
+  if (updateEl) {
+    updateEl.textContent = updatedText;
+    updateEl.title = fullUpdatedAt(appData.updatedAt)
+      + ' · 하루 3회(07·16·23시 무렵) GitHub Actions 자동 갱신';
+  }
   renderSnapshotAge();
   renderStatus();
   const footerUpdated = document.getElementById('footer-updated');
@@ -359,16 +373,23 @@ function renderMovers() {
   const drops = [...all].sort((a, b) => a[key] - b[key]).slice(0, 3);
   const rises = [...all].sort((a, b) => b[key] - a[key]).slice(0, 2);
 
-  let html = `<span class="font-bold text-sky-400 mr-1">💧 ${word} 세일 속보:</span>`;
-  drops.forEach(d => {
-    html += `<button type="button" data-ticker="${escAttr(d.ticker)}" class="bg-sky-950/80 hover:bg-sky-900 border border-sky-500/40 text-sky-200 px-2.5 py-1 rounded-full font-semibold transition">${esc(d.ticker)} ${esc(pct1(d[key]))} <span class="text-sky-300/70 font-normal">· ${esc(d.score)}점</span></button>`;
-  });
-  // 등락만으로 '과열'을 단정하지 않습니다 (점수와 모순되던 문구 수정). 라벨 + 점수 병기.
-  html += `<span class="font-bold text-rose-400 ml-2 mr-1">🔥 ${word} 상승 상위:</span>`;
-  rises.forEach(r => {
-    html += `<button type="button" data-ticker="${escAttr(r.ticker)}" class="bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-200 px-2.5 py-1 rounded-full font-semibold transition">${esc(r.ticker)} ${esc(pct1(r[key]))} <span class="text-rose-300/70 font-normal">· ${esc(r.score)}점</span></button>`;
-  });
-  html += `<span class="text-[10px] text-slate-500 self-center">등락률 순위(점수와 별개) · 점수는 100점 만점 매수 매력도</span>`;
+  function chip(it, tone) {
+    const cls = tone === 'down'
+      ? 'bg-sky-950/80 hover:bg-sky-900 border border-sky-500/40 text-sky-200'
+      : 'bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-200';
+    const sub = tone === 'down' ? 'text-sky-300/70' : 'text-rose-300/70';
+    return '<button type="button" data-ticker="' + escAttr(it.ticker) + '" class="mv-chip ' + cls + ' transition">'
+      + esc(it.ticker) + ' ' + esc(pct1(it[key]))
+      + ' <span class="' + sub + ' font-normal">· ' + esc(it.score) + '점</span></button>';
+  }
+
+  // 모바일에서는 칩이 여러 줄로 쌓여 카드가 길어지던 문제 → 줄마다 가로 스크롤 한 줄로
+  let html = '';
+  html += '<div class="mv-row"><span class="mv-label is-down">💧 ' + word + ' 세일 속보</span>'
+    + '<div class="mv-scroll">' + drops.map(d => chip(d, 'down')).join('') + '</div></div>';
+  html += '<div class="mv-row"><span class="mv-label is-up">🔥 ' + word + ' 상승 상위</span>'
+    + '<div class="mv-scroll">' + rises.map(r => chip(r, 'up')).join('') + '</div></div>';
+  html += '<p class="mv-hint">등락률 순위(점수와 별개) · 점수는 100점 만점 매수 매력도</p>';
   document.getElementById('mover-pills').innerHTML = html;
 }
 
@@ -673,6 +694,92 @@ function etfDateParts(iso) {
   };
 }
 
+const ETF_KIND_ICON = { crypto: '🪙', us: '📈', metals: '🥇', bonds: '💵', commodities: '🛢️' };
+const ETF_ASSET_STORE = 'sayo.etf.asset';
+let etfAssetId = 'BTC';
+let etfTabSignature = '';
+
+function etfStoredAsset() {
+  try {
+    const v = window.localStorage.getItem(ETF_ASSET_STORE);
+    return v ? String(v) : '';
+  } catch (e) { return ''; }
+}
+
+function etfStoreAsset(id) {
+  try { window.localStorage.setItem(ETF_ASSET_STORE, String(id)); } catch (e) { /* 저장 실패는 무시 */ }
+}
+
+// data.json 의 etfFlowsByAsset(자산별) → 없으면 예전 etfFlows(BTC) 하나로도 그립니다.
+function etfAssetBuckets() {
+  const byAsset = (appData && appData.etfFlowsByAsset) || null;
+  const assets = byAsset && byAsset.assets && typeof byAsset.assets === 'object' ? byAsset.assets : null;
+  if (assets && Object.keys(assets).length) {
+    const order = Array.isArray(byAsset.order) && byAsset.order.length
+      ? byAsset.order.filter(id => assets[id])
+      : Object.keys(assets);
+    return { order: order.length ? order : Object.keys(assets), assets: assets };
+  }
+  const legacy = appData && appData.etfFlows;
+  if (legacy && Array.isArray(legacy.days) && legacy.days.length) {
+    const snap = Object.assign({ id: 'BTC', nameKo: '비트코인', kind: 'crypto', unitLabel: '현물 ETF 12종 합계 · 발행사별' }, legacy);
+    return { order: ['BTC'], assets: { BTC: snap } };
+  }
+  return { order: [], assets: {} };
+}
+
+function fmtUsdM(v) {
+  const n = Number(v);
+  if (!isFinite(n)) return '—';
+  const abs = Math.abs(n);
+  if (abs >= 1e6) return (n < 0 ? '−' : '') + '$' + (abs / 1e6).toFixed(2) + 'T';
+  if (abs >= 1e3) return (n < 0 ? '−' : '') + '$' + (abs / 1e3).toFixed(1) + 'B';
+  return (n < 0 ? '−' : '') + '$' + abs.toFixed(1) + 'M';
+}
+
+function renderEtfTabs(buckets) {
+  const tabsEl = document.getElementById('etf-tabs');
+  if (!tabsEl) return;
+  const signature = buckets.order.map(id => {
+    const snap = buckets.assets[id] || {};
+    return id + ':' + (snap.asof || '') + (snap.stale ? 's' : '');
+  }).join(',');
+  if (signature !== etfTabSignature) {
+    etfTabSignature = signature;
+    tabsEl.innerHTML = buckets.order.map(function (id) {
+      const snap = buckets.assets[id] || {};
+      const icon = ETF_KIND_ICON[snap.kind] || '•';
+      const asof = snap.asof ? etfDateParts(snap.asof).short : '—';
+      const name = snap.nameKo || id;
+      return '<button type="button" class="etf-tab" role="tab" id="etf-tab-' + escAttr(id) + '"'
+        + ' data-asset="' + escAttr(id) + '" aria-selected="false" aria-controls="etf-panel"'
+        + ' aria-label="' + escAttr(name + ' ETF 자금 흐름') + '" title="' + escAttr(name + ' · ' + id + ' · 기준 ' + asof) + '">'
+        + '<span class="etf-tab-label">' + esc(icon) + ' ' + esc(name) + '</span>'
+        + '<span class="etf-tab-ticker">' + esc(id + (asof !== '—' ? ' · ' + asof : '')) + '</span>'
+        + '</button>';
+    }).join('');
+  }
+  const buttons = tabsEl.querySelectorAll('.etf-tab');
+  for (let i = 0; i < buttons.length; i++) {
+    const btn = buttons[i];
+    const on = btn.getAttribute('data-asset') === etfAssetId;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    btn.setAttribute('tabindex', on ? '0' : '-1');
+  }
+}
+
+function selectEtfAsset(id, opts) {
+  if (!id) return;
+  etfAssetId = String(id);
+  etfStoreAsset(etfAssetId);
+  renderEtfFlows(dataState === 'ready' ? 'ready' : dataState);
+  const active = document.getElementById('etf-tab-' + etfAssetId);
+  if (active && !(opts && opts.noScroll) && active.scrollIntoView) {
+    active.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+}
+
 function renderEtfFlows(state) {
   const summaryEl = document.getElementById('etf-summary');
   const chartEl = document.getElementById('etf-chart');
@@ -681,8 +788,13 @@ function renderEtfFlows(state) {
   const liveEl = document.getElementById('etf-live');
   if (!summaryEl || !chartEl || !chipsEl || !noteEl || !liveEl) return;
 
-  const f = appData && appData.etfFlows;
-  const sourceNote = '출처 ' + ((f && f.source) || 'Farside Investors') + ' · 단위 $M · 미국 거래일(ET) 마감 뒤 발행사 신고가 모이면 순차 반영';
+  const buckets = etfAssetBuckets();
+  if (!buckets.assets[etfAssetId]) etfAssetId = buckets.order[0] || 'BTC';
+  renderEtfTabs(buckets);
+
+  const f = buckets.assets[etfAssetId];
+  const sourceName = (f && f.source) || 'Farside Investors';
+  const sourceNote = '출처 ' + sourceName + ' · 단위 $M' + (f && f.unitLabel ? ' · ' + f.unitLabel : '');
 
   // 아직 데이터가 없거나(첫 배포 직후) data.json 자체를 받지 못한 경우
   if (!f || !Array.isArray(f.days) || !f.days.length) {
@@ -740,14 +852,25 @@ function renderEtfFlows(state) {
       + '</div>';
   }).join('');
 
-  // 최신 거래일 발행사별 칩 (IBIT·FBTC·BITB·ARKB·GBTC + 그 외)
+  // 칩: 크립토는 발행사별(IBIT·FBTC…) / SPDR 은 운용자산·NAV·발행주식수
   const main = latest.main || {};
-  const tickers = Array.isArray(f.mainTickers) && f.mainTickers.length ? f.mainTickers : ['IBIT', 'FBTC', 'BITB', 'ARKB', 'GBTC'];
+  const tickers = Array.isArray(f.mainTickers) && f.mainTickers.length ? f.mainTickers : [];
   const chips = tickers.map(function (t) {
     return '<span class="etf-chip ' + etfFlowClass(main[t]) + '"><span class="etf-chip-name">' + esc(t) + '</span>' + etfFlowText(main[t]) + '</span>';
   });
   if (latest.others != null && isFinite(Number(latest.others))) {
     chips.push('<span class="etf-chip ' + etfFlowClass(latest.others) + '"><span class="etf-chip-name">그 외</span>' + etfFlowText(latest.others) + '</span>');
+  }
+  if (!tickers.length) {
+    if (f.aum != null && isFinite(Number(f.aum))) {
+      chips.push('<span class="etf-chip is-zero"><span class="etf-chip-name">운용자산</span>' + fmtUsdM(f.aum) + '</span>');
+    }
+    if (f.nav != null && isFinite(Number(f.nav))) {
+      chips.push('<span class="etf-chip is-zero"><span class="etf-chip-name">NAV</span>$' + Number(f.nav).toFixed(2) + '</span>');
+    }
+    if (f.shares != null && isFinite(Number(f.shares))) {
+      chips.push('<span class="etf-chip is-zero"><span class="etf-chip-name">발행주식수</span>' + (Number(f.shares) / 1e6).toFixed(1) + 'M주</span>');
+    }
   }
   chipsEl.innerHTML = chips.join('');
 
@@ -756,11 +879,12 @@ function renderEtfFlows(state) {
     const missing = Array.isArray(f.partialTickers) && f.partialTickers.length ? f.partialTickers.join(', ') : '일부 발행사';
     notes.push(missing + '는 아직 신고 전이라 잠정치');
   }
+  if (f.splitGuard) notes.push('분할·이상치 의심일은 계산에서 제외');
   if (f.stale) notes.push('직전 정상값 유지' + (f.staleReason ? ' (' + f.staleReason + ')' : ''));
   noteEl.textContent = notes.join(' · ');
 
   liveEl.textContent = f.stale ? '직전값 유지' : dp.short + ' 마감';
-  liveEl.title = 'Farside Investors 공개 표 기준 · 스냅샷 ' + (f.fetchedAt ? String(f.fetchedAt).replace('T', ' ').slice(0, 16) : '—');
+  liveEl.title = sourceName + ' 기준 · 스냅샷 ' + (f.fetchedAt ? String(f.fetchedAt).replace('T', ' ').slice(0, 16) : '—');
 }
 
 /* ────────────────────────────────────────────────────────────────
@@ -1761,14 +1885,176 @@ function prefersNativeShare() {
   return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
 }
 
-async function copyShareUrl() {
+async function copyText(text) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     try {
-      await navigator.clipboard.writeText(SHARE_URL);
+      await navigator.clipboard.writeText(text);
       return true;
     } catch (e) { /* 다음 방식으로 */ }
   }
-  return legacyCopyText(SHARE_URL);
+  return legacyCopyText(text);
+}
+
+async function copyShareUrl() {
+  return copyText(SHARE_URL);
+}
+
+/* ── 💬 매매 체크 카드 안 공유 버튼 (2026-12-08) ─────────────────────
+   사용자가 남기려는 한마디(자산·선택·한 줄)를 그대로 담아 공유합니다.
+   모바일은 공유 시트, PC 는 '문구+링크' 복사 — 카드 안에서 바로 끝납니다. */
+function tcShareText() {
+  const sel = document.getElementById('tc-asset');
+  const assetText = sel && sel.value && sel.options[sel.selectedIndex]
+    ? sel.options[sel.selectedIndex].text.replace(/\s+/g, ' ').trim()
+    : '';
+  const actionMap = { buy: '🟢 매수', hold: '🟡 관망', sell: '🔴 매도' };
+  const actionText = actionMap[(typeof tcState !== 'undefined' && tcState.action) || ''] || '';
+  const commentEl = document.getElementById('tc-comment');
+  const comment = commentEl ? String(commentEl.value || '').trim() : '';
+  const head = [assetText, actionText].filter(Boolean).join(' ');
+  const body = [head, comment ? '"' + comment + '"' : ''].filter(Boolean).join(' — ');
+  return body
+    ? body + '\n사요레이더에서 남긴 오늘의 매매 체크'
+    : '사요레이더 — 오늘의 매매 체크: 지금 내 선택을 한 줄로 남겨 보세요';
+}
+
+let tcShareTimer = null;
+async function onTcShareClick() {
+  const btn = document.getElementById('tc-share');
+  if (!btn || btn.dataset.busy === '1') return;
+  btn.dataset.busy = '1';
+  const live = document.getElementById('tc-share-live');
+  const url = 'https://sayo-umber.vercel.app/#community';
+  const text = tcShareText();
+  try {
+    if (prefersNativeShare()) {
+      try {
+        await navigator.share({ title: 'SAYO (사요) — 오늘의 매매 체크', text: text, url: url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const ok = await copyText(text + '\n' + url);
+    if (live) {
+      live.textContent = ok
+        ? '공유 문구를 복사했습니다. 붙여넣기로 공유하세요.'
+        : '복사하지 못했습니다. 주소창의 주소를 복사해 주세요.';
+    }
+    if (tcShareTimer) clearTimeout(tcShareTimer);
+    btn.textContent = ok ? '✅ 복사됨' : '⚠️ 복사 실패';
+    btn.classList.toggle('is-done', ok);
+    btn.classList.toggle('is-fail', !ok);
+    tcShareTimer = setTimeout(function () {
+      btn.textContent = '🔗 공유하기';
+      btn.classList.remove('is-done');
+      btn.classList.remove('is-fail');
+      tcShareTimer = null;
+    }, 2200);
+  } finally {
+    delete btn.dataset.busy;
+  }
+}
+
+/* ── 📊💬🏦 하단 3탭바 (레이더 / 매매 체크 / 지표·ETF) ────────────────
+   · 패널을 숨기고 보이는 방식이라 각 화면 상태(서랍·폼·탭 선택)는 그대로 남습니다.
+   · URL 해시(#radar · #community · #etf)와 뒤로 가기가 자연스럽게 이어집니다. */
+const SCREENS = [
+  { id: 'radar', panel: 'panel-radar', btn: 'btab-radar' },
+  { id: 'community', panel: 'panel-community', btn: 'btab-community' },
+  { id: 'etf', panel: 'panel-metrics', btn: 'btab-etf' }
+];
+let activeScreen = 'radar';
+
+function screenFromHash() {
+  const raw = String((window.location.hash || '').replace(/^#/, '')).toLowerCase();
+  return SCREENS.some(function (s) { return s.id === raw; }) ? raw : null;
+}
+
+function setScreen(id, opts) {
+  const target = SCREENS.find(function (s) { return s.id === id; }) || SCREENS[0];
+  const options = opts || {};
+  activeScreen = target.id;
+  SCREENS.forEach(function (sc) {
+    const panel = document.getElementById(sc.panel);
+    const btn = document.getElementById(sc.btn);
+    const on = sc.id === target.id;
+    if (panel) panel.hidden = !on;
+    if (btn) {
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.setAttribute('tabindex', on ? '0' : '-1');
+    }
+  });
+  if (!options.keepHash) {
+    const next = '#' + target.id;
+    if (window.location.hash !== next) {
+      try {
+        if (options.push) window.history.pushState(null, '', next);
+        else window.history.replaceState(null, '', next);
+      } catch (e) { window.location.hash = next; }
+    }
+  }
+  if (options.scroll !== false) {
+    let reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { /* 무시 */ }
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  if (options.closeModal !== false && modalTicker && isModalOpen()) closeModal();
+}
+
+function bindScreenTabs() {
+  const nav = document.getElementById('bottom-tabs');
+  if (nav) {
+    nav.addEventListener('click', function (e) {
+      const btn = e.target.closest ? e.target.closest('.btab') : null;
+      if (!btn) return;
+      setScreen(btn.getAttribute('data-tab'), { push: true });
+    });
+    nav.addEventListener('keydown', function (e) {
+      const keys = { ArrowLeft: -1, ArrowRight: 1 };
+      if (!(e.key in keys)) return;
+      const idx = SCREENS.findIndex(function (s) { return s.id === activeScreen; });
+      const next = SCREENS[(idx + keys[e.key] + SCREENS.length) % SCREENS.length];
+      e.preventDefault();
+      setScreen(next.id, { push: true });
+      const el = document.getElementById(next.btn);
+      if (el) el.focus();
+    });
+  }
+  window.addEventListener('hashchange', function () {
+    const h = screenFromHash();
+    if (h) setScreen(h, { keepHash: true });
+  });
+  window.addEventListener('popstate', function () {
+    setScreen(screenFromHash() || 'radar', { keepHash: true });
+  });
+
+  // ETF 자산 탭 — 클릭/키보드로 전환
+  const etfTabs = document.getElementById('etf-tabs');
+  if (etfTabs) {
+    etfTabs.addEventListener('click', function (e) {
+      const btn = e.target.closest ? e.target.closest('.etf-tab') : null;
+      if (!btn) return;
+      const id = btn.getAttribute('data-asset');
+      if (id && id !== etfAssetId) selectEtfAsset(id);
+    });
+    etfTabs.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const buttons = Array.prototype.slice.call(etfTabs.querySelectorAll('.etf-tab'));
+      if (!buttons.length) return;
+      let idx = buttons.findIndex(function (b) { return b.getAttribute('data-asset') === etfAssetId; });
+      if (idx < 0) idx = 0;
+      const step = e.key === 'ArrowRight' ? 1 : -1;
+      const next = buttons[(idx + step + buttons.length) % buttons.length];
+      e.preventDefault();
+      selectEtfAsset(next.getAttribute('data-asset'), { noScroll: true });
+      next.focus();
+    });
+  }
+
+  // 첫 화면: 해시가 있으면 그 화면, 없으면 레이더 (스크롤은 건드리지 않음)
+  setScreen(screenFromHash() || 'radar', { keepHash: true, scroll: false, closeModal: false });
 }
 
 function showShareFeedback(ok) {
@@ -1824,6 +2110,9 @@ function bindStaticHandlers() {
   }
   on('filter-btn', function () { filterGreenOnly(); });
   on('share-btn', onShareClick);
+  on('tc-share', onTcShareClick);
+  bindScreenTabs();
+  etfAssetId = etfStoredAsset() || etfAssetId;
   on('movers-btn', function () { openMoversDrawer(); });
   on('btn-1d', function () { setPeriod('1D'); });
   on('btn-1w', function () { setPeriod('1W'); });
