@@ -387,18 +387,6 @@
       <div id="drawer-list" class="space-y-2"></div>
     </section>
 
-    <!-- 3.5단: 비트코인 현물 ETF 자금 흐름 — 미국 거래일마다 발행사별 순유입/순유출 (Farside Investors) -->
-    <section id="etf-flows-section" class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4" aria-labelledby="etf-title">
-      <div class="flex items-center justify-between gap-2">
-        <h2 id="etf-title" class="text-sm font-bold text-slate-300">🏦 비트코인 현물 ETF 자금 흐름</h2>
-        <span id="etf-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">불러오는 중…</span>
-      </div>
-      <p id="etf-summary" class="text-sm font-semibold text-slate-200 mt-1.5 break-keep">ETF 자금 흐름을 불러오는 중입니다…</p>
-      <div id="etf-chart" class="etf-chart" role="list" aria-label="최근 거래일 비트코인 현물 ETF 순유입·순유출 막대 차트"></div>
-      <div id="etf-chips" class="etf-chips"></div>
-      <p id="etf-note" class="text-[11px] text-slate-500 leading-relaxed mt-2 break-keep"></p>
-    </section>
-
     <!-- 3.7단: 💬 오늘의 매매 체크 & 한마디 — 익명 실시간 커뮤니티 (Supabase, RLS: 읽기·쓰기만 공개) -->
     <section id="trade-check-section" class="spot tc-section" aria-labelledby="tc-title">
       <div class="tc-head">
@@ -522,7 +510,7 @@
       <div id="ratios-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
     </section>
 
-    <!-- 5단: 시장 온도계 (미장 CNN 공포·탐욕 + VIX·MOVE·국장 변동성 + 김프·크립토) — 페이지 맨 아래 -->
+    <!-- 5단: 시장 온도계 (미장 CNN 공포·탐욕 + VIX·MOVE·국장 변동성 + 김프·크립토) -->
     <section class="space-y-3">
 
       <div class="flex items-end justify-between gap-2">
@@ -662,6 +650,18 @@
 
       </div>
 
+    </section>
+
+    <!-- 6단(맨 아래): 비트코인 현물 ETF 자금 흐름 — 미국 거래일마다 발행사별 순유입/순유출 (Farside Investors) · 푸터 바로 위 -->
+    <section id="etf-flows-section" class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4" aria-labelledby="etf-title">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="etf-title" class="text-sm font-bold text-slate-300">🏦 비트코인 현물 ETF 자금 흐름</h2>
+        <span id="etf-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">불러오는 중…</span>
+      </div>
+      <p id="etf-summary" class="text-sm font-semibold text-slate-200 mt-1.5 break-keep">ETF 자금 흐름을 불러오는 중입니다…</p>
+      <div id="etf-chart" class="etf-chart" role="list" aria-label="최근 거래일 비트코인 현물 ETF 순유입·순유출 막대 차트"></div>
+      <div id="etf-chips" class="etf-chips"></div>
+      <p id="etf-note" class="text-[11px] text-slate-500 leading-relaxed mt-2 break-keep"></p>
     </section>
 
   </main>
