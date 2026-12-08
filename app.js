@@ -2253,7 +2253,7 @@ function newsCard(item) {
   whyBadge.className = 'news-why-badge';
   whyBadge.textContent = '왜';
   why.appendChild(whyBadge);
-  why.appendChild(document.createTextNode((item && item.why) || '해당 자산군 신호의 배경 기사'));
+  why.appendChild(document.createTextNode(' ' + ((item && item.why) || '해당 자산군 신호의 배경 기사')));
 
   a.appendChild(top);
   a.appendChild(title);

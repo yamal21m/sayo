@@ -529,6 +529,8 @@
     .news-empty, .news-loading { display: flex; flex-direction: column; align-items: center; gap: 6px;
       padding: 36px 16px; border-radius: 18px; border: 1px dashed rgba(148, 163, 184, .22);
       background: rgba(15, 23, 42, .5); text-align: center; }
+    /* 클래스의 display:flex 가 hidden 속성을 이기지 않도록 */
+    .news-empty[hidden], .news-loading[hidden], .news-notice[hidden] { display: none !important; }
     .news-empty-ico { font-size: 26px; line-height: 1; opacity: .8; }
     .news-empty-title { font-size: 13px; font-weight: 800; color: #cbd5e1; }
     .news-empty-desc, .news-loading { font-size: 11.5px; font-weight: 600; color: #64748b; }
