@@ -107,6 +107,47 @@ def validate_schema(path):
   )
   check("SGOV 코멘트에 파킹 안내", "파킹" in comment, comment)
 
+  # 비트코인 현물 ETF 자금 흐름 — 실측 표에서 받은 값만 담기는지
+  etf = data.get("etfFlows")
+  check("etfFlows 존재", isinstance(etf, dict), type(etf).__name__)
+  if isinstance(etf, dict):
+    asof = str(etf.get("asof") or "")
+    asof_parts = asof.split("-")
+    check(
+        "etfFlows.asof 는 YYYY-MM-DD",
+        len(asof_parts) == 3 and all(p.isdigit() for p in asof_parts),
+        asof,
+    )
+    check("etfFlows.unit == '$M'", etf.get("unit") == "$M", etf.get("unit"))
+    check("etfFlows.source", bool(etf.get("source")), etf.get("source"))
+    days = etf.get("days") or []
+    check("etfFlows.days 7~12거래일", isinstance(days, list) and 7 <= len(days) <= 12, len(days))
+    check(
+        "etfFlows.days 정렬·total 숫자",
+        all(
+            isinstance(d, dict) and has_numeric(d.get("total")) and isinstance(d.get("date"), str)
+            for d in days
+        )
+        and [d["date"] for d in days] == sorted(d["date"] for d in days),
+        [d.get("date") for d in days if not isinstance(d, dict)],
+    )
+    latest = etf.get("latest") or {}
+    check(
+        "etfFlows.latest == days 마지막 행",
+        bool(days) and latest.get("date") == days[-1].get("date") and latest.get("total") == days[-1].get("total"),
+        latest,
+    )
+    main = latest.get("main") or {}
+    check(
+        "etfFlows 주요 종목 5개 키",
+        all(t in main for t in ("IBIT", "FBTC", "BITB", "ARKB", "GBTC")),
+        sorted(main.keys()),
+    )
+    streak = etf.get("streak") or {}
+    check("etfFlows.streak.dir", streak.get("dir") in ("in", "out", "flat"), streak)
+    check("etfFlows.streak.days 숫자", has_numeric(streak.get("days")), streak)
+    check("etfFlows.stale 는 bool", isinstance(etf.get("stale"), bool), etf.get("stale"))
+
 
 def test_us_close_guard():
   et = u.US_EASTERN
@@ -121,6 +162,43 @@ def test_us_close_guard():
   for name, now_et, date_parts, want in cases:
     got = u.us_daily_bar_confirmed(datetime(*date_parts).date(), now_et)
     check(f"확정 종가 판정 — {name}", got is want, f"{got} != {want}")
+
+
+def test_etf_flow_parser():
+  """Farside 표 파싱 — 괄호 음수·'-' 미집계·열 순서 검증(네트워크 불필요)."""
+  names = [name for name, _ in u.ETF_FLOW_ISSUERS]
+  head = "<tr>" + "<th>&nbsp;</th>" + "".join(
+      f'<th><img alt="{n}"></th>' for n in names
+  ) + "<th>&nbsp;</th></tr>"
+
+  def row(date, vals, total):
+    cells = "".join(f"<td>{v}</td>" for v in vals)
+    return f"<tr><td>{date}</td>{cells}<td>{total}</td></tr>"
+
+  zeros = ["0.0"] * (len(names) - 2)
+  html = (
+      '<table class="etf">' + head
+      + row("07 Dec 2026", ["(119.6)", "340.4"] + zeros, "214.0")
+      + row("04 Dec 2026", ["(528.4)", "-"] + zeros, "(535.7)")
+      + "<tr><td>Total</td>" + "<td>1</td>" * (len(names) + 1) + "</tr>"
+      + "</table>"
+  )
+  days = u._parse_etf_flow_table(html)
+  day_names = [d["date"] for d in days]
+  check("ETF 파싱 — 거래일 2행(Total 행 제외)", len(days) == 2, len(days))
+  check("ETF 파싱 — 날짜 오름차순 정렬", day_names == sorted(day_names), day_names)
+  check("ETF 파싱 — 괄호는 음수", days[0]["total"] == -535.7, days[0]["total"])
+  check("ETF 파싱 — IBIT 값", days[1]["flows"]["IBIT"] == -119.6, days[1]["flows"]["IBIT"])
+  check("ETF 파싱 — '-'는 미집계(None)", days[0]["flows"]["FBTC"] is None,
+        days[0]["flows"]["FBTC"])
+  check("ETF 파싱 — 미집계 티커 기록", days[0]["missing"] == ["FBTC"], days[0]["missing"])
+
+  broken = html.replace('alt="Fidelity"', 'alt="Other"', 1)
+  try:
+    u._parse_etf_flow_table(broken)
+    check("ETF 파싱 — 열 순서가 다르면 거부", False, "거부하지 않음")
+  except Exception:
+    check("ETF 파싱 — 열 순서가 다르면 거부", True)
 
 
 def test_exit_code_branch():
@@ -184,6 +262,9 @@ def test_total_failure():
   )
   check("전면 실패 → cryptoFng stale", (data["market"].get("cryptoFng") or {}).get("stale") is True, data["market"].get("cryptoFng"))
   check("전면 실패 → kimchi stale", (data["market"].get("kimchi") or {}).get("stale") is True, data["market"].get("kimchi"))
+  etf = data.get("etfFlows") or {}
+  check("전면 실패 → etfFlows 직전값 유지(stale)", etf.get("stale") is True, etf.get("stale"))
+  check("전면 실패 → etfFlows asof 유지", bool(etf.get("asof")), etf.get("asof"))
 
 
 if __name__ == "__main__":
@@ -191,6 +272,8 @@ if __name__ == "__main__":
   validate_schema(os.path.join(ROOT, "data.json"))
   print("── 2. 미국장 마감 확정 종가 판정 ──")
   test_us_close_guard()
+  print("── 2-1. ETF 자금 흐름 표 파싱 ──")
+  test_etf_flow_parser()
   print("── 3. exit 코드 분기 ──")
   test_exit_code_branch()
   print("── 4. 전면 실패 시뮬레이션 ──")

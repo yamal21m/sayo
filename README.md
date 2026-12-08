@@ -28,6 +28,19 @@ Sayo-Radar — 6대 자산 바겐세일 신호등 (https://sayo-umber.vercel.app
   - 마우스 PC·`navigator.share` 미지원: `navigator.clipboard.writeText()` 로 링크 복사 → 버튼이 2.2초간 `✅ 링크 복사됨` 으로 바뀌고 `.vh` 라이브 리전으로도 안내. 클립보드 API 실패 시 `execCommand('copy')` 폴백.
   - 시각 높이 28px, `::after` 로 누를 수 있는 영역을 44px 까지 넓혀 모바일 터치 기준을 맞췄습니다. `sw.js` 캐시 `v9`.
 
+## 2026-12-08 비트코인 현물 ETF 자금 흐름
+- 6대 자산 신호등 아래에 **🏦 비트코인 현물 ETF 자금 흐름** 카드를 추가했습니다(미국 거래일마다 방문할 이유).
+- **데이터 소스**: [Farside Investors BTC ETF Flow](https://farside.co.uk/btc/) 표를 `update_data.py` 의 `get_btc_etf_flows()` 가 브라우저와 같은 헤더로 직접 읽습니다(키·가입 불필요, 별도 의존성 없음, 3회 재시도).
+  - 열 순서를 헤더(발행사 로고 `alt`)로 먼저 검증합니다. 표 구조가 바뀌면 숫자를 티커에 붙이지 않고 실패 처리합니다.
+  - `(45.2)` → `-45.2`, `-` → 미집계(`None`). 발행사 신고가 모두 빈 마지막 행은 거래일로 세지 않습니다.
+  - 실패·역행 응답이면 **직전 정상 스냅샷 유지 + `status.degraded`**(`stale`, `staleReason`) — 지어낸 값은 쓰지 않습니다.
+- **`data.json` 스키마**: 최상위 `etfFlows`
+  - `asof`(최신 미국 거래일) · `unit`(`$M`) · `source`/`sourceUrl` · `mainTickers`
+  - `days[]`(최근 12거래일): `date` · `total` · `IBIT` · `FBTC` · `BITB` · `ARKB` · `GBTC`
+  - `latest`(최신일 `total`·발행사별 `main`·`others`) · `streak`(연속 순유입/순유출 일수) · `sum5`/`sum7` · `partial`/`partialTickers` · `stale`
+- **화면**: 한 줄 요약(최신 거래일 금액·연속 일수·최근 7거래일 누적) + 0선 기준 상하 막대 차트(7거래일, 모바일 375px까지 넘침 없음) + 최신일 발행사 칩(IBIT·FBTC·BITB·ARKB·GBTC·그 외) + 출처·지연 안내. `sw.js` 캐시 `v10`.
+- `.github/workflows/schedule.yml` 은 건드리지 않았습니다(기존 3회 실행이 `requirements.txt` 범위 안에서 수집).
+
 ## style.css 다시 만들기
 `index.html` 에 클래스를 추가/변경한 뒤에는 아래 명령으로 다시 컴파일해 커밋하세요.
 
