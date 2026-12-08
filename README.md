@@ -41,6 +41,20 @@ Sayo-Radar — 6대 자산 바겐세일 신호등 (https://sayo-umber.vercel.app
 - **화면**: 한 줄 요약(최신 거래일 금액·연속 일수·최근 7거래일 누적) + 0선 기준 상하 막대 차트(7거래일, 모바일 375px까지 넘침 없음) + 최신일 발행사 칩(IBIT·FBTC·BITB·ARKB·GBTC·그 외) + 출처·지연 안내. `sw.js` 캐시 `v10`.
 - `.github/workflows/schedule.yml` 은 건드리지 않았습니다(기존 3회 실행이 `requirements.txt` 범위 안에서 수집).
 
+## 2026-12-08 💬 오늘의 매매 체크 & 한마디 (실시간 커뮤니티)
+- ETF 자금 흐름 카드 아래에 **💬 오늘의 매매 체크 & 한마디** 섹션을 추가했습니다. 방문자가 닉네임·자산·선택(🟢 매수 / 🟡 관망 / 🔴 매도)·한 줄 코멘트를 남기면 모두가 바로 봅니다.
+- **DB**: Supabase 무료 프로젝트 `sayo-community`(Northeast Asia · Seoul, `ap-northeast-2`)의 `public.trade_checks` 테이블.
+  - 컬럼: `id`(identity PK) · `nickname`(1~12자) · `asset`(1~30자) · `action`(`buy`/`hold`/`sell`) · `comment`(0~60자) · `created_at`.
+  - CHECK 제약: 닉네임·자산 길이, `action` 화이트리스트, 한마디 60자, **URL 스팸 차단**(`https?://` · `www.` · `t.me/` · `bit.ly` · `.com` · `.kr` · `.net` · `.io`).
+  - **RLS 켜짐**: `anon` 은 `SELECT`·`INSERT` 만. `UPDATE`·`DELETE` 는 grant 자체가 없어 서버가 거부합니다(실측 401).
+  - 프론트에는 **anon(public) 키만** 넣었습니다. `service_role` 키는 코드·문서 어디에도 없습니다.
+- **호출 방식**: Supabase JS CDN 을 쓰지 않고 `fetch` 로 PostgREST(`/rest/v1/trade_checks`)를 직접 호출합니다 — CSP `script-src 'self'` 유지, `vercel.json` 의 `connect-src` 에 프로젝트 URL 만 추가.
+- **화면**: 오늘(KST) 집계 바(`총 N명 참여 · 🟢 매수 X% · 🟡 관망 Y% · 🔴 매도 Z%`) → 입력 폼(닉네임 `localStorage` 자동 채움 · 자산 20종목 · 알약형 선택 3개 · 한마디 60자 카운터) → 피드(`닉네임 · [🟢 BTC 매수] · 방금 전` + 한 줄 코멘트).
+  - 자산·선택 중 하나라도 비면 **등록 버튼이 비활성**되고, 왜 막혔는지 힌트 문구가 버튼 옆에 표시됩니다.
+  - 연속 도배 방지: 등록 후 **30초 쿨다운**(`localStorage` 로 새로고침해도 유지), 링크가 들어간 한마디는 입력 즉시 경고하고 서버 CHECK 가 한 번 더 막습니다.
+  - 실패·오프라인에서는 이 섹션 안에서만 "연결이 지연돼요"로 표시되고 나머지 대시보드는 그대로 동작합니다.
+- 모바일 터치 타겟 44px 이상 · 4/8px 배수 간격 · 명도 대비 4.5:1 이상 기준을 적용했습니다. `sw.js` 캐시 `v11`.
+
 ## style.css 다시 만들기
 `index.html` 에 클래스를 추가/변경한 뒤에는 아래 명령으로 다시 컴파일해 커밋하세요.
 

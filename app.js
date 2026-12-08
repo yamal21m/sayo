@@ -1725,3 +1725,464 @@ if (document.readyState === 'loading') {
 } else {
   bindStaticHandlers();
 }
+
+/* ── 💬 오늘의 매매 체크 & 한마디 (2026-12-08) ──────────────────────────
+   Supabase 무료 프로젝트(sayo-community · Northeast Asia Seoul)의 PostgREST 를
+   순수 fetch 로 호출합니다 — CDN 스크립트 없이 동작해 CSP `script-src 'self'` 를 지킵니다.
+   · anon 키는 공개용입니다. RLS 로 SELECT·INSERT 만 열려 있고 UPDATE·DELETE 는 서버가 막습니다.
+   · 이 블록에서 난 어떤 오류도 이 섹션 안에서만 보이고, 나머지 대시보드는 건드리지 않습니다. */
+const TC_ENDPOINT = 'https://rljiidgwvjwbxkfzhicx.supabase.co/rest/v1/trade_checks';
+const TC_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJsamlpZGd3dmp3YnhrZnpoaWN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MTUzNjIsImV4cCI6MjExMjI5MTM2Mn0.DR-iFYyvjDVU_BxxFDYaZTl4M9jfcKeTNAnXm6eIwV4';
+const TC_NICK_STORE = 'sayo.tc.nickname';        // 다음 방문에 자동 채움 (이 기기에만 저장)
+const TC_COOLDOWN_STORE = 'sayo.tc.cooldown';    // 연속 도배 방지용 마지막 등록 시각
+const TC_COOLDOWN_MS = 30000;
+const TC_POLL_MS = 45000;                        // 보이는 탭에서만 45초마다 새 글 확인
+const TC_TIMEOUT_MS = 8000;
+const TC_LIMIT = 60;
+const TC_URL_RE = /(https?:\/\/|www\.|t\.me\/|bit\.ly|\.com|\.kr|\.net|\.io)/i;
+const TC_ACTION_LABEL = { buy: '매수', hold: '관망', sell: '매도' };
+const TC_ACTION_EMOJI = { buy: '🟢', hold: '🟡', sell: '🔴' };
+const TC_HINT_READY = '등록할 준비 완료 — 누르면 바로 올라가요';
+
+const tcState = { rows: [], status: 'idle', action: null, busy: false, hintLocked: false, pollId: null };
+
+function tcEl(id) { return document.getElementById(id); }
+
+function tcReadStore(key) {
+  try { return window.localStorage.getItem(key); } catch (e) { return null; }
+}
+function tcWriteStore(key, value) {
+  try { window.localStorage.setItem(key, value); } catch (e) { /* 저장이 막힌 브라우저는 그냥 넘어감 */ }
+}
+
+/* KST(UTC+9) 오늘 00:00 을 UTC ISO 문자열로 — 오늘의 집계 기준 */
+function tcTodayStartIso() {
+  const now = Date.now();
+  const kst = new Date(now + 9 * 3600 * 1000);
+  const midnightKst = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate());
+  return new Date(midnightKst - 9 * 3600 * 1000).toISOString();
+}
+
+/* 사람이 읽는 상대 시각 — 방금 전 / N분 전 / N시간 전 / 어제 / M월 D일 */
+function tcAgoText(iso) {
+  const ts = Date.parse(iso);
+  if (!ts) return '';
+  const diff = Math.max(0, Date.now() - ts);
+  if (diff < 60000) return '방금 전';
+  if (diff < 3600000) return Math.floor(diff / 60000) + '분 전';
+  const nowK = new Date(Date.now() + 9 * 3600 * 1000);
+  const thenK = new Date(ts + 9 * 3600 * 1000);
+  const dayDiff = Math.floor(Date.UTC(nowK.getUTCFullYear(), nowK.getUTCMonth(), nowK.getUTCDate()) / 86400000)
+    - Math.floor(Date.UTC(thenK.getUTCFullYear(), thenK.getUTCMonth(), thenK.getUTCDate()) / 86400000);
+  if (dayDiff === 0) return Math.floor(diff / 3600000) + '시간 전';
+  if (dayDiff === 1) return '어제';
+  return (thenK.getUTCMonth() + 1) + '월 ' + thenK.getUTCDate() + '일';
+}
+
+function tcCooldownLeft() {
+  const until = Number(tcReadStore(TC_COOLDOWN_STORE) || 0);
+  return Math.max(0, until - Date.now());
+}
+
+function tcSetLive(text, tone) {
+  const el = tcEl('tc-live');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('is-ok', tone === 'ok');
+  el.classList.toggle('is-err', tone === 'err');
+}
+
+function tcSetHint(text, tone) {
+  const el = tcEl('tc-hint');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('is-bad', tone === 'bad');
+  el.classList.toggle('is-ok', tone === 'ok');
+}
+
+/* 입력 상태에 맞는 기본 안내 — 미선택 이유를 버튼 옆에서 바로 알려 줍니다 */
+function tcHintDefault() {
+  if (tcState.hintLocked) return;
+  const asset = tcEl('tc-asset') ? tcEl('tc-asset').value : '';
+  const action = tcState.action;
+  const left = tcCooldownLeft();
+  if (left > 0) { tcSetHint('조금 전에 등록했어요 · ' + Math.ceil(left / 1000) + '초 뒤에 다시 할 수 있어요', ''); return; }
+  if (!asset && !action) tcSetHint('자산과 매수·관망·매도를 고르면 등록할 수 있어요', '');
+  else if (!asset) tcSetHint('자산을 먼저 고르면 등록할 수 있어요', '');
+  else if (!action) tcSetHint('매수·관망·매도 중 오늘의 선택을 골라 주세요', '');
+  else tcSetHint(TC_HINT_READY, '');
+}
+
+function tcSyncSubmit() {
+  const btn = tcEl('tc-submit');
+  if (!btn) return;
+  const asset = tcEl('tc-asset') ? tcEl('tc-asset').value : '';
+  const left = tcCooldownLeft();
+  const ready = !!(asset && tcState.action);
+  btn.disabled = tcState.busy || left > 0 || !ready;
+  btn.textContent = tcState.busy ? '등록 중…' : (left > 0 ? Math.ceil(left / 1000) + '초 뒤 등록' : '체크 등록');
+}
+
+function tcUpdateTimes() {
+  const list = document.querySelectorAll('#tc-feed .tc-time[data-ts]');
+  for (let i = 0; i < list.length; i++) {
+    const el = list[i];
+    el.textContent = tcAgoText(el.getAttribute('data-ts'));
+  }
+}
+
+/* 오늘의 집계 — 오늘(KST) 글의 인원·비율 */
+function tcRenderSummary() {
+  const start = Date.parse(tcTodayStartIso());
+  const today = tcState.rows.filter(function (r) { return Date.parse(r.created_at) >= start; });
+  const total = today.length;
+  let buy = 0, hold = 0, sell = 0;
+  const nickSet = {};
+  today.forEach(function (r) {
+    nickSet[String(r.nickname || '').trim().toLowerCase()] = 1;
+    if (r.action === 'buy') buy++;
+    else if (r.action === 'hold') hold++;
+    else if (r.action === 'sell') sell++;
+  });
+  const people = Object.keys(nickSet).length;
+
+  const countEl = tcEl('tc-summary-count');
+  const noteEl = tcEl('tc-summary-note');
+  if (countEl) {
+    if (total === 0) countEl.textContent = '아직 오늘의 체크가 없어요';
+    else countEl.innerHTML = '오늘 <b>' + people + '</b>명 참여 · <b>' + total + '</b>건';
+  }
+  if (noteEl) noteEl.textContent = total === 0 ? '첫 번째로 남겨 보세요' : 'KST 오늘 기준';
+
+  const pct = function (n) { return total ? Math.round((n / total) * 100) : 0; };
+  const pBuy = pct(buy), pHold = pct(hold), pSell = total ? 100 - pBuy - pHold : 0;   // 합이 100%가 되도록 마지막을 보정
+  const barBuy = tcEl('tc-bar-buy'), barHold = tcEl('tc-bar-hold'), barSell = tcEl('tc-bar-sell');
+  if (barBuy) barBuy.style.width = (total ? pBuy : 0) + '%';
+  if (barHold) barHold.style.width = (total ? pHold : 0) + '%';
+  if (barSell) barSell.style.width = (total ? Math.max(0, pSell) : 0) + '%';
+  const pb = tcEl('tc-pct-buy'), ph = tcEl('tc-pct-hold'), ps = tcEl('tc-pct-sell');
+  if (pb) pb.textContent = total ? pBuy + '%' : '—';
+  if (ph) ph.textContent = total ? pHold + '%' : '—';
+  if (ps) ps.textContent = total ? Math.max(0, pSell) + '%' : '—';
+}
+
+/* 피드 — 모든 값은 textContent 로만 넣습니다(사용자 입력 XSS 차단) */
+function tcRenderFeed() {
+  const list = tcEl('tc-feed');
+  const empty = tcEl('tc-empty');
+  if (!list) return;
+  list.textContent = '';
+  const rows = tcState.rows.slice(0, TC_LIMIT);
+  if (!rows.length) {
+    if (empty) empty.hidden = false;
+    tcState.shownIds = {};
+    return;
+  }
+  if (empty) empty.hidden = true;
+  const seen = tcState.shownIds || {};
+  const nextSeen = {};
+  const frag = document.createDocumentFragment();
+  rows.forEach(function (r) {
+    const li = document.createElement('li');
+    nextSeen[r.id] = 1;
+    li.className = 'tc-item' + (seen[r.id] ? ' is-still' : '');   // 45초 자동 갱신에 이미 보던 글이 다시 떠오르지 않게
+
+    const top = document.createElement('div');
+    top.className = 'tc-item-top';
+
+    const nick = document.createElement('span');
+    nick.className = 'tc-nick';
+    nick.textContent = r.nickname || '익명';
+    nick.title = r.nickname || '익명';
+
+    const badge = document.createElement('span');
+    const action = r.action === 'buy' || r.action === 'sell' ? r.action : 'hold';
+    badge.className = 'tc-badge is-' + action;
+    badge.textContent = TC_ACTION_EMOJI[action] + ' ' + (r.asset || '—') + ' ' + TC_ACTION_LABEL[action];
+
+    const time = document.createElement('time');
+    time.className = 'tc-time';
+    time.setAttribute('data-ts', r.created_at || '');
+    time.setAttribute('datetime', r.created_at || '');
+    time.textContent = tcAgoText(r.created_at);
+
+    top.appendChild(nick);
+    top.appendChild(badge);
+    top.appendChild(time);
+    li.appendChild(top);
+
+    if (r.comment && String(r.comment).trim()) {
+      const msg = document.createElement('p');
+      msg.className = 'tc-msg';
+      msg.textContent = String(r.comment).trim();
+      li.appendChild(msg);
+    }
+    frag.appendChild(li);
+  });
+  list.appendChild(frag);
+  tcState.shownIds = nextSeen;
+}
+
+function tcRenderAll() {
+  try { tcRenderSummary(); } catch (e) { /* 집계 실패가 피드까지 막지 않게 */ }
+  try { tcRenderFeed(); } catch (e) { /* 피드 실패가 대시보드까지 막지 않게 */ }
+  tcSyncSubmit();
+}
+
+function tcRenderSkeleton() {
+  const list = tcEl('tc-feed');
+  const empty = tcEl('tc-empty');
+  if (!list) return;
+  if (empty) empty.hidden = true;
+  list.textContent = '';
+  for (let i = 0; i < 3; i++) {
+    const li = document.createElement('li');
+    li.className = 'tc-skel';
+    li.setAttribute('aria-hidden', 'true');
+    list.appendChild(li);
+  }
+}
+
+function tcNotifyError(message) {
+  tcSetLive('연결이 지연돼요', 'err');
+  tcState.hintLocked = true;
+  tcSetHint(message, 'bad');
+}
+
+async function tcLoad(options) {
+  const opts = options || {};
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TC_TIMEOUT_MS) : null;
+  try {
+    const res = await fetch(
+      TC_ENDPOINT + '?select=id,nickname,asset,action,comment,created_at&order=created_at.desc&limit=' + TC_LIMIT,
+      {
+        headers: { apikey: TC_ANON_KEY, Authorization: 'Bearer ' + TC_ANON_KEY },
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+      }
+    );
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rows = await res.json();
+    tcState.rows = Array.isArray(rows) ? rows : [];
+    tcState.status = 'ok';
+    tcRenderAll();
+    tcSetLive(tcState.rows.length ? '실시간 · ' + tcState.rows.length + '건' : '실시간 연결됨', 'ok');
+    if (tcState.hintLocked && !opts.keepHint) {
+      tcState.hintLocked = false;
+      tcHintDefault();
+    }
+    return true;
+  } catch (e) {
+    tcState.status = 'error';
+    if (!tcState.rows.length) {
+      const list = tcEl('tc-feed');
+      if (list) list.textContent = '';
+      const empty = tcEl('tc-empty');
+      if (empty) empty.hidden = false;
+      const countEl = tcEl('tc-summary-count');
+      if (countEl) countEl.textContent = '오늘의 체크를 불러오지 못했어요';
+      const noteEl = tcEl('tc-summary-note');
+      if (noteEl) noteEl.textContent = '잠시 뒤 새로고침해 주세요';
+    }
+    tcSetLive('연결 안 됨', 'err');
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function tcValidate(nickname, asset, action, comment) {
+  if (!nickname) return { field: 'tc-nickname', message: '닉네임을 1~12자로 적어 주세요' };
+  if (nickname.length > 12) return { field: 'tc-nickname', message: '닉네임은 12자까지 쓸 수 있어요' };
+  if (!asset) return { field: 'tc-asset', message: '자산을 골라 주세요' };
+  if (!action) return { field: null, message: '매수·관망·매도 중 하나를 골라 주세요' };
+  if (comment.length > 60) return { field: 'tc-comment', message: '한마디는 60자까지 쓸 수 있어요' };
+  if (TC_URL_RE.test(comment)) return { field: 'tc-comment', message: '링크(주소)는 올릴 수 없어요 — 종목 이름이나 짧은 의견만 적어 주세요' };
+  return null;
+}
+
+function tcMarkBad(fieldId) {
+  const el = fieldId ? tcEl(fieldId) : null;
+  if (!el) return;
+  el.classList.add('is-bad');
+  setTimeout(function () { el.classList.remove('is-bad'); }, 2200);
+}
+
+async function tcSubmit(ev) {
+  if (ev) ev.preventDefault();
+  if (tcState.busy) return;
+  const nickInput = tcEl('tc-nickname');
+  const assetSel = tcEl('tc-asset');
+  const commentInput = tcEl('tc-comment');
+  if (!nickInput || !assetSel || !commentInput) return;
+
+  const nickname = nickInput.value.trim().replace(/\s+/g, ' ');
+  const asset = assetSel.value;
+  const action = tcState.action;
+  const comment = commentInput.value.trim();
+
+  if (tcCooldownLeft() > 0) {
+    tcState.hintLocked = true;
+    tcSetHint('조금 전에 등록했어요 · ' + Math.ceil(tcCooldownLeft() / 1000) + '초 뒤에 다시 할 수 있어요', 'bad');
+    return;
+  }
+  const bad = tcValidate(nickname, asset, action, comment);
+  if (bad) {
+    tcState.hintLocked = true;
+    tcSetHint(bad.message, 'bad');
+    tcMarkBad(bad.field);
+    if (bad.field) { const f = tcEl(bad.field); if (f && f.focus) f.focus({ preventScroll: false }); }
+    return;
+  }
+
+  tcState.busy = true;
+  tcState.hintLocked = true;
+  tcSyncSubmit();
+  tcSetHint('등록하는 중…', '');
+
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TC_TIMEOUT_MS) : null;
+  try {
+    const res = await fetch(TC_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        apikey: TC_ANON_KEY,
+        Authorization: 'Bearer ' + TC_ANON_KEY,
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation'
+      },
+      body: JSON.stringify({ nickname: nickname, asset: asset, action: action, comment: comment }),
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (!res.ok) {
+      let detail = '';
+      try { const body = await res.json(); detail = (body && (body.message || body.hint)) || ''; } catch (e) { /* 본문 없음 */ }
+      throw new Error(detail || ('HTTP ' + res.status));
+    }
+    const saved = await res.json();
+    const row = Array.isArray(saved) ? saved[0] : saved;
+    if (row) tcState.rows = [row].concat(tcState.rows).slice(0, TC_LIMIT);
+    tcWriteStore(TC_NICK_STORE, nickname);
+    tcWriteStore(TC_COOLDOWN_STORE, String(Date.now() + TC_COOLDOWN_MS));
+    commentInput.value = '';
+    const countEl = tcEl('tc-count');
+    if (countEl) countEl.textContent = '0/60';
+    tcRenderAll();
+    tcSetLive('실시간 · ' + tcState.rows.length + '건', 'ok');
+    tcSetHint('등록됐어요! 오늘의 집계와 피드에 바로 반영했습니다', 'ok');
+    setTimeout(function () { tcState.hintLocked = false; tcSyncSubmit(); tcHintDefault(); }, 4000);
+  } catch (e) {
+    const msg = String((e && e.message) || '');
+    if (/check constraint|violates check/i.test(msg)) {
+      tcSetHint('링크나 쓸 수 없는 글자(금지어·길이 초과)가 들어 있어 등록되지 않았어요', 'bad');
+    } else if (/abort/i.test(msg)) {
+      tcSetHint('응답이 늦어 등록을 확인하지 못했어요 — 잠시 뒤 새로고침해 주세요', 'bad');
+    } else {
+      tcSetHint('지금은 등록이 안 돼요 — 잠시 뒤 다시 시도해 주세요', 'bad');
+    }
+    tcSetLive('연결이 지연돼요', 'err');
+  } finally {
+    if (timer) clearTimeout(timer);
+    tcState.busy = false;
+    tcSyncSubmit();
+  }
+}
+
+function tcSetAction(action) {
+  tcState.action = action;
+  const list = document.querySelectorAll('.tc-actions .tc-action');
+  for (let i = 0; i < list.length; i++) {
+    const btn = list[i];
+    const on = btn.getAttribute('data-action') === action;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  tcState.hintLocked = false;
+  tcHintDefault();
+  tcSyncSubmit();
+}
+
+function tcBind() {
+  const section = tcEl('trade-check-section');
+  if (!section) return;
+
+  const form = tcEl('tc-form');
+  if (form) form.addEventListener('submit', tcSubmit);
+
+  const actions = document.querySelectorAll('.tc-actions .tc-action');
+  for (let i = 0; i < actions.length; i++) {
+    (function (btn) {
+      btn.addEventListener('click', function () { tcSetAction(btn.getAttribute('data-action')); });
+    })(actions[i]);
+  }
+
+  const assetSel = tcEl('tc-asset');
+  if (assetSel) assetSel.addEventListener('change', function () {
+    tcState.hintLocked = false; tcHintDefault(); tcSyncSubmit();
+  });
+
+  const nick = tcEl('tc-nickname');
+  if (nick) {
+    const saved = tcReadStore(TC_NICK_STORE);
+    if (saved) nick.value = saved.slice(0, 12);
+    nick.addEventListener('input', function () { tcState.hintLocked = false; tcHintDefault(); });
+    nick.addEventListener('change', function () {
+      const v = nick.value.trim().replace(/\s+/g, ' ');
+      if (v) tcWriteStore(TC_NICK_STORE, v);
+    });
+  }
+
+  const comment = tcEl('tc-comment');
+  const countEl = tcEl('tc-count');
+  if (comment) {
+    comment.addEventListener('input', function () {
+      if (countEl) countEl.textContent = comment.value.length + '/60';
+      tcState.hintLocked = false;
+      if (TC_URL_RE.test(comment.value)) {
+        tcState.hintLocked = true;
+        tcSetHint('링크(주소)는 올릴 수 없어요 — 지우고 다시 적어 주세요', 'bad');
+        comment.classList.add('is-bad');
+      } else {
+        comment.classList.remove('is-bad');
+        tcHintDefault();
+      }
+    });
+  }
+
+  const refresh = tcEl('tc-refresh');
+  if (refresh) refresh.addEventListener('click', function () {
+    refresh.disabled = true;
+    tcSetLive('새 글 확인 중…', '');
+    tcLoad().then(function (ok) {
+      refresh.disabled = false;
+      if (ok) tcSetHint(tcState.rows.length ? TC_HINT_READY : '첫 번째 체크를 남겨 보세요', '');
+    });
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && tcState.status !== 'error') tcLoad();
+  });
+
+  if (tcState.pollId) clearInterval(tcState.pollId);
+  tcState.pollId = setInterval(function () {
+    if (document.hidden) return;
+    tcLoad();
+    tcUpdateTimes();
+  }, TC_POLL_MS);
+
+  setInterval(function () {
+    if (tcCooldownLeft() > 0) { tcSyncSubmit(); if (!tcState.hintLocked) tcHintDefault(); }
+    else tcSyncSubmit();
+  }, 1000);
+
+  tcRenderSkeleton();
+  tcHintDefault();
+  tcSyncSubmit();
+  tcLoad();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', tcBind);
+} else {
+  tcBind();
+}

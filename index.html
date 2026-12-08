@@ -145,11 +145,146 @@
       .etf-chip .etf-chip-name { font-size: 10.5px; }
     }
 
+    /* ─────────────────────────────────────────────────────────────
+       💬 오늘의 매매 체크 & 한마디 — 익명 실시간 커뮤니티 (Supabase PostgREST)
+       better-ui 수치 기준: 터치 타겟 44px 이상 · 4/8px 배수 간격 · 명도 대비 4.5:1 이상
+       ───────────────────────────────────────────────────────────── */
+    .tc-section { padding: 16px; border-radius: 16px; background: rgba(2, 6, 23, .55); border: 1px solid #1e293b; }
+    .tc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .tc-title { font-size: 14px; font-weight: 800; letter-spacing: -.01em; color: #e2e8f0; }
+    .tc-sub { margin-top: 4px; font-size: 11px; line-height: 1.5; color: #94a3b8; word-break: keep-all; }
+    .tc-live { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700;
+      padding: 4px 8px; border-radius: 999px; white-space: nowrap; color: #94a3b8; background: #1e293b;
+      border: 1px solid transparent; transition: color .2s ease, background .2s ease, border-color .2s ease; }
+    .tc-live.is-ok { color: #6ee7b7; background: rgba(16, 185, 129, .12); border-color: rgba(16, 185, 129, .32); }
+    .tc-live.is-err { color: #fcd34d; background: rgba(245, 158, 11, .13); border-color: rgba(245, 158, 11, .32); }
+
+    /* 오늘의 집계 바 */
+    .tc-summary { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(30, 41, 59, .5);
+      border: 1px solid #1e293b; transition: background .3s ease, border-color .3s ease; }
+    .tc-summary-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .tc-summary-count { font-size: 12px; font-weight: 800; color: #f1f5f9; font-variant-numeric: tabular-nums; }
+    .tc-summary-count b { font-size: 15px; font-weight: 800; color: #7dd3fc; }
+    .tc-summary-note { font-size: 11px; font-weight: 600; color: #94a3b8; font-variant-numeric: tabular-nums; }
+    .tc-bar { display: flex; height: 10px; margin-top: 10px; border-radius: 999px; overflow: hidden;
+      background: #0b1220; box-shadow: inset 0 0 0 1px #1e293b; }
+    .tc-bar-seg { display: block; height: 100%; width: 0; transition: width .55s cubic-bezier(.22, .8, .24, 1); }
+    .tc-bar-seg.is-buy { background: linear-gradient(90deg, #34d399, #10b981); }
+    .tc-bar-seg.is-hold { background: linear-gradient(90deg, #fcd34d, #f59e0b); }
+    .tc-bar-seg.is-sell { background: linear-gradient(90deg, #fb7185, #e11d48); }
+    .tc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 8px;
+      font-size: 11px; font-weight: 700; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+    .tc-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+    .tc-dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; flex: none; }
+    .tc-dot.is-buy { background: #34d399; }
+    .tc-dot.is-hold { background: #fcd34d; }
+    .tc-dot.is-sell { background: #fb7185; }
+
+    /* 입력 폼 */
+    .tc-form { margin-top: 16px; display: grid; gap: 12px; }
+    .tc-label { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 11px;
+      font-weight: 800; color: #cbd5e1; letter-spacing: .01em; }
+    .tc-req { font-size: 9.5px; font-weight: 800; color: #7dd3fc; background: rgba(14, 165, 233, .14);
+      border: 1px solid rgba(56, 189, 248, .3); padding: 1px 5px; border-radius: 999px; }
+    .tc-opt { font-size: 9.5px; font-weight: 700; color: #94a3b8; background: #1e293b; padding: 1px 5px; border-radius: 999px; }
+    .tc-input, .tc-select { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px;
+      border: 1px solid #334155; background: #0b1220; color: #f1f5f9; font-size: 14px; font-weight: 600;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease; }
+    .tc-input::placeholder { color: #8b9bb4; font-weight: 500; }
+    .tc-input:hover, .tc-select:hover { border-color: #475569; }
+    .tc-input:focus, .tc-select:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, .22); }
+    .tc-input.is-bad, .tc-select.is-bad { border-color: #fb7185; box-shadow: 0 0 0 3px rgba(244, 63, 94, .18); }
+    .tc-select-wrap { position: relative; }
+    .tc-select { appearance: none; -webkit-appearance: none; padding-right: 38px; cursor: pointer; }
+    .tc-select:invalid, .tc-select option[value=""] { color: #8b9bb4; }
+    .tc-caret { position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 11px; color: #94a3b8; pointer-events: none; }
+    .tc-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .tc-action { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border-radius: 12px; border: 1px solid #334155; background: #0b1220; color: #cbd5e1;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      transition: transform .14s ease, background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease; }
+    .tc-action:hover { border-color: #475569; color: #f1f5f9; background: #111c30; }
+    .tc-action:active { transform: scale(.985); }
+    .tc-action:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    .tc-action[aria-pressed="true"].is-buy { color: #6ee7b7; background: rgba(16, 185, 129, .18);
+      border-color: rgba(52, 211, 153, .75); box-shadow: 0 0 0 3px rgba(16, 185, 129, .16); }
+    .tc-action[aria-pressed="true"].is-hold { color: #fde68a; background: rgba(245, 158, 11, .18);
+      border-color: rgba(252, 211, 77, .75); box-shadow: 0 0 0 3px rgba(245, 158, 11, .16); }
+    .tc-action[aria-pressed="true"].is-sell { color: #fecdd3; background: rgba(244, 63, 94, .18);
+      border-color: rgba(251, 113, 133, .75); box-shadow: 0 0 0 3px rgba(244, 63, 94, .16); }
+    .tc-comment-wrap { position: relative; }
+    .tc-comment-wrap .tc-input { padding-right: 62px; }
+    .tc-count { position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      font-size: 10.5px; font-weight: 700; color: #94a3b8; font-variant-numeric: tabular-nums; pointer-events: none; }
+    .tc-submit-row { display: flex; flex-direction: column; gap: 8px; }
+    .tc-hint { font-size: 11px; line-height: 1.5; font-weight: 600; color: #94a3b8; word-break: keep-all;
+      transition: color .2s ease; }
+    .tc-hint.is-bad { color: #fda4af; }
+    .tc-hint.is-ok { color: #6ee7b7; }
+    .tc-submit { min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid transparent;
+      font-size: 14px; font-weight: 800; color: #04141a; background: linear-gradient(135deg, #7dd3fc, #0ea5e9);
+      cursor: pointer; transition: filter .18s ease, transform .14s ease, background .18s ease, color .18s ease, box-shadow .18s ease;
+      box-shadow: 0 6px 18px -8px rgba(14, 165, 233, .9); }
+    .tc-submit:hover:not(:disabled) { filter: brightness(1.07); }
+    .tc-submit:active:not(:disabled) { transform: translateY(1px); }
+    .tc-submit:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 3px; }
+    .tc-submit:disabled { background: #1e293b; color: #8b9bb4; box-shadow: none; cursor: not-allowed; }
+
+    /* 피드 */
+    .tc-feed-head { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 20px; padding-top: 16px; border-top: 1px solid #1e293b; }
+    .tc-feed-title { font-size: 12px; font-weight: 800; color: #cbd5e1; }
+    .tc-refresh { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #334155;
+      background: #0b1220; color: #cbd5e1; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      transition: background .18s ease, border-color .18s ease, color .18s ease; }
+    .tc-refresh:hover { background: #111c30; border-color: #475569; color: #f1f5f9; }
+    .tc-refresh:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    .tc-feed { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+    .tc-item { padding: 12px; border-radius: 12px; background: rgba(15, 23, 42, .8); border: 1px solid #1e293b;
+      animation: tcIn .26s ease both; }
+    .tc-item.is-still { animation: none; }
+    @keyframes tcIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .tc-item-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tc-nick { max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: 12.5px; font-weight: 800; color: #f1f5f9; }
+    .tc-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; white-space: nowrap; border: 1px solid transparent;
+      font-variant-numeric: tabular-nums; }
+    .tc-badge.is-buy { color: #6ee7b7; background: rgba(16, 185, 129, .14); border-color: rgba(16, 185, 129, .38); }
+    .tc-badge.is-hold { color: #fde68a; background: rgba(245, 158, 11, .14); border-color: rgba(245, 158, 11, .38); }
+    .tc-badge.is-sell { color: #fecdd3; background: rgba(244, 63, 94, .14); border-color: rgba(244, 63, 94, .38); }
+    .tc-time { margin-left: auto; font-size: 10.5px; font-weight: 600; color: #94a3b8; white-space: nowrap; }
+    .tc-msg { margin-top: 6px; font-size: 12.5px; line-height: 1.55; color: #cbd5e1;
+      word-break: keep-all; overflow-wrap: anywhere; }
+    .tc-skel { height: 52px; border-radius: 12px; background: linear-gradient(90deg, #111c30 25%, #16233a 37%, #111c30 63%);
+      background-size: 400% 100%; animation: tcShimmer 1.3s ease-in-out infinite; }
+    @keyframes tcShimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+    /* 빈 상태 */
+    .tc-empty { margin-top: 8px; padding: 20px 16px; border-radius: 12px; border: 1px dashed #334155;
+      background: rgba(15, 23, 42, .45); text-align: center; }
+    .tc-empty-emoji { font-size: 22px; line-height: 1; }
+    .tc-empty-title { margin-top: 8px; font-size: 12.5px; font-weight: 800; color: #e2e8f0; }
+    .tc-empty-desc { margin-top: 4px; font-size: 11px; line-height: 1.55; color: #94a3b8; word-break: keep-all; }
+    .tc-foot { margin-top: 12px; font-size: 10.5px; line-height: 1.55; color: #94a3b8; word-break: keep-all; }
+
+    @media (min-width: 640px) {
+      .tc-section { padding: 20px; }
+      .tc-form { grid-template-columns: 1fr 1fr; column-gap: 12px; }
+      .tc-form > .tc-span2 { grid-column: 1 / -1; }
+      .tc-submit-row { flex-direction: row; align-items: center; justify-content: space-between; }
+      .tc-hint { max-width: 62%; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .seg-pill, .ratio-fill, .fill-bar, .m-bar,
-      #score-modal, #score-modal .modal-panel, #drawer-section {
-        transition-duration: .001ms !important; transition-delay: 0s !important; }
+      #score-modal, #score-modal .modal-panel, #drawer-section,
+      .tc-bar-seg, .tc-item {
+        transition-duration: .001ms !important; transition-delay: 0s !important;
+        animation-duration: .001ms !important; animation-delay: 0s !important; }
       .radar .dot { animation-delay: 0s !important; animation-duration: .001ms !important; }
+      .tc-skel { animation: none !important; }
     }
   </style>
 </head>
@@ -265,6 +400,120 @@
       <div id="etf-chart" class="etf-chart" role="list" aria-label="최근 거래일 비트코인 현물 ETF 순유입·순유출 막대 차트"></div>
       <div id="etf-chips" class="etf-chips"></div>
       <p id="etf-note" class="text-[11px] text-slate-500 leading-relaxed mt-2 break-keep"></p>
+    </section>
+
+    <!-- 3.7단: 💬 오늘의 매매 체크 & 한마디 — 익명 실시간 커뮤니티 (Supabase, RLS: 읽기·쓰기만 공개) -->
+    <section id="trade-check-section" class="spot tc-section" aria-labelledby="tc-title">
+      <div class="tc-head">
+        <div>
+          <h2 id="tc-title" class="tc-title">💬 오늘의 매매 체크 &amp; 한마디</h2>
+          <p class="tc-sub">닉네임만 남기면 끝 — 지금 내 선택을 한 줄로 남겨 보세요</p>
+        </div>
+        <span id="tc-live" class="tc-live" role="status" aria-live="polite">연결 중…</span>
+      </div>
+
+      <!-- 상단 오늘의 집계 바 (KST 기준 오늘 작성된 글) -->
+      <div id="tc-summary" class="tc-summary">
+        <div class="tc-summary-head">
+          <span id="tc-summary-count" class="tc-summary-count">오늘의 체크를 불러오는 중…</span>
+          <span id="tc-summary-note" class="tc-summary-note"></span>
+        </div>
+        <div class="tc-bar" role="img" aria-label="오늘의 매수·관망·매도 비율">
+          <span id="tc-bar-buy" class="tc-bar-seg is-buy"></span>
+          <span id="tc-bar-hold" class="tc-bar-seg is-hold"></span>
+          <span id="tc-bar-sell" class="tc-bar-seg is-sell"></span>
+        </div>
+        <div class="tc-legend">
+          <span><i class="tc-dot is-buy"></i>🟢 매수 <b id="tc-pct-buy">—</b></span>
+          <span><i class="tc-dot is-hold"></i>🟡 관망 <b id="tc-pct-hold">—</b></span>
+          <span><i class="tc-dot is-sell"></i>🔴 매도 <b id="tc-pct-sell">—</b></span>
+        </div>
+      </div>
+
+      <!-- 체크 남기기 -->
+      <form id="tc-form" class="tc-form" novalidate>
+        <div class="tc-field">
+          <label class="tc-label" for="tc-nickname">닉네임</label>
+          <input id="tc-nickname" class="tc-input" type="text" maxlength="12" placeholder="1~12자 (다음 방문에 자동 채움)" autocomplete="nickname" enterkeyhint="next" />
+        </div>
+
+        <div class="tc-field">
+          <label class="tc-label" for="tc-asset">자산 <span class="tc-req">필수</span></label>
+          <div class="tc-select-wrap">
+            <select id="tc-asset" class="tc-select">
+              <option value="">자산을 고르세요</option>
+              <optgroup label="크립토">
+                <option value="BTC">BTC · 비트코인</option>
+                <option value="ETH">ETH · 이더리움</option>
+                <option value="SOL">SOL · 솔라나</option>
+              </optgroup>
+              <optgroup label="주식 (미·한)">
+                <option value="SPY">SPY · 미국 S&amp;P 500</option>
+                <option value="QQQ">QQQ · 미국 나스닥 100</option>
+                <option value="SOXX">SOXX · 미국 반도체</option>
+                <option value="SCHD">SCHD · 미국 배당다우존스</option>
+                <option value="KOSPI">KOSPI · 한국 코스피</option>
+              </optgroup>
+              <optgroup label="채권 · 환율">
+                <option value="TLT">TLT · 미국 20년+ 장기채</option>
+                <option value="IEF">IEF · 미국 7-10년 중기채</option>
+                <option value="SGOV">SGOV · 미국 초단기채(파킹)</option>
+                <option value="USD/KRW">USD/KRW · 달러 환율</option>
+                <option value="JPY/KRW">JPY/KRW · 엔화 환율</option>
+              </optgroup>
+              <optgroup label="귀금속">
+                <option value="GLD">GLD · 금 ETF</option>
+                <option value="SLV">SLV · 은 ETF</option>
+              </optgroup>
+              <optgroup label="부동산 리츠">
+                <option value="O">O · 리얼티 인컴</option>
+                <option value="VNQ">VNQ · 미국 부동산 리츠</option>
+                <option value="TIGER리츠">TIGER리츠 · 한국 리츠 인프라</option>
+              </optgroup>
+              <optgroup label="원자재">
+                <option value="USO">USO · WTI 원유</option>
+                <option value="CPER">CPER · 구리</option>
+              </optgroup>
+            </select>
+            <span class="tc-caret" aria-hidden="true">▼</span>
+          </div>
+        </div>
+
+        <div class="tc-field tc-span2">
+          <span class="tc-label" id="tc-action-label">오늘의 선택 <span class="tc-req">필수</span></span>
+          <div class="tc-actions" role="group" aria-labelledby="tc-action-label">
+            <button type="button" class="tc-action is-buy" data-action="buy" aria-pressed="false">🟢 매수</button>
+            <button type="button" class="tc-action is-hold" data-action="hold" aria-pressed="false">🟡 관망</button>
+            <button type="button" class="tc-action is-sell" data-action="sell" aria-pressed="false">🔴 매도</button>
+          </div>
+        </div>
+
+        <div class="tc-field tc-span2">
+          <label class="tc-label" for="tc-comment">한마디 <span class="tc-opt">선택</span></label>
+          <div class="tc-comment-wrap">
+            <input id="tc-comment" class="tc-input" type="text" maxlength="60" placeholder="왜 그렇게 봤는지 한 줄로 (링크는 올릴 수 없어요)" enterkeyhint="done" />
+            <span id="tc-count" class="tc-count">0/60</span>
+          </div>
+        </div>
+
+        <div class="tc-submit-row tc-span2">
+          <p id="tc-hint" class="tc-hint" role="status" aria-live="polite">자산과 매수·관망·매도를 고르면 등록할 수 있어요</p>
+          <button type="submit" id="tc-submit" class="tc-submit" disabled>체크 등록</button>
+        </div>
+      </form>
+
+      <!-- 피드 -->
+      <div class="tc-feed-head">
+        <h3 class="tc-feed-title">최근 올라온 체크</h3>
+        <button type="button" id="tc-refresh" class="tc-refresh" aria-label="피드 새로고침">↻ 새로고침</button>
+      </div>
+      <ul id="tc-feed" class="tc-feed" aria-live="polite" aria-label="최근 매매 체크 목록"></ul>
+      <div id="tc-empty" class="tc-empty">
+        <div class="tc-empty-emoji">🌱</div>
+        <p class="tc-empty-title">아직 올라온 체크가 없어요</p>
+        <p class="tc-empty-desc">첫 번째 체크의 주인공이 되어 보세요 — 위에서 자산과 선택만 고르면 3초면 끝나요.</p>
+      </div>
+      <p class="tc-foot">닉네임·자산·선택·한마디는 누구나 볼 수 있게 공개됩니다. 실명·연락처 같은 개인정보는 적지 마세요. 투자 권유가 아닌 개인 기록입니다.</p>
     </section>
 
     <!-- 4단: 상대 가성비 판독기 -->
