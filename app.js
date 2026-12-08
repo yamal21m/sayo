@@ -1817,8 +1817,10 @@ function tcSyncSubmit() {
   const btn = tcEl('tc-submit');
   if (!btn) return;
   const asset = tcEl('tc-asset') ? tcEl('tc-asset').value : '';
+  const commentEl = tcEl('tc-comment');
+  const hasUrl = !!(commentEl && TC_URL_RE.test(commentEl.value));
   const left = tcCooldownLeft();
-  const ready = !!(asset && tcState.action);
+  const ready = !!(asset && tcState.action) && !hasUrl;
   btn.disabled = tcState.busy || left > 0 || !ready;
   btn.textContent = tcState.busy ? '등록 중…' : (left > 0 ? Math.ceil(left / 1000) + '초 뒤 등록' : '체크 등록');
 }
@@ -2146,6 +2148,7 @@ function tcBind() {
         comment.classList.remove('is-bad');
         tcHintDefault();
       }
+      tcSyncSubmit();
     });
   }
 
