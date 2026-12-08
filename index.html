@@ -87,6 +87,8 @@
 
     /* 백테스트 근거 모달·가치함정 라벨 — 컴파일된 Talwind 에 없는 유틸만 직접 보충 */
     #backtest-modal .modal-panel { max-height: 86vh; }
+    /* 좁은 폭에서 BTC 한 줄이 한 단어만 다음 줄로 떨어지지 않게 줄바꿈을 고르게 */
+    #backtest-modal .btc-halving { text-wrap: balance; }
     #backtest-modal ul { list-style: disc; padding-left: 1rem; }
     #backtest-modal li + li { margin-top: 2px; }
     #modal-trap { border: 1px dashed rgba(245, 158, 11, .5); }
@@ -1019,7 +1021,7 @@
         <p class="text-slate-400">TLT 초록불 6번 중 3번 플러스 / 엔·원 7번 중 1번</p>
         <p class="font-extrabold text-amber-300 pt-1">크립토</p>
         <p class="text-slate-400">크립토는 반대였습니다 — 기존 초록불이 오히려 위험했습니다. 그래서 크립토만 다른 산식으로 계산합니다(20년 백테스트 기반).</p>
-        <p class="text-slate-200"><b class="text-emerald-200">BTC 초록불</b> — 완료된 반감기 사이클 3번 모두 1년 뒤 플러스</p>
+        <p class="text-slate-200 btc-halving"><b class="text-emerald-200">BTC 초록불</b> — 완료된 반감기 사이클 3번 모두 1년 뒤 플러스</p>
         <p class="font-extrabold text-slate-300 pt-1">한계</p>
         <ul class="text-slate-400 list-disc pl-4 space-y-0.5">
           <li>20년에 독립적으로 셀 수 있는 위기는 7번(2008·2011·2015·2018·2020·2022·2025)뿐입니다.</li>
