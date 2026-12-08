@@ -459,6 +459,23 @@
     .tc-share { min-height: 32px; padding: 5px 10px; font-size: 11px; }
     @media (prefers-reduced-motion: reduce) { .etf-panel { animation: none; } .btab:active { transform: none; } }
 
+    /* ─────────────────────────────────────────────────────────────
+       2026-12-09 — 데스크톱 전용 좌측 세로 탭 레일
+       컴퓨터로 볼 때 탭이 화면 아래에 몰려 잘 안 보이던 것을, 왼쪽에 세로로
+       세워 아이콘 + 라벨이 한 줄씩 읽히게 합니다. 1280px 미만(모바일·태블릿·
+       작은 창)은 위의 하단 3탭바를 그대로 씁니다.
+       ───────────────────────────────────────────────────────────── */
+    @media (min-width: 1280px) {
+      /* 하단 탭바가 없으니 아래 여백을 줄입니다(레일은 화면 세로 가운데 고정) */
+      body { padding-bottom: 40px; }
+      .btabs { left: 20px; top: 50%; bottom: auto; transform: translateY(-50%);
+        width: auto; min-width: 88px; grid-template-columns: 1fr; gap: 6px;
+        padding: 8px; border-radius: 20px; }
+      .btab { flex-direction: row; justify-content: flex-start; gap: 8px;
+        min-height: 52px; padding: 8px 12px; font-size: 12px; }
+      .btab-ico { font-size: 18px; }
+    }
+
   </style>
 </head>
 <body class="min-h-screen">

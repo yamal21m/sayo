@@ -3,7 +3,7 @@
  *  · 오프라인: 캐시된 앱 셸 + 직전에 받아 둔 data.json 으로 화면이 열림
  *  · 교차 출처(업비트·코인베이스·공포탐욕·카운터·환율)는 캐시하지 않고 네트워크 직통
  */
-const CACHE_NAME = 'sayo-shell-v17'; // v17: BTC 반감기 한 줄 줄바꿈 균형(text-wrap: balance) 보정(2026-12-09)
+const CACHE_NAME = 'sayo-shell-v18'; // v18: 데스크톱(≥1280px) 좌측 세로 탭 레일 — 탭이 아래에 몰려 안 보이던 문제(2026-12-09)
 
 const SHELL_URLS = [
   '/',
