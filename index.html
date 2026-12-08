@@ -174,11 +174,8 @@
     .tc-bar-seg.is-sell { background: linear-gradient(90deg, #fb7185, #e11d48); }
     .tc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 8px;
       font-size: 11px; font-weight: 700; color: #cbd5e1; font-variant-numeric: tabular-nums; }
-    .tc-legend > span { display: inline-flex; align-items: center; gap: 5px; }
-    .tc-dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; flex: none; }
-    .tc-dot.is-buy { background: #34d399; }
-    .tc-dot.is-hold { background: #fcd34d; }
-    .tc-dot.is-sell { background: #fb7185; }
+    .tc-legend > span { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+    .tc-legend b { color: #f1f5f9; font-weight: 800; }
 
     /* 입력 폼 */
     .tc-form { margin-top: 16px; display: grid; gap: 12px; }
@@ -424,9 +421,9 @@
           <span id="tc-bar-sell" class="tc-bar-seg is-sell"></span>
         </div>
         <div class="tc-legend">
-          <span><i class="tc-dot is-buy"></i>🟢 매수 <b id="tc-pct-buy">—</b></span>
-          <span><i class="tc-dot is-hold"></i>🟡 관망 <b id="tc-pct-hold">—</b></span>
-          <span><i class="tc-dot is-sell"></i>🔴 매도 <b id="tc-pct-sell">—</b></span>
+          <span>🟢 매수 <b id="tc-pct-buy">—</b></span>
+          <span>🟡 관망 <b id="tc-pct-hold">—</b></span>
+          <span>🔴 매도 <b id="tc-pct-sell">—</b></span>
         </div>
       </div>
 
