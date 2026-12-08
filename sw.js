@@ -3,7 +3,7 @@
  *  · 오프라인: 캐시된 앱 셸 + 직전에 받아 둔 data.json 으로 화면이 열림
  *  · 교차 출처(업비트·코인베이스·공포탐욕·카운터·환율)는 캐시하지 않고 네트워크 직통
  */
-const CACHE_NAME = 'sayo-shell-v7'; // v7: 푸터에 선봄 출품작 배지 추가(2026-12-08)
+const CACHE_NAME = 'sayo-shell-v8'; // v8: 헤더에 🔗 공유 버튼 추가(2026-12-08)
 
 const SHELL_URLS = [
   '/',

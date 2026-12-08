@@ -1468,6 +1468,94 @@ document.addEventListener('keydown', function (e) {
 });
   
 
+/* ── 🔗 공유 버튼 (2026-12-08) ──────────────────────────────────────
+   모바일처럼 navigator.share 가 되는 환경에서는 시스템 공유 시트(title·text·url)를,
+   그 밖(대부분의 데스크톱)에서는 링크 복사로 같은 목적을 이룹니다.
+   사용자가 공유 시트를 그냥 닫은 AbortError 는 실패가 아니므로 아무 안내도 하지 않습니다. */
+const SHARE_URL = 'https://sayo-umber.vercel.app/';
+const SHARE_PAYLOAD = {
+  title: 'SAYO (사요) — 그래서 지금 사요?',
+  text: '6대 자산 바겐세일 신호등 — 지금 싼 자산이 뭔지 한눈에 보세요',
+  url: SHARE_URL
+};
+const SHARE_LABEL = '🔗 공유';
+let shareFeedbackTimer = null;
+
+// clipboard API 가 막힌 환경(권한 거부·비보안 컨텍스트)을 위한 옛 방식 복사
+function legacyCopyText(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '0';
+  ta.style.left = '-9999px';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  let ok = false;
+  try {
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    ok = document.execCommand('copy');
+  } catch (e) {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+async function copyShareUrl() {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(SHARE_URL);
+      return true;
+    } catch (e) { /* 다음 방식으로 */ }
+  }
+  return legacyCopyText(SHARE_URL);
+}
+
+function showShareFeedback(ok) {
+  const btn = document.getElementById('share-btn');
+  const live = document.getElementById('share-live');
+  const msg = ok
+    ? '링크가 복사되었습니다. 붙여넣기로 공유하세요.'
+    : '링크를 복사하지 못했습니다. 주소창의 주소를 복사해 주세요.';
+  if (live) live.textContent = msg;
+  if (!btn) return;
+  if (shareFeedbackTimer) clearTimeout(shareFeedbackTimer);
+  btn.textContent = ok ? '✅ 링크 복사됨' : '⚠️ 복사 실패';
+  btn.classList.toggle('is-done', ok);
+  btn.classList.toggle('is-fail', !ok);
+  btn.title = msg;
+  shareFeedbackTimer = setTimeout(function () {
+    btn.textContent = SHARE_LABEL;
+    btn.classList.remove('is-done');
+    btn.classList.remove('is-fail');
+    btn.title = '사요레이더 링크를 공유합니다 (모바일: 공유 시트 · PC: 링크 복사)';
+    shareFeedbackTimer = null;
+  }, 2200);
+}
+
+async function onShareClick() {
+  const btn = document.getElementById('share-btn');
+  if (btn && btn.dataset.busy === '1') return;   // 공유 시트가 떠 있는 동안 중복 호출 방지
+  if (btn) btn.dataset.busy = '1';
+  try {
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(SHARE_PAYLOAD);
+        return;                                   // 공유 시트로 넘겼습니다 — 별도 안내 없음
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;  // 사용자가 닫음 — 조용히 무시
+        // NotAllowedError·TypeError 등은 복사로 대체합니다
+      }
+    }
+    const ok = await copyShareUrl();
+    showShareFeedback(ok);
+  } finally {
+    if (btn) delete btn.dataset.busy;
+  }
+}
+
 /* ── 정적 버튼 연결 (2026-12-02) ─────────────────────────────────────
    CSP 를 `script-src 'self'` 로 좁히기 위해 인라인 onclick 7곳을 옮겼습니다.
    버튼은 모두 정적 마크업이라 스크립트가 실행될 때(DOM 준비 후) 그대로 붙으면 됩니다. */
@@ -1477,6 +1565,7 @@ function bindStaticHandlers() {
     if (el) el.addEventListener('click', fn);
   }
   on('filter-btn', function () { filterGreenOnly(); });
+  on('share-btn', onShareClick);
   on('movers-btn', function () { openMoversDrawer(); });
   on('btn-1d', function () { setPeriod('1D'); });
   on('btn-1w', function () { setPeriod('1W'); });

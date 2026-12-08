@@ -95,6 +95,22 @@
     .fill-bar { transition: width .6s cubic-bezier(.2, .8, .2, 1); }
     .m-bar { transition: width .58s cubic-bezier(.2, .8, .2, 1); }
 
+    /* 🔗 공유 버튼 — 헤더 방문자 줄 오른쪽. 시각 높이는 28px 로 두되, ::after 로
+       누를 수 있는 영역을 44px 까지 넓혀 모바일 손가락 기준을 지킵니다. */
+    .share-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      min-height: 28px; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1;
+      color: #7dd3fc; background: rgba(14, 165, 233, .12); border: 1px solid rgba(56, 189, 248, .35);
+      white-space: nowrap; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+    .share-btn::after { content: ""; position: absolute; inset: -8px; border-radius: inherit; }
+    .share-btn:hover { color: #e0f2fe; background: rgba(14, 165, 233, .22); border-color: rgba(56, 189, 248, .55); }
+    .share-btn:active { transform: translateY(1px); }
+    .share-btn:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
+    .share-btn.is-done { color: #6ee7b7; background: rgba(16, 185, 129, .14); border-color: rgba(16, 185, 129, .45); }
+    .share-btn.is-fail { color: #fcd34d; background: rgba(245, 158, 11, .14); border-color: rgba(245, 158, 11, .45); }
+    /* 화면 낭독기 전용 안내문 */
+    .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+      clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
     @media (prefers-reduced-motion: reduce) {
       .seg-pill, .ratio-fill, .fill-bar, .m-bar,
       #score-modal, #score-modal .modal-panel, #drawer-section {
@@ -120,11 +136,15 @@
           <span id="update-time" class="text-xs text-slate-400 bg-slate-800 px-2.5 py-1 rounded-full whitespace-nowrap" title="시세·지표 스냅샷 파일(data.json)이 만들어진 시각입니다. 하루 3회(07·16·23시 무렵) GitHub Actions로 갱신되며 지연될 수 있습니다.">시세 스냅샷 불러오는 중…</span>
           <span id="update-age" class="hidden text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-500/40 px-2 py-1 rounded-full whitespace-nowrap" title="마지막 스냅샷이 만들어진 뒤 지난 시간입니다. 다음 자동 갱신 전까지는 이전 값을 보여 줍니다."></span>
         </div>
-        <div id="visitor-stats" class="text-[11px] text-slate-400 flex items-center gap-1.5 font-medium pr-1 whitespace-nowrap" title="방문자 수 — 같은 기기에서는 하루 1회만 집계됩니다 (KST 기준)">
-          <span class="text-slate-500">👥 방문자</span>
-          <span>오늘 <strong id="visitor-today" class="text-slate-300 font-semibold">—</strong></span>
-          <span class="text-slate-600">·</span>
-          <span>누적 <strong id="visitor-total" class="text-slate-300 font-semibold">—</strong></span>
+        <div class="flex items-center justify-between gap-2 w-full sm:w-auto sm:justify-end sm:gap-3">
+          <div id="visitor-stats" class="text-[11px] text-slate-400 flex items-center gap-1.5 font-medium pr-1 whitespace-nowrap" title="방문자 수 — 같은 기기에서는 하루 1회만 집계됩니다 (KST 기준)">
+            <span class="text-slate-500">👥 방문자</span>
+            <span>오늘 <strong id="visitor-today" class="text-slate-300 font-semibold">—</strong></span>
+            <span class="text-slate-600">·</span>
+            <span>누적 <strong id="visitor-total" class="text-slate-300 font-semibold">—</strong></span>
+          </div>
+          <button type="button" id="share-btn" class="share-btn shrink-0" aria-label="사요레이더 링크 공유하기 — 모바일에서는 공유 시트가, PC에서는 링크 복사가 열립니다" title="사요레이더 링크를 공유합니다 (모바일: 공유 시트 · PC: 링크 복사)">🔗 공유</button>
+          <span id="share-live" class="vh" role="status" aria-live="polite"></span>
         </div>
       </div>
     </div>
