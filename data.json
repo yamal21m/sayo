@@ -789,6 +789,19 @@
     "stale": false,
     "staleReason": null
   },
+  "mvrvZScore": {
+    "date": "2026-12-07",
+    "value": -0.13474,
+    "btcCloseUsd": 47408.34,
+    "asOfBlock": 979271,
+    "source": "Explore21",
+    "chartUrl": "https://charts.explore21.com/bitcoin-mvrv-z-score",
+    "license": "CC BY 4.0",
+    "attribution": "Data: Explore21 (https://charts.explore21.com/bitcoin-mvrv-z-score), CC BY 4.0",
+    "fetchedAt": "2026-12-08T19:45:30+09:00",
+    "stale": false,
+    "staleReason": null
+  },
   "status": {
     "degraded": false,
     "failed": [],

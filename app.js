@@ -146,6 +146,7 @@ function renderLoading() {
       </div>`).join('');
   }
   renderEtfFlows('loading');
+  renderMvrv('loading');
 }
 
 // data.json 을 끝내 받지 못했을 때: 가짜 수치 대신 분명한 실패 안내
@@ -168,6 +169,7 @@ function renderLoadError() {
   const ratios = document.getElementById('ratios-list');
   if (ratios) ratios.innerHTML = '<p class="text-xs text-slate-500">데이터를 받지 못해 표시할 수 없습니다.</p>';
   renderEtfFlows('error');
+  renderMvrv('error');
 }
 
 function getSignalInfo(score) {
@@ -319,6 +321,7 @@ function renderAll() {
   renderCategories();
   renderRatios();
   renderEtfFlows('ready');
+  renderMvrv('ready');
   renderMarket();
   renderUsFng();
   renderLevelCards();
@@ -760,11 +763,124 @@ function renderEtfFlows(state) {
   liveEl.title = 'Farside Investors 공개 표 기준 · 스냅샷 ' + (f.fetchedAt ? String(f.fetchedAt).replace('T', ' ').slice(0, 16) : '—');
 }
 
+/* ────────────────────────────────────────────────────────────────
+   🧭 비트코인 MVRV Z-Score (data.json · mvrvZScore)
+   · Explore21 무료 공개 API(키 불필요 · CC BY 4.0)에서 받은 값을 그대로 그립니다
+   · 수집이 실패한 회차는 직전 정상 스냅샷이 그대로 오고 mvrvZScore.stale=true 가 됩니다
+     → 지어낸 값 없이 받은 값만 그리고 '직전값 유지'로 표시합니다
+   · 게이지 축: -1(저평가) ~ 7+ (0 = 평균 매입가, 2 = 적정 상한, 5 = 과열·극단 경계)
+   ──────────────────────────────────────────────────────────────── */
+const MVRV_AXIS_MIN = -1;
+const MVRV_AXIS_MAX = 7;
+
+// 값 → 구간(배지·색·초보자용 한 줄 해설). 임계값은 화면 범례와 같습니다.
+function mvrvZone(v) {
+  if (!isFinite(v)) {
+    return {
+      key: 'neutral',
+      badge: '집계 대기',
+      text: '값을 불러오는 중입니다…'
+    };
+  }
+  if (v <= 0) {
+    return {
+      key: 'cheap',
+      badge: '저평가(바닥권)',
+      text: '사람들이 산 평균 가격(실현시가총액)보다 지금 시장 가격이 낮은, 역사적 저평가 구간이에요. 바닥권에서 자주 나오는 값입니다.'
+    };
+  }
+  if (v < 2) {
+    return {
+      key: 'normal',
+      badge: '적정',
+      text: '과열 없이 적정 구간에서 움직이고 있어요. 역사적으로 이 구간에 가장 오래 머물렀습니다.'
+    };
+  }
+  if (v < 5) {
+    return {
+      key: 'hot',
+      badge: '과열',
+      text: '과열 구간에 들어섰어요. 상승세가 강한 자리이니 분할 매도·익절을 함께 고민해 볼 만합니다.'
+    };
+  }
+  return {
+    key: 'extreme',
+    badge: '극단 고평가',
+    text: '역사적으로 드문 극단 고평가 구간이에요. 지난 사이클 고점 부근에서 나왔던 값입니다.'
+  };
+}
+
+function renderMvrv(state) {
+  const valueEl = document.getElementById('mvrv-value');
+  const badgeEl = document.getElementById('mvrv-badge');
+  const statusEl = document.getElementById('mvrv-status');
+  const markerEl = document.getElementById('mvrv-marker');
+  const gaugeEl = document.getElementById('mvrv-gauge');
+  const liveEl = document.getElementById('mvrv-live');
+  const priceEl = document.getElementById('mvrv-price');
+  const noteEl = document.getElementById('mvrv-note');
+  if (!valueEl || !badgeEl || !statusEl || !markerEl || !gaugeEl || !liveEl || !priceEl || !noteEl) return;
+
+  const m = appData && appData.mvrvZScore;
+
+  function paint(z) {
+    valueEl.className = 'mv-value is-' + z.key;
+    badgeEl.className = 'mv-badge is-' + z.key;
+    statusEl.className = 'mv-status' + (z.key === 'neutral' ? '' : ' is-' + z.key);
+  }
+
+  if (!m || m.value == null || !isFinite(Number(m.value))) {
+    const z = mvrvZone(NaN);
+    paint(z);
+    valueEl.textContent = '—';
+    badgeEl.textContent = z.badge;
+    markerEl.classList.add('is-off');
+    priceEl.textContent = 'BTC —';
+    noteEl.textContent = '';
+    gaugeEl.setAttribute('aria-label', 'MVRV Z-Score 구간 게이지 — 아직 값이 없습니다');
+    if (state === 'error') {
+      statusEl.textContent = 'MVRV Z-Score 를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.';
+      liveEl.textContent = '연결 실패';
+      liveEl.title = '';
+    } else if (state === 'ready') {
+      statusEl.textContent = 'MVRV Z-Score 데이터가 아직 없습니다. 다음 자동 갱신 때 채워집니다.';
+      liveEl.textContent = '집계 대기';
+      liveEl.title = '';
+    } else {
+      statusEl.textContent = '값을 불러오는 중입니다…';
+      liveEl.textContent = '불러오는 중…';
+      liveEl.title = '';
+    }
+    return;
+  }
+
+  const v = Number(m.value);
+  const z = mvrvZone(v);
+  paint(z);
+  valueEl.textContent = v.toFixed(2);
+  badgeEl.textContent = z.badge;
+  statusEl.textContent = z.text;
+  priceEl.textContent = (m.btcCloseUsd != null && isFinite(Number(m.btcCloseUsd)))
+    ? 'BTC $' + Number(m.btcCloseUsd).toLocaleString('en-US', { maximumFractionDigits: 0 })
+    : 'BTC —';
+
+  const axisPos = (Math.min(Math.max(v, MVRV_AXIS_MIN), MVRV_AXIS_MAX) - MVRV_AXIS_MIN) / (MVRV_AXIS_MAX - MVRV_AXIS_MIN) * 100;
+  markerEl.classList.remove('is-off');
+  markerEl.style.left = Math.min(100, Math.max(0, axisPos)).toFixed(1) + '%';
+  gaugeEl.setAttribute('aria-label', 'MVRV Z-Score 현재 ' + valueEl.textContent + ' — ' + z.badge + ' 구간');
+
+  const dp = etfDateParts(m.date);
+  liveEl.textContent = m.stale ? '직전값 유지' : dp.short + ' 기준';
+  liveEl.title = 'Explore21 공개 데이터(CC BY 4.0) · 스냅샷 ' + (m.fetchedAt ? String(m.fetchedAt).replace('T', ' ').slice(0, 16) : '—');
+  noteEl.textContent = m.stale
+    ? ' · 직전 정상값 유지' + (m.staleReason ? ' (' + m.staleReason + ')' : '')
+    : '';
+}
+
 function isModalOpen() {
   const el = document.getElementById('score-modal');
   return !!el && el.classList.contains('is-open');
 }
-
 function openModal(ticker) {
   modalTicker = ticker;
   const el = document.getElementById('score-modal');

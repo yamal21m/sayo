@@ -266,6 +266,65 @@
     .tc-empty-desc { margin-top: 4px; font-size: 11px; line-height: 1.55; color: #94a3b8; word-break: keep-all; }
     .tc-foot { margin-top: 12px; font-size: 10.5px; line-height: 1.55; color: #94a3b8; word-break: keep-all; }
 
+    /* ─────────────────────────────────────────────────────────────
+       🧭 비트코인 MVRV Z-Score — 초보자용 구간 게이지·범례
+       (게이지 축: -1 저평가 ~ 7+ · 2 = 적정 상한 · 5 = 과열·극단 경계)
+       ───────────────────────────────────────────────────────────── */
+    .mv-sub { margin-top: 2px; font-size: 11px; color: #94a3b8; word-break: keep-all; }
+    .mv-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 12px; }
+    .mv-value-wrap { display: flex; align-items: flex-end; gap: 8px; min-width: 0; flex-wrap: wrap; }
+    .mv-value { font-size: 31px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: #cbd5e1; }
+    .mv-value.is-cheap { color: #6ee7b7; }
+    .mv-value.is-normal { color: #7dd3fc; }
+    .mv-value.is-hot { color: #fcd34d; }
+    .mv-value.is-extreme { color: #fda4af; }
+    .mv-value.is-neutral { color: #94a3b8; }
+    .mv-price { font-size: 11px; color: #94a3b8; white-space: nowrap; margin-bottom: 2px; }
+    .mv-badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 800; padding: 3px 9px;
+      border-radius: 999px; border: 1px solid #334155; color: #94a3b8; background: rgba(148, 163, 184, .12);
+      white-space: nowrap; margin-bottom: 2px; }
+    .mv-badge.is-cheap { color: #6ee7b7; background: rgba(16, 185, 129, .16); border-color: rgba(16, 185, 129, .45); }
+    .mv-badge.is-normal { color: #7dd3fc; background: rgba(56, 189, 248, .14); border-color: rgba(56, 189, 248, .42); }
+    .mv-badge.is-hot { color: #fcd34d; background: rgba(245, 158, 11, .16); border-color: rgba(245, 158, 11, .45); }
+    .mv-badge.is-extreme { color: #fda4af; background: rgba(244, 63, 94, .16); border-color: rgba(244, 63, 94, .46); }
+    .mv-gauge-wrap { margin-top: 18px; }
+    .mv-gauge { position: relative; display: flex; height: 10px; border-radius: 999px; }
+    .mv-seg { height: 10px; }
+    .mv-seg.is-cheap { flex: 0 0 12.5%; background: #10b981; border-radius: 999px 0 0 999px; }
+    .mv-seg.is-normal { flex: 0 0 25%; background: #38bdf8; }
+    .mv-seg.is-hot { flex: 0 0 37.5%; background: #f59e0b; }
+    .mv-seg.is-extreme { flex: 0 0 25%; background: #f43f5e; border-radius: 0 999px 999px 0; }
+    .mv-marker { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 6px; height: 20px;
+      border-radius: 999px; background: #fff; box-shadow: 0 0 0 3px #0b0f19, 0 2px 6px rgba(0, 0, 0, .5);
+      transition: left .55s cubic-bezier(.22, .8, .28, 1); }
+    .mv-marker.is-off { opacity: 0; }
+    .mv-scale { position: relative; height: 15px; margin-top: 7px; }
+    .mv-scale span { position: absolute; font-size: 10px; line-height: 1; color: #94a3b8; transform: translateX(-50%); white-space: nowrap; }
+    .mv-scale span:first-child { transform: none; }
+    .mv-scale span:last-child { transform: translateX(-100%); }
+    .mv-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px;
+      margin-top: 11px; padding: 0; list-style: none; }
+    .mv-legend li { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #94a3b8; min-height: 18px; }
+    .mv-legend li b { color: #e2e8f0; font-weight: 700; }
+    .mv-dot { width: 8px; height: 8px; border-radius: 999px; flex: 0 0 8px; }
+    .mv-legend li.is-cheap .mv-dot { background: #10b981; }
+    .mv-legend li.is-normal .mv-dot { background: #38bdf8; }
+    .mv-legend li.is-hot .mv-dot { background: #f59e0b; }
+    .mv-legend li.is-extreme .mv-dot { background: #f43f5e; }
+    .mv-status { margin-top: 11px; font-size: 12px; font-weight: 700; line-height: 1.55; color: #e2e8f0; word-break: keep-all; }
+    .mv-status.is-cheap { color: #a7f3d0; }
+    .mv-status.is-normal { color: #bae6fd; }
+    .mv-status.is-hot { color: #fde68a; }
+    .mv-status.is-extreme { color: #fecdd3; }
+    .mv-explain { margin-top: 8px; font-size: 11px; line-height: 1.65; color: #b6c2d4; word-break: keep-all; }
+    .mv-note { margin-top: 7px; font-size: 10.5px; line-height: 1.55; color: #94a3b8; word-break: keep-all; }
+    .mv-note a { color: #7dd3fc; text-decoration: underline; text-underline-offset: 2px; }
+    .mv-note a:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; border-radius: 4px; }
+    @media (min-width: 640px) {
+      .mv-legend { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .mv-value { font-size: 34px; }
+    }
+
     @media (min-width: 640px) {
       .tc-section { padding: 20px; }
       .tc-form { grid-template-columns: 1fr 1fr; column-gap: 12px; }
@@ -277,7 +336,7 @@
     @media (prefers-reduced-motion: reduce) {
       .seg-pill, .ratio-fill, .fill-bar, .m-bar,
       #score-modal, #score-modal .modal-panel, #drawer-section,
-      .tc-bar-seg, .tc-item {
+      .tc-bar-seg, .tc-item, .mv-marker {
         transition-duration: .001ms !important; transition-delay: 0s !important;
         animation-duration: .001ms !important; animation-delay: 0s !important; }
       .radar .dot { animation-delay: 0s !important; animation-duration: .001ms !important; }
@@ -662,6 +721,55 @@
       <div id="etf-chart" class="etf-chart" role="list" aria-label="최근 거래일 비트코인 현물 ETF 순유입·순유출 막대 차트"></div>
       <div id="etf-chips" class="etf-chips"></div>
       <p id="etf-note" class="text-[11px] text-slate-500 leading-relaxed mt-2 break-keep"></p>
+    </section>
+
+    <!-- 7단: 🧭 비트코인 MVRV Z-Score — 온체인 고평가·저평가 (Explore21 무료 공개 API · CC BY 4.0) -->
+    <section id="mvrv-section" class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4" aria-labelledby="mvrv-title">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h2 id="mvrv-title" class="text-sm font-bold text-slate-300">🧭 비트코인 MVRV Z-Score</h2>
+          <p class="mv-sub">비트코인이 역사적으로 비싼지 싼지 보는 온체인 지표</p>
+        </div>
+        <span id="mvrv-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">불러오는 중…</span>
+      </div>
+
+      <div class="mv-head">
+        <div class="mv-value-wrap">
+          <span id="mvrv-value" class="mv-value is-neutral">—</span>
+          <span id="mvrv-badge" class="mv-badge is-neutral">집계 대기</span>
+        </div>
+        <span id="mvrv-price" class="mv-price">BTC —</span>
+      </div>
+
+      <!-- 구간 게이지: 저평가(-1 이하) ~ 0 ~ 2(적정 상한) ~ 5(과열) ~ 7+ -->
+      <div class="mv-gauge-wrap">
+        <div id="mvrv-gauge" class="mv-gauge" role="img" aria-label="MVRV Z-Score 구간 게이지 — 아직 값을 불러오는 중입니다">
+          <span class="mv-seg is-cheap"></span>
+          <span class="mv-seg is-normal"></span>
+          <span class="mv-seg is-hot"></span>
+          <span class="mv-seg is-extreme"></span>
+          <span id="mvrv-marker" class="mv-marker is-off" style="left:0%"></span>
+        </div>
+        <div class="mv-scale" aria-hidden="true">
+          <span style="left:0%">저평가</span>
+          <span style="left:12.5%">0</span>
+          <span style="left:37.5%">2</span>
+          <span style="left:75%">5</span>
+          <span style="right:0">7+</span>
+        </div>
+      </div>
+
+      <!-- 초보자용 구간 범례: 게이지 색과 같은 순서로 읽으면 됩니다 -->
+      <ul class="mv-legend">
+        <li class="is-cheap"><i class="mv-dot" aria-hidden="true"></i><span><b>0 이하</b> 저평가(바닥권)</span></li>
+        <li class="is-normal"><i class="mv-dot" aria-hidden="true"></i><span><b>0~2</b> 적정</span></li>
+        <li class="is-hot"><i class="mv-dot" aria-hidden="true"></i><span><b>2~5</b> 과열</span></li>
+        <li class="is-extreme"><i class="mv-dot" aria-hidden="true"></i><span><b>5+</b> 극단 고평가</span></li>
+      </ul>
+
+      <p id="mvrv-status" class="mv-status">값을 불러오는 중입니다…</p>
+      <p class="mv-explain">사람들이 비트코인을 산 평균 가격(실현시가총액)과 지금 시장 가격의 차이를 표준편차로 나타낸 온체인 지표예요. 낮을수록 역사적 저평가, 높을수록 과열 구간으로 봅니다.</p>
+      <p class="mv-note">출처 <a href="https://charts.explore21.com/bitcoin-mvrv-z-score" target="_blank" rel="noopener">Explore21</a> · CC BY 4.0 · 투자 판단의 참고 지표일 뿐 권유가 아닙니다<span id="mvrv-note"></span></p>
     </section>
 
   </main>

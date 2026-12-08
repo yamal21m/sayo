@@ -60,6 +60,13 @@ Sayo-Radar — 6대 자산 바겐세일 신호등 (https://sayo-umber.vercel.app
 - 새 순서: ⚡ 이상 징후 레이더 → 🚦 6대 자산 신호등(→ 세부 종목 서랍) → 💬 오늘의 매매 체크 & 한마디 → ⚖️ 상대 가성비 → 🌡️ 시장 온도계 → 🏦 ETF 자금 흐름 → 푸터.
 - `.github/workflows/schedule.yml`·Supabase 스키마·스타일은 건드리지 않았습니다. `sw.js` 캐시 `v12`.
 
+## 2026-12-08 🧭 비트코인 MVRV Z-Score 카드
+- `🏦 ETF 자금 흐름` 카드 아래에 **🧭 비트코인 MVRV Z-Score** 카드를 추가했습니다(온체인 고평가·저평가).
+- **데이터 소스**: [Explore21](https://charts.explore21.com/bitcoin-mvrv-z-score) 무료 공개 API(`/v1/metrics/bitcoin-mvrv-z-score/latest`, 키·가입 불필요, 분당 30회, **CC BY 4.0** — 화면에 출처 링크를 표기). `update_data.py` 의 `get_btc_mvrv_zscore()` 가 3회 재시도 후, 응답의 `metric.id` 로 다른 지표가 아닌지 먼저 검증합니다.
+- **`data.json` 스키마**: 최상위 `mvrvZScore` — `date` · `value` · `btcCloseUsd` · `asOfBlock` · `source` · `chartUrl` · `license` · `attribution` · `fetchedAt` · `stale`/`staleReason`. 실패·역행 응답이면 **직전 정상 스냅샷 유지 + `status.degraded`**(추정치 생성 금지).
+- **화면(모르는 사람 기준으로 설명)**: 현재 값 + 구간 배지(0 이하 저평가(바닥권) / 0~2 적정 / 2~5 과열 / 5+ 극단 고평가) → `-1 ~ 7+` 수평 게이지(마커 = 현재 값, 0·2·5 눈금) → 같은 색의 구간 범례 → **현재 값에 따른 한 줄 해석** → 쉬운 설명("사람들이 산 평균 가격과 지금 가격의 차이를 표준편차로…") → 출처 링크.
+- 375px·1280px 모두 가로 넘침 없음·콘솔 오류 0건. `sw.js` 캐시 `v13`. `tests/test_update_data.py` 에 파서·스키마·전면 실패 시 직전값 유지 검증을 추가했습니다.
+
 ## style.css 다시 만들기
 `index.html` 에 클래스를 추가/변경한 뒤에는 아래 명령으로 다시 컴파일해 커밋하세요.
 

@@ -93,6 +93,7 @@ def load_previous_state():
       "kospiVol": None,
       "fxVol": None,
       "etfFlows": None,
+      "mvrvZScore": None,
   }
   if not os.path.exists("data.json"):
     return empty
@@ -139,6 +140,7 @@ def load_previous_state():
         "kospiVol": prev_market.get("kospiVol"),
         "fxVol": prev_market.get("fxVol"),
         "etfFlows": data.get("etfFlows"),
+        "mvrvZScore": data.get("mvrvZScore"),
     }
   except Exception as e:
     print(f"Warning: could not read previous data.json: {e}")
@@ -1489,6 +1491,113 @@ def get_btc_etf_flows(prev=None, max_retries=3):
     return None
 
 
+# ── 비트코인 MVRV Z-Score (Explore21 · CC BY 4.0) ─────────────────────
+#   시가총액과 실현시가총액(사람들이 산 평균 가격 기준)의 차이를 표준편차
+#   (Z-score)로 나타낸 온체인 지표입니다. 무료·무키 공개 API(분당 30회)이고
+#   화면에 출처 링크(Explore21 · CC BY 4.0)를 표기하면 됩니다.
+#   응답의 metric.id 를 먼저 검증해 다른 지표가 오면 수치를 쓰지 않고, 수집이
+#   실패하면 직전 정상 스냅샷을 유지합니다(추정치 생성 금지).
+MVRV_Z_URL = "https://data.explore21.com/v1/metrics/bitcoin-mvrv-z-score/latest"
+MVRV_Z_METRIC_ID = "bitcoin-mvrv-z-score"
+MVRV_Z_SOURCE = "Explore21"
+MVRV_Z_CHART_URL = "https://charts.explore21.com/bitcoin-mvrv-z-score"
+MVRV_Z_LICENSE = "CC BY 4.0"
+MVRV_Z_LABEL = "비트코인 MVRV Z-Score"
+MVRV_Z_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+        " (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json",
+}
+
+
+def _mvrv_http_get(url, max_retries=3):
+  """MVRV JSON 을 받아옵니다(3회 재시도)."""
+  last_err = None
+  for attempt in range(max_retries):
+    try:
+      req = urllib.request.Request(url, headers=MVRV_Z_HEADERS)
+      with urllib.request.urlopen(req, timeout=20) as res:
+        if res.status != 200:
+          raise RuntimeError(f"HTTP {res.status}")
+        return res.read().decode("utf-8", errors="replace")
+    except Exception as e:  # noqa: BLE001 — 소스별 실패는 상태로만 남깁니다
+      last_err = e
+      if attempt < max_retries - 1:
+        time.sleep(1.5 * (attempt + 1))
+  raise RuntimeError(f"{MVRV_Z_SOURCE} 응답 실패: {last_err}")
+
+
+def _parse_mvrv_payload(payload):
+  """Explore21 latest 응답에서 날짜·Z-score·BTC 종가를 뽑습니다."""
+  if not isinstance(payload, dict):
+    raise RuntimeError("MVRV 응답 형식이 다릅니다")
+  metric = payload.get("metric") or {}
+  if metric.get("id") != MVRV_Z_METRIC_ID:
+    raise RuntimeError(f"MVRV 지표 id 가 다릅니다({metric.get('id')})")
+  rows = payload.get("data") or []
+  picked = None
+  for row in rows:
+    if not isinstance(row, dict):
+      continue
+    date = str(row.get("date") or "")
+    value = row.get("mvrv_z_score")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+      continue
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+      continue
+    if not math.isfinite(value):
+      continue
+    picked = (date, float(value), row.get("btc_close_usd"))
+  if picked is None:
+    raise RuntimeError("MVRV 수치를 읽지 못했습니다")
+
+  date, value, close = picked
+  close_value = None
+  if isinstance(close, (int, float)) and not isinstance(close, bool) and math.isfinite(close):
+    close_value = round(float(close), 2)
+  block = payload.get("as_of_block")
+  return {
+      "date": date,
+      "value": round(value, 5),
+      "btcCloseUsd": close_value,
+      "asOfBlock": block if isinstance(block, int) and not isinstance(block, bool) else None,
+  }
+
+
+def get_btc_mvrv_zscore(prev=None, max_retries=3):
+  """비트코인 MVRV Z-Score — 실패하면 직전 정상 스냅샷을 유지합니다."""
+  prev = prev if isinstance(prev, dict) else None
+  try:
+    payload = json.loads(_mvrv_http_get(MVRV_Z_URL, max_retries=max_retries))
+    parsed = _parse_mvrv_payload(payload)
+    prev_date = prev.get("date") if prev else None
+    if prev_date and str(parsed["date"]) < str(prev_date):
+      raise RuntimeError(f"직전 스냅샷({prev_date})보다 과거 응답({parsed['date']})")
+    STATUS.ok(MVRV_Z_LABEL)
+    return {
+        **parsed,
+        "source": MVRV_Z_SOURCE,
+        "chartUrl": MVRV_Z_CHART_URL,
+        "license": MVRV_Z_LICENSE,
+        "attribution": f"Data: {MVRV_Z_SOURCE} ({MVRV_Z_CHART_URL}), {MVRV_Z_LICENSE}",
+        "fetchedAt": datetime.now(KST).isoformat(timespec="seconds"),
+        "stale": False,
+        "staleReason": None,
+    }
+  except Exception as e:  # noqa: BLE001 — 실패는 status 와 직전값 유지로 처리
+    reason = str(e)[:200] or "실패"
+    STATUS.fail(MVRV_Z_LABEL, reason)
+    print(f"Warning: {MVRV_Z_LABEL} 수집 실패 — {reason}")
+    if prev and prev.get("value") is not None:
+      keep = dict(prev)
+      keep["stale"] = True
+      keep["staleReason"] = reason
+      return keep
+    return None
+
+
 def main():
   STATUS.clear()
   prev_state = load_previous_state()
@@ -1839,6 +1948,9 @@ def main():
   # 비트코인 현물 ETF 자금 흐름 — 실패해도 직전 정상 스냅샷을 유지하고 status 에 남깁니다.
   etf_flows = get_btc_etf_flows(prev_state.get("etfFlows"))
 
+  # 비트코인 MVRV Z-Score (온체인 고평가·저평가) — 실패하면 직전 정상 스냅샷 유지
+  mvrv_z = get_btc_mvrv_zscore(prev_state.get("mvrvZScore"))
+
   market = {
       "kimchi": kimchi,
       "cryptoFng": fng_info,
@@ -1861,6 +1973,8 @@ def main():
       "market": market,
       # 미국 거래일마다 갱신되는 비트코인 현물 ETF 자금 흐름(최근 12거래일)
       "etfFlows": etf_flows,
+      # 비트코인 MVRV Z-Score(온체인 고평가·저평가) — Explore21 무료 공개 API, CC BY 4.0
+      "mvrvZScore": mvrv_z,
       # 조용한 열화 방지: 소스별 성공/실패를 남깁니다(화면은 degraded 일 때 경고 배너).
       "status": STATUS.as_dict(),
   }
@@ -1954,6 +2068,15 @@ def main():
     )
   else:
     print("Warning: BTC spot ETF flows unavailable this run.")
+
+  if mvrv_z and mvrv_z.get("date"):
+    mvrv_note = " (직전값 유지)" if mvrv_z.get("stale") else ""
+    print(
+        f"BTC MVRV Z-Score: {mvrv_z['date']}"
+        f" {mvrv_z.get('value')}{mvrv_note}"
+    )
+  else:
+    print("Warning: BTC MVRV Z-Score unavailable this run.")
 
   # ── 수집 현황(조용한 열화 방지) ────────────────────────────────
   status = STATUS.as_dict()

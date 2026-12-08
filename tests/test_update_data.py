@@ -148,6 +148,32 @@ def validate_schema(path):
     check("etfFlows.streak.days 숫자", has_numeric(streak.get("days")), streak)
     check("etfFlows.stale 는 bool", isinstance(etf.get("stale"), bool), etf.get("stale"))
 
+  # 비트코인 MVRV Z-Score — Explore21 공개 데이터에서 받은 값만 담기는지
+  mvrv = data.get("mvrvZScore")
+  check("mvrvZScore 존재", isinstance(mvrv, dict), type(mvrv).__name__)
+  if isinstance(mvrv, dict):
+    date = str(mvrv.get("date") or "")
+    date_parts = date.split("-")
+    check(
+        "mvrvZScore.date 는 YYYY-MM-DD",
+        len(date_parts) == 3 and all(p.isdigit() for p in date_parts),
+        date,
+    )
+    check("mvrvZScore.value 숫자", has_numeric(mvrv.get("value")), mvrv.get("value"))
+    check(
+        "mvrvZScore.value 범위(-1~10)",
+        has_numeric(mvrv.get("value")) and -1 <= mvrv["value"] <= 10,
+        mvrv.get("value"),
+    )
+    check("mvrvZScore.source", bool(mvrv.get("source")), mvrv.get("source"))
+    check(
+        "mvrvZScore.chartUrl 출처 링크",
+        str(mvrv.get("chartUrl") or "").startswith("https://charts.explore21.com/"),
+        mvrv.get("chartUrl"),
+    )
+    check("mvrvZScore.license CC BY 4.0", mvrv.get("license") == "CC BY 4.0", mvrv.get("license"))
+    check("mvrvZScore.stale 는 bool", isinstance(mvrv.get("stale"), bool), mvrv.get("stale"))
+
 
 def test_us_close_guard():
   et = u.US_EASTERN
@@ -199,6 +225,41 @@ def test_etf_flow_parser():
     check("ETF 파싱 — 열 순서가 다르면 거부", False, "거부하지 않음")
   except Exception:
     check("ETF 파싱 — 열 순서가 다르면 거부", True)
+
+
+def test_mvrv_parser():
+  """Explore21 MVRV 응답 파싱 — 지표 id 검증·결측 거부·음수 허용(네트워크 불필요)."""
+  payload = {
+      "metric": {"id": "bitcoin-mvrv-z-score"},
+      "as_of_block": 979271,
+      "license": "CC BY 4.0",
+      "data": [{"date": "2026-12-07", "mvrv_z_score": -0.13474, "btc_close_usd": 47408.34}],
+  }
+  parsed = u._parse_mvrv_payload(payload)
+  check("MVRV 파싱 — 날짜", parsed["date"] == "2026-12-07", parsed["date"])
+  check("MVRV 파싱 — 음수 값 유지", parsed["value"] == -0.13474, parsed["value"])
+  check("MVRV 파싱 — BTC 종가", parsed["btcCloseUsd"] == 47408.34, parsed["btcCloseUsd"])
+  check("MVRV 파싱 — as_of_block", parsed["asOfBlock"] == 979271, parsed["asOfBlock"])
+
+  # 여러 행이 오면 마지막 유효 행을 쓴니다 (latest 응답은 보통 1행)
+  multi = dict(payload, data=payload["data"] + [
+      {"date": "2026-12-08", "mvrv_z_score": None, "btc_close_usd": None},
+  ])
+  check("MVRV 파싱 — 결측 행은 건너뜀", u._parse_mvrv_payload(multi)["date"] == "2026-12-07",
+        u._parse_mvrv_payload(multi)["date"])
+
+  bad_metric = dict(payload, metric={"id": "bitcoin-price"})
+  try:
+    u._parse_mvrv_payload(bad_metric)
+    check("MVRV 파싱 — 다른 지표 id 거부", False, "거부하지 않음")
+  except Exception:
+    check("MVRV 파싱 — 다른 지표 id 거부", True)
+
+  try:
+    u._parse_mvrv_payload({"metric": {"id": "bitcoin-mvrv-z-score"}, "data": []})
+    check("MVRV 파싱 — 빈 응답 거부", False, "거부하지 않음")
+  except Exception:
+    check("MVRV 파싱 — 빈 응답 거부", True)
 
 
 def test_exit_code_branch():
@@ -265,6 +326,9 @@ def test_total_failure():
   etf = data.get("etfFlows") or {}
   check("전면 실패 → etfFlows 직전값 유지(stale)", etf.get("stale") is True, etf.get("stale"))
   check("전면 실패 → etfFlows asof 유지", bool(etf.get("asof")), etf.get("asof"))
+  mvrv = data.get("mvrvZScore") or {}
+  check("전면 실패 → mvrvZScore 직전값 유지(stale)", mvrv.get("stale") is True, mvrv.get("stale"))
+  check("전면 실패 → mvrvZScore 날짜 유지", bool(mvrv.get("date")), mvrv.get("date"))
 
 
 if __name__ == "__main__":
@@ -274,6 +338,8 @@ if __name__ == "__main__":
   test_us_close_guard()
   print("── 2-1. ETF 자금 흐름 표 파싱 ──")
   test_etf_flow_parser()
+  print("── 2-2. MVRV Z-Score 응답 파싱 ──")
+  test_mvrv_parser()
   print("── 3. exit 코드 분기 ──")
   test_exit_code_branch()
   print("── 4. 전면 실패 시뮬레이션 ──")
