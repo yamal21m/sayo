@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.09 08:52 KST",
+  "updatedAt": "2026.12.09 09:53 KST",
   "partial": false,
   "categories": [
     {
@@ -7,12 +7,12 @@
       "name": "채권 · 환율",
       "items": [
         {
-          "title": "미 국채금리 일제히 상승...구인·제조업 지표 호조에 유가 급등",
-          "source": "YTN",
-          "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9LbHVpVXNBNV9QbzdNSzBQdVFQMWxoVV9Bc2JUN19aTlFBaUN4MU80Qnk0eWV2T2lPbFZhc2staERGNmFoLVc3cXpoTFRBTWF0VGV0UnBONjhFNnVmbVE?oc=5",
-          "published": "2026-12-02",
-          "why": "사건 · 국채 금리는 채권 가격의 직접 입력값",
-          "also": 2
+          "title": "美 국채금리 소폭 상승…연준 올해 마지막 금리 결정 앞두고 관망세",
+          "source": "뉴스1",
+          "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1WaF9ZWVVaeDk5NVNmMXo2dzNyLWRoNkFnMG5FSDdpXzM4ZVVYOV9JVHNTcEJDaFNsMVg4S19CMy1lSENRTmhfbTdTRzlrM21RZ2dQZ04xNTM?oc=5",
+          "published": "2026-12-09",
+          "why": "정책 · 국채 금리는 채권 가격의 직접 입력값",
+          "also": 0
         },
         {
           "title": "원·달러 환율 1314.4원…2년2개월여만에 최저(상보)",
@@ -23,18 +23,18 @@
           "also": 7
         },
         {
-          "title": "\"일본은행, 이달 기준금리 '1.5% 정도'로 인상 방침...정부에 전달\"",
-          "source": "YTN",
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9DX0ROUGhnaVhjMTE1ajBfOEpFcWVTendZMjhtbTNOVl9jNUg3QmVlVC1nRTBweEJrRm01ZnVRX2ZHQ2dESU5QeFVTT3VxbmcyX0ZOVXpScEFLQ2FYOURKMDVhUWlPMi0tTmNzaDNSWG12Ulc0Q2c?oc=5",
-          "published": "2026-12-06",
-          "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
-          "also": 2
-        },
-        {
           "title": "한경연 \"한은, 한두차례 더 금리 인상할 듯…소비에는 제약\"",
           "source": "연합인포맥스",
           "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE14NXdIVVNrT3dndy1HLV8ybWlKYndobzF5S0RCVG5zdnYyYy0tOHVwWGFYTWl2OTVKRVI1VEJ4QzRnMWVpRkVxQmV4ejdBRGY3eWI0YnczUU1wdmcxQU5uMlhzZEY4LUdwTHp6MUdMQlg?oc=5",
           "published": "2026-12-07",
+          "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
+          "also": 1
+        },
+        {
+          "title": "\"일본은행, 이달 기준금리 '1.5% 정도'로 인상 방침...정부에 전달\"",
+          "source": "YTN",
+          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9DX0ROUGhnaVhjMTE1ajBfOEpFcWVTendZMjhtbTNOVl9jNUg3QmVlVC1nRTBweEJrRm01ZnVRX2ZHQ2dESU5QeFVTT3VxbmcyX0ZOVXpScEFLQ2FYOURKMDVhUWlPMi0tTmNzaDNSWG12Ulc0Q2c?oc=5",
+          "published": "2026-12-06",
           "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
           "also": 1
         },
@@ -150,7 +150,7 @@
           "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFB2NmE0M2NwMnNEc0JMRjkwMUZlbUhWZElnV1ZpN0pONFBNVFBWcWdtbUFjeUhBZEpTWGtIWlhuS3dGNmMyQWtVbXhidEViS0FTdWZaM19vM1kxQQ?oc=5",
           "published": "2026-12-08",
           "why": "유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 7
+          "also": 6
         },
         {
           "title": "연준 금리 결정 앞두고 구리 가격 톤당 1만2,000달러 돌파",
@@ -159,6 +159,14 @@
           "published": "2026-12-09",
           "why": "정책 · 구리 가격은 경기 민감 원자재 신호의 입력값",
           "also": 0
+        },
+        {
+          "title": "주유소 기름값 29주째 하락… 국제유가 상승에 반등 우려",
+          "source": "뉴스1",
+          "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBSU2ZhUHNRSng3N2ZsRTFVVnNyQWQ2cTdZSG1aN3N3RUdXdWczNHBTaDFDQnJuRkRZWGJSc0FjSzF0V1lqVkttZWU0cw?oc=5",
+          "published": "2026-12-06",
+          "why": "유가는 원자재(원유) 신호의 직접 입력값",
+          "also": 4
         },
         {
           "title": "국제 유가, 공급 과잉 우려에 사흘 만에 3.02% 하락",
@@ -175,14 +183,6 @@
           "published": "2026-12-09",
           "why": "정책 · 유가는 원자재(원유) 신호의 직접 입력값",
           "also": 0
-        },
-        {
-          "title": "국제유가, 혼조세 끝 1.9% 하락 마감‥공급 과잉 전망 우세",
-          "source": "MBC 뉴스",
-          "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE8wS0pWV2NQRWwzcXN1Q1UxMXc2WkhLLVNIOS1uWXEtQ0hEZnJXQkhVakxGa3JCMVFITXptOWRpcUxxLW1EX2lqcGpicndUYU5VdE9PN3NETDBwYlZ5S2FNdFpNLVlsbWl4YmI1Z2dBY2ZPN1JU0gF0QVVfeXFMTlBrU2FMbUpsY3NyNHJYTFpiRG1DWXFyM3UtSllheXJUS2RIa1A1bW9VQUJLWEFpQm1pLUhjanFnWGJxUzE2RUhIYTFVV3ZUbjdUSEphcmVaSlR6b1F2bUlubkhJY1d4U2tqNTJ0bHRzVE8yT3U?oc=5",
-          "published": "2026-12-08",
-          "why": "유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 3
         }
       ]
     },
@@ -191,12 +191,12 @@
       "name": "주식 (미·한)",
       "items": [
         {
-          "title": "코스피, 2%대 하락 딛고 상승 전환…기관·기타법인 4천700억 순매수",
+          "title": "美 기술주 급락에 코스피 2%대 하락 출발…'삼전닉스' 동반 약세",
           "source": "연합인포맥스",
-          "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9xN190bmgxanpEWWlHNUptclozT2NoZ2xNcDd3YW96OXl5RGZFTFNKVHpHaFF5SWY0UTNicHlLQi04aUV2SkNGOF9MczlhVWNybFdzS1ozb1FCM3pRWU9MYUx6clRObl84WUp4aFRrd0lYNGlz?oc=5",
+          "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5aV01mS1V6VzI1XzJkS1V6MEwwX3VfOUFPenY0U2l6M0laTzlTQXJKRjMtTC04eW9ZeUtiLWM1QUplTjlBTGJLcVBTczIzRmRpRmRyQUZaaktSMVJ1X3gxSWhYQ3FJWUZEWnVmMW5oZUozTlRp?oc=5",
           "published": "2026-12-08",
-          "why": "수급 · 코스피는 국내 주식 신호의 직접 입력값",
-          "also": 1
+          "why": "사건 · 코스피는 국내 주식 신호의 직접 입력값",
+          "also": 3
         },
         {
           "title": "한투운용, 美 S&P500·나스닥100 ETF 개인 순매수 1조 돌파",
@@ -223,12 +223,12 @@
           "also": 3
         },
         {
-          "title": "엔비디아·오픈AI 잇단 악재…나스닥 2.37% 급락",
-          "source": "JTBC",
-          "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1Va0lyWF9pOUR3T25tNEtMYW03SmQ1MlJnV2F1OEQwd2xuT3loWGtRWVZNN3owdW5sSl8xSUJDLU1sUnJvN3p2UXdLdTQ4Mmh2eFhnbg?oc=5",
-          "published": "2026-12-05",
-          "why": "사건 · 나스닥은 미장 성장주 신호의 입력값",
-          "also": 2
+          "title": "코스피, 2%대 하락 딛고 상승 전환…기관·기타법인 4천700억 순매수",
+          "source": "연합인포맥스",
+          "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9xN190bmgxanpEWWlHNUptclozT2NoZ2xNcDd3YW96OXl5RGZFTFNKVHpHaFF5SWY0UTNicHlLQi04aUV2SkNGOF9MczlhVWNybFdzS1ozb1FCM3pRWU9MYUx6clRObl84WUp4aFRrd0lYNGlz?oc=5",
+          "published": "2026-12-08",
+          "why": "수급 · 코스피는 국내 주식 신호의 직접 입력값",
+          "also": 1
         }
       ]
     },
@@ -269,10 +269,10 @@
           "also": 2
         },
         {
-          "title": "\"AI에 뚫린다\" 공포에 비트코인 4만 달러선 폭락...미래 화폐 입지 흔들릴까 [앵커리포트]",
-          "source": "YTN",
-          "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1XRnVMdlpZNGhPRzNpY2N4M1FqYVZEeEduSEdYSDAyQkNsYjcwek1fWU1xXy0xTGY0RlQ0c3FQbm81WGZGMXNobEg0ZmVHS0djeHY1cUFsX3dmYzRYWGVuSF9SSjZCNVROaEZsT1Y1bw?oc=5",
-          "published": "2026-12-07",
+          "title": "비트코인, 양자공포에 한달 만에 반토막…4만달러 선까지 급락",
+          "source": "중앙일보",
+          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5uY19QTjFzYzk3aWdxTy1lUFlNSXdFOFdhRzUwRDQ3ZTg4dFhEMjhjRVBrXzBiX0J4OHQ0OENla0RSaFVZRXkwWlVVaHlaWThvdV8wU1JR?oc=5",
+          "published": "2026-12-06",
           "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
           "also": 3
         }
