@@ -499,9 +499,11 @@ def main():
     data = build(previous)
 
     total = sum(len(c.get("items") or []) for c in data["categories"])
-    ok_cats = sum(1 for c in data["categories"] if len(c.get("items") or []) >= MIN_PER_CATEGORY)
-    if ok_cats < 4 or total < 12:
-        print("!! 수집 실패 — 카테고리 %d/6, 기사 %d건. 이전 news.json 을 그대로 둡니다." % (ok_cats, total),
+    # '새로 받은' 카테고리만 센다 — 직전 수집분을 그대로 쓴 카테고리(fallback)는 성공이 아니다.
+    fresh_cats = sum(1 for c in data["categories"]
+                     if len(c.get("items") or []) >= MIN_PER_CATEGORY and not c.get("fallback"))
+    if fresh_cats < 3:
+        print("!! 수집 실패 — 새로 받은 카테고리 %d/6, 기사 %d건. 이전 news.json 을 그대로 둡니다." % (fresh_cats, total),
               file=sys.stderr)
         return 1
 
@@ -510,7 +512,7 @@ def main():
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
     os.replace(tmp, args.out)
-    print("저장 완료 — %s (카테고리 %d/6, 기사 %d건)" % (args.out, ok_cats, total), file=sys.stderr)
+    print("저장 완료 — %s (새로 받은 카테고리 %d/6, 기사 %d건)" % (args.out, fresh_cats, total), file=sys.stderr)
     return 0
 
 
