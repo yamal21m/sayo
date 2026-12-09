@@ -1401,11 +1401,12 @@ function retryLoad() {
   return loadData();
 }
 
-// 방문자 수 카운터 (오늘 / 누적) — countapi.mileshilliard.com (무료·무가입·CORS)
-//  같은 기기(브라우저)에서 하루에 한 번만 +1 되도록 localStorage에 KST 날짜를 기록한다.
-const VISIT_API = 'https://countapi.mileshilliard.com/api/v1';
-const VISIT_KEY_TOTAL = 'sayo_umber_yamal21m_total';
-const VISIT_KEY_DAY_PREFIX = 'sayo_umber_yamal21m_d_';
+// 방문자 수 카운터 (오늘 / 누적) — Supabase `record_visit` RPC (2026-12-09 countapi 의존 제거)
+//  · 집계·조회를 Supabase SECURITY DEFINER 함수 한 곳에서 처리합니다(테이블 직접 접근은 RLS 로 막혀 있음).
+//  · 같은 기기(브라우저)에서 하루에 한 번만 +1 되도록 localStorage에 KST 날짜를 기록하고, 이미 방문한 날은 조회만 합니다.
+//  · 실패하면 저장값 → 통신 실패 시 '—' 유지(방문자 줄 숨김) 폴백은 예전과 같습니다.
+const VISIT_RPC = 'https://rljiidgwvjwbxkfzhicx.supabase.co/rest/v1/rpc/record_visit';
+const VISIT_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJsamlpZGd3dmp3YnhrZnpoaWN4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MTUzNjIsImV4cCI6MjExMjI5MTM2Mn0.DR-iFYyvjDVU_BxxFDYaZTl4M9jfcKeTNAnXm6eIwV4'; // 공개 anon 키 (RLS 로 보호)
 const VISIT_STAMP_KEY = 'sayo_visitor_date_v1';
 const VISIT_CACHE_KEY = 'sayo_visitor_cache_v1';
 
@@ -1418,16 +1419,30 @@ function kstTodayString() {
   return String(y) + m + d;
 }
 
-// mode: 'hit' 이면 +1, 'get' 이면 읽기만. 키가 없으면 404 → 0, 통신 실패·5초 초과 → null
-async function visitCount(mode, key) {
+// countIt: true 면 오늘 카운트 +1, false 면 조회만. 성공 시 {today, total}, 실패·5초 초과 시 null
+async function visitCount(countIt) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 5000);
   try {
-    const res = await fetch(VISIT_API + '/' + mode + '/' + key + '?t=' + Date.now(), { cache: 'no-store', signal: ctrl.signal });
-    if (!res.ok) return mode === 'get' && res.status === 404 ? 0 : null;
+    const res = await fetch(VISIT_RPC, {
+      method: 'POST',
+      headers: {
+        apikey: VISIT_ANON_KEY,
+        Authorization: 'Bearer ' + VISIT_ANON_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_count: !!countIt }),
+      cache: 'no-store',
+      signal: ctrl.signal
+    });
+    if (!res.ok) return null;
     const data = await res.json();
-    const num = Number(data && data.value);
-    return Number.isFinite(num) ? num : null;
+    const obj = Array.isArray(data) ? data[0] : data;
+    if (!obj) return null;
+    const today = Number(obj.today);
+    const total = Number(obj.total);
+    if (!Number.isFinite(today) || !Number.isFinite(total)) return null;
+    return { today: today, total: total };
   } catch (e) {
     return null;
   } finally {
@@ -1457,22 +1472,21 @@ async function updateVisitorCounter() {
   if (!elToday || !elTotal) return;
 
   const todayKst = kstTodayString();
-  // 1) 마지막 성공값을 먼저 칠합니다 — countapi가 느리거나 막혀도 '-'/'—'가 계속 남지 않게
+  // 1) 마지막 성공값을 먼저 칠합니다 — RPC가 느리거나 막혀도 '-'/'—'가 계속 남지 않게
   const cache = loadVisitorCache();
   if (cache) paintVisitor(cache.date === todayKst ? cache.today : null, cache.total);
 
   let seenDate = null;
   try { seenDate = localStorage.getItem(VISIT_STAMP_KEY); } catch (e) {}
   const isFirstVisitToday = seenDate !== todayKst;
-  const mode = isFirstVisitToday ? 'hit' : 'get';
 
-  const [total, today] = await Promise.all([
-    visitCount(mode, VISIT_KEY_TOTAL),
-    visitCount(mode, VISIT_KEY_DAY_PREFIX + todayKst)
-  ]);
+  // 오늘 처음 여는 기기만 +1, 그 외에는 조회만 (같은 호출로 오늘·누적을 함께 받습니다)
+  const result = await visitCount(isFirstVisitToday);
+  const today = result ? result.today : null;
+  const total = result ? result.total : null;
 
   // 오늘 첫 방문에서 +1에 성공했을 때만 날짜 도장을 찍는다 (실패하면 다음 새로고침에 재시도)
-  if (isFirstVisitToday && total !== null && today !== null) {
+  if (isFirstVisitToday && result) {
     try { localStorage.setItem(VISIT_STAMP_KEY, todayKst); } catch (e) {}
   }
 
@@ -2943,7 +2957,26 @@ async function tcSubmit(ev) {
     setTimeout(function () { tcState.hintLocked = false; tcSyncSubmit(); tcHintDefault(); }, 4000);
   } catch (e) {
     const msg = String((e && e.message) || '');
-    if (/check constraint|violates check/i.test(msg)) {
+    // 서버(Supabase 트리거)가 돌려주는 코드 — 사유별로 한국어 안내를 다르게 보여 줍니다 (2026-12-09)
+    if (/rate_limit_nickname/.test(msg)) {
+      tcWriteStore(TC_COOLDOWN_STORE, String(Date.now() + TC_COOLDOWN_MS));
+      tcSetHint('같은 닉네임으로 방금 등록했어요 — 30초 뒤에 다시 해 주세요', 'bad');
+      tcMarkBad('tc-nickname');
+    } else if (/rate_limit_global/.test(msg)) {
+      tcSetHint('지금 등록이 몰리고 있어요 — 잠시(5초) 뒤 다시 시도해 주세요', 'bad');
+    } else if (/banned_word/.test(msg)) {
+      tcSetHint('욕설·광고로 보이는 표현이 들어 있어 등록되지 않았어요', 'bad');
+      tcMarkBad('tc-comment');
+    } else if (/blank_comment/.test(msg)) {
+      tcSetHint('한마디가 공백뿐이에요 — 내용을 적거나 비워 주세요', 'bad');
+      tcMarkBad('tc-comment');
+    } else if (/invalid_nickname/.test(msg)) {
+      tcSetHint('닉네임을 1~12자로 적어 주세요', 'bad');
+      tcMarkBad('tc-nickname');
+    } else if (/invalid_comment/.test(msg)) {
+      tcSetHint('한마디는 60자까지 쓸 수 있어요', 'bad');
+      tcMarkBad('tc-comment');
+    } else if (/check constraint|violates check/i.test(msg)) {
       tcSetHint('링크나 쓸 수 없는 글자(금지어·길이 초과)가 들어 있어 등록되지 않았어요', 'bad');
     } else if (/abort/i.test(msg)) {
       tcSetHint('응답이 늦어 등록을 확인하지 못했어요 — 잠시 뒤 새로고침해 주세요', 'bad');
