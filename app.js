@@ -2958,6 +2958,8 @@ async function tcSubmit(ev) {
   } catch (e) {
     const msg = String((e && e.message) || '');
     // 서버(Supabase 트리거)가 돌려주는 코드 — 사유별로 한국어 안내를 다르게 보여 줍니다 (2026-12-09)
+    //  · 서버가 규칙으로 거절한 경우는 연결 문제가 아니므로 실시간 상태(초록)를 그대로 둡니다
+    const ruleReject = /rate_limit_nickname|rate_limit_global|banned_word|blank_comment|invalid_nickname|invalid_comment|check constraint|violates check/i.test(msg);
     if (/rate_limit_nickname/.test(msg)) {
       tcWriteStore(TC_COOLDOWN_STORE, String(Date.now() + TC_COOLDOWN_MS));
       tcSetHint('같은 닉네임으로 방금 등록했어요 — 30초 뒤에 다시 해 주세요', 'bad');
@@ -2983,7 +2985,8 @@ async function tcSubmit(ev) {
     } else {
       tcSetHint('지금은 등록이 안 돼요 — 잠시 뒤 다시 시도해 주세요', 'bad');
     }
-    tcSetLive('연결이 지연돼요', 'err');
+    if (ruleReject) tcSetLive(tcState.rows.length ? '실시간 · ' + tcState.rows.length + '건' : '실시간 연결됨', 'ok');
+    else tcSetLive('연결이 지연돼요', 'err');
   } finally {
     if (timer) clearTimeout(timer);
     tcState.busy = false;
