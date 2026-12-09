@@ -354,6 +354,7 @@ function renderAll() {
   renderRatios();
   renderEtfFlows('ready');
   renderMvrv('ready');
+  paintNewsScores();   // 📰 뉴스 섹션 헤더의 레이더 평균 점수·신호 배지
   renderMarket();
   renderUsFng();
   renderLevelCards();
@@ -2189,51 +2190,80 @@ function bindScreenTabs() {
    · 기사 전문은 싣지 않고 제목·매체·링크·날짜·한 줄 연결(why)만 그립니다.
    · 파일이 없거나 비면 '뉴스 준비 중' 상태를 보입니다 — 더미 기사를 그리지 않습니다. */
 const NEWS_META = {
-  bond: { icon: '💵' },
-  metal: { icon: '🥈' },
-  reits: { icon: '🏢' },
-  commodity: { icon: '🛢️' },
-  stock: { icon: '📈' },
-  crypto: { icon: '🪙' }
+  bond:      { icon: '💵', short: '채권·환율', acc: '56, 189, 248',  dataCat: 'bonds' },
+  metal:     { icon: '🥈', short: '귀금속',   acc: '203, 213, 225', dataCat: 'metals' },
+  reits:     { icon: '🏢', short: '리츠',     acc: '167, 139, 250', dataCat: 'reits' },
+  commodity: { icon: '🛢️', short: '원자재',   acc: '251, 146, 60',  dataCat: 'commodities' },
+  stock:     { icon: '📈', short: '주식',     acc: '52, 211, 153',  dataCat: 'stocks' },
+  crypto:    { icon: '🪙', short: '크립토',   acc: '251, 191, 36',  dataCat: 'crypto' }
 };
 let newsLoaded = false;
 let newsLoading = false;
+let newsFilter = 'all';
+let newsCats = [];
 
 function newsEl(id) { return document.getElementById(id); }
+function newsMeta(id) {
+  return NEWS_META[id] || { icon: '📰', short: '기타', acc: '148, 163, 184', dataCat: '' };
+}
+function newsPad2(n) { return n < 10 ? '0' + n : String(n); }
+
+// '2026-12-02' → '12.02' (최근 7일 기사라 연도는 메타에서 생략, 전체 날짜는 aria-label·title 에)
+function newsShortDate(raw) {
+  const m = String(raw || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? m[2] + '.' + m[3] : String(raw || '');
+}
 
 function newsShowEmpty(label) {
   const listEl = newsEl('news-list');
-  if (listEl) listEl.textContent = '';
+  if (listEl) { listEl.textContent = ''; listEl.classList.remove('is-single'); }
   const emptyEl = newsEl('news-empty');
   if (emptyEl) emptyEl.hidden = false;
   const upd = newsEl('news-updated');
   if (upd) upd.textContent = label || '갱신 대기';
+  const bar = newsEl('news-filter');
+  if (bar) bar.hidden = true;
+  newsCats = [];
 }
 
-function newsCard(item) {
+// 기사 한 건 — 위: 순번·매체 배지·날짜·외 N곳·↗ / 가운데: 제목 / 아래: 구분선 + 왜
+function newsCard(item, idx, acc) {
   const a = document.createElement('a');
   a.className = 'news-item';
+  a.style.setProperty('--acc', acc);
   const url = String(item && item.url ? item.url : '');
   if (/^https?:\/\//i.test(url)) {
     a.href = url;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
+  } else {
+    a.setAttribute('aria-disabled', 'true');
   }
+
   const top = document.createElement('div');
   top.className = 'news-item-top';
+
+  const num = document.createElement('span');
+  num.className = 'ni-idx';
+  num.textContent = newsPad2(idx);
+  num.setAttribute('aria-hidden', 'true');
+
   const src = document.createElement('span');
   src.className = 'news-src';
-  src.textContent = (item && item.source) || '출처 미상';
-  const sep = document.createElement('span');
-  sep.className = 'news-sep';
-  sep.textContent = '·';
-  sep.setAttribute('aria-hidden', 'true');
-  const date = document.createElement('span');
+  const source = String((item && item.source) || '출처 미상');
+  src.textContent = source;
+  src.title = source;
+
+  const date = document.createElement('time');
   date.className = 'news-date';
-  date.textContent = (item && item.published) || '';
+  const published = String((item && item.published) || '');
+  if (/^\d{4}-\d{2}-\d{2}/.test(published)) date.dateTime = published;
+  date.textContent = newsShortDate(published);
+
+  top.appendChild(num);
   top.appendChild(src);
-  top.appendChild(sep);
   top.appendChild(date);
+
   const also = Number(item && item.also);
   if (isFinite(also) && also > 0) {
     const badge = document.createElement('span');
@@ -2243,58 +2273,107 @@ function newsCard(item) {
     top.appendChild(badge);
   }
 
+  const go = document.createElement('span');
+  go.className = 'ni-go';
+  go.textContent = '↗';
+  go.setAttribute('aria-hidden', 'true');
+  top.appendChild(go);
+
   const title = document.createElement('p');
   title.className = 'news-item-title';
-  title.textContent = (item && item.title) || '';
+  const headline = String((item && item.title) || '');
+  title.textContent = headline;
 
-  const why = document.createElement('p');
+  const why = document.createElement('div');
   why.className = 'news-why';
   const whyBadge = document.createElement('span');
   whyBadge.className = 'news-why-badge';
   whyBadge.textContent = '왜';
+  const whyText = document.createElement('span');
+  whyText.textContent = String((item && item.why) || '해당 자산군 신호의 배경 기사');
   why.appendChild(whyBadge);
-  why.appendChild(document.createTextNode(' ' + ((item && item.why) || '해당 자산군 신호의 배경 기사')));
+  why.appendChild(whyText);
 
   a.appendChild(top);
   a.appendChild(title);
   a.appendChild(why);
-  a.setAttribute('aria-label', ((item && item.title) || '') + ' — ' +
-    ((item && item.source) || '') + ' ' + ((item && item.published) || '') + ' (원문 새 창)');
+  a.setAttribute('aria-label', headline + ' — ' + source + ' ' + published + ' (원문 새 창)');
   return a;
 }
 
+// 자산군 섹션 — 헤더(아이콘·이름·건수·레이더 평균 점수/신호) + 기사 카드 묶음
 function renderNews(data, cats) {
   const listEl = newsEl('news-list');
   if (!listEl) return;
   listEl.textContent = '';
+  newsCats = cats;
+
   cats.forEach(function (cat) {
+    const meta = newsMeta(cat.id);
     const sec = document.createElement('section');
     sec.className = 'news-cat';
+    sec.dataset.nf = cat.id;
+    sec.style.setProperty('--acc', meta.acc);
+    sec.setAttribute('aria-labelledby', 'nc-' + cat.id);
 
     const head = document.createElement('header');
     head.className = 'news-cat-head';
+
     const ico = document.createElement('span');
-    ico.className = 'news-cat-ico';
+    ico.className = 'nc-ico';
     ico.setAttribute('aria-hidden', 'true');
-    ico.textContent = (NEWS_META[cat.id] && NEWS_META[cat.id].icon) || '📰';
+    ico.textContent = meta.icon;
+
     const name = document.createElement('h3');
-    name.className = 'news-cat-name';
-    name.textContent = cat.name || cat.id;
+    name.className = 'nc-name';
+    name.id = 'nc-' + cat.id;
+    name.textContent = cat.name || meta.short;
+
     const cnt = document.createElement('span');
-    cnt.className = 'news-cat-count';
+    cnt.className = 'nc-count';
     cnt.textContent = cat.items.length + '건';
+
+    const sig = document.createElement('span');
+    sig.className = 'nc-sig';
+    sig.hidden = true;
+    sig.setAttribute('data-cat', meta.dataCat);
+
     head.appendChild(ico);
     head.appendChild(name);
     head.appendChild(cnt);
+    head.appendChild(sig);
 
     const cards = document.createElement('div');
     cards.className = 'news-cards';
-    cat.items.forEach(function (item) { cards.appendChild(newsCard(item)); });
+    cat.items.forEach(function (item, i) { cards.appendChild(newsCard(item, i + 1, meta.acc)); });
 
     sec.appendChild(head);
     sec.appendChild(cards);
     listEl.appendChild(sec);
   });
+
+  // 필터 칩의 건수·표시 여부 — news.json 에 없는 자산군 칩은 숨깁니다
+  const total = cats.reduce(function (s, c) { return s + c.items.length; }, 0);
+  document.querySelectorAll('[data-nf-count]').forEach(function (el) {
+    const id = el.getAttribute('data-nf-count');
+    const cat = id === 'all' ? null : cats.find(function (c) { return c.id === id; });
+    el.textContent = id === 'all' ? String(total) : (cat ? String(cat.items.length) : '');
+  });
+  document.querySelectorAll('.nf-chip').forEach(function (chip) {
+    const id = chip.getAttribute('data-nf');
+    const cat = id === 'all' ? null : cats.find(function (c) { return c.id === id; });
+    const label = (chip.querySelector('.nf-label') || {}).textContent || newsMeta(id).short;
+    chip.hidden = id !== 'all' && !cat;
+    chip.setAttribute('aria-label', id === 'all'
+      ? '전체 자산군 ' + total + '건'
+      : label + ' ' + (cat ? cat.items.length : 0) + '건');
+  });
+
+  paintNewsScores();
+  applyNewsFilter(newsFilter, { scroll: false });
+
+  const bar = newsEl('news-filter');
+  if (bar) bar.hidden = false;
 
   const upd = newsEl('news-updated');
   if (upd) upd.textContent = data && data.updatedAt ? '기준 ' + data.updatedAt : '기준 시각 없음';
@@ -2310,6 +2389,96 @@ function renderNews(data, cats) {
   }
   const emptyEl = newsEl('news-empty');
   if (emptyEl) emptyEl.hidden = true;
+}
+
+// 뉴스의 자산군과 레이더 점수를 이어 줍니다 — 종목 점수 평균(레이더 카드와 같은 값)
+function paintNewsScores() {
+  const badges = document.querySelectorAll('.nc-sig');
+  if (!badges.length) return;
+  if (!appData || !Array.isArray(appData.categories)) return;
+  badges.forEach(function (el) {
+    const catId = el.getAttribute('data-cat');
+    const cat = appData.categories.find(function (c) { return c.id === catId; });
+    if (!cat || !cat.items.length) { el.hidden = true; return; }
+    const avg = Math.round(cat.items.reduce(function (s, i) { return s + Number(i.score || 0); }, 0) / cat.items.length);
+    const sig = getSignalInfo(avg, { catId: catId });
+    el.textContent = '평균 ' + avg + '점 · ' + sig.label;
+    el.className = 'nc-sig ' + (avg >= GREEN_MIN ? 'is-strong' : (avg >= 40 ? 'is-mid' : 'is-weak'));
+    el.title = cat.name + ' 종목 점수 평균 ' + avg + '점 — 레이더 카드와 같은 값';
+    el.hidden = false;
+  });
+}
+
+function newsScrollTo(el) {
+  if (!el) return;
+  const hdr = document.querySelector('header');
+  const bar = newsEl('news-filter');
+  const hdrH = hdr ? hdr.getBoundingClientRect().height : 0;
+  const barH = bar && !bar.hidden ? bar.getBoundingClientRect().height : 0;
+  const offset = hdrH + barH + 8;
+  const top = el.getBoundingClientRect().top;
+  // 이미 헤더·필터 바 아래로 충분히 보이면 그대로 둡니다(필터를 눌러도 화면이 튀지 않게)
+  if (top >= offset && top <= window.innerHeight - 160) return;
+  const y = Math.max(0, Math.round(top + window.pageYOffset - offset));
+  if (Math.abs(window.pageYOffset - y) < 4) return;
+  let reduce = false;
+  try { reduce = prefersReducedMotion(); } catch (e) { reduce = false; }
+  window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+}
+
+// 필터 적용 — '전체'는 모든 섹션, 자산군을 고르면 그 섹션만 남기고 그 위치로 이동
+function applyNewsFilter(id, opts) {
+  const options = opts || {};
+  newsFilter = id || 'all';
+  const listEl = newsEl('news-list');
+  const secs = listEl ? Array.prototype.slice.call(listEl.querySelectorAll('.news-cat')) : [];
+  let visible = 0;
+  secs.forEach(function (sec) {
+    const on = newsFilter === 'all' || sec.dataset.nf === newsFilter;
+    sec.hidden = !on;
+    if (on) visible += 1;
+  });
+  if (listEl) listEl.classList.toggle('is-single', visible === 1);
+
+  document.querySelectorAll('.nf-chip').forEach(function (chip) {
+    const on = chip.getAttribute('data-nf') === newsFilter;
+    chip.classList.toggle('is-active', on);
+    chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+
+  const status = newsEl('news-filter-status');
+  if (status) {
+    const cat = newsCats.find(function (c) { return c.id === newsFilter; });
+    const total = newsCats.reduce(function (s, c) { return s + c.items.length; }, 0);
+    status.textContent = newsFilter === 'all'
+      ? '전체 자산군 ' + total + '건을 보는 중'
+      : newsMeta(newsFilter).short + ' ' + (cat ? cat.items.length : 0) + '건만 보는 중';
+  }
+
+  if (options.scroll !== false && secs.length) {
+    const target = newsFilter === 'all'
+      ? listEl
+      : secs.find(function (s) { return s.dataset.nf === newsFilter; });
+    newsScrollTo(target);
+  }
+}
+
+function bindNewsFilter() {
+  const bar = newsEl('news-filter');
+  if (!bar) return;
+  bar.addEventListener('click', function (e) {
+    const chip = e.target.closest ? e.target.closest('.nf-chip') : null;
+    if (!chip || chip.hidden) return;
+    applyNewsFilter(chip.getAttribute('data-nf'));
+  });
+}
+
+// Sticky 필터 바가 사이트 헤더 바로 아래에 붙도록 헤더 실제 높이를 CSS 변수로 넘깁니다
+function syncHeaderHeight() {
+  const hdr = document.querySelector('header');
+  if (!hdr) return;
+  const h = Math.round(hdr.getBoundingClientRect().height);
+  if (h > 0) document.documentElement.style.setProperty('--hdr-h', h + 'px');
 }
 
 async function loadNews() {
@@ -2392,6 +2561,10 @@ function bindStaticHandlers() {
   on('share-btn', onShareClick);
   on('tc-share', onTcShareClick);
   bindScreenTabs();
+  bindNewsFilter();          // 📰 자산군 필터 칩 (전체 · 6대 자산군)
+  syncHeaderHeight();        // Sticky 필터 바가 붙을 헤더 높이
+  window.addEventListener('resize', syncHeaderHeight);
+  try { new ResizeObserver(syncHeaderHeight).observe(document.querySelector('header')); } catch (e) { /* 구형 브라우저 */ }
   loadNews();   // 📰 뉴스 탭 — news.json(하루 3회 갱신) 없으면 '뉴스 준비 중'
   etfAssetId = etfStoredAsset() || etfAssetId;
   on('movers-btn', function () { openMoversDrawer(); });

@@ -477,54 +477,129 @@
     }
 
     /* ─────────────────────────────────────────────────────────────
-       2026-12-09 — 📰 자산군별 뉴스 탭 (4번째 탭)
-       자산군마다 '왜 지금 이런 신호인지'를 기사로 확인하는 화면입니다.
-       카드 톤만 기존 Liquid Glass 에 맞추고 다른 카드는 건드리지 않습니다.
+       2026-12-09 — 📰 자산군별 뉴스 탭 (4번째 탭) · 2차 가시성 개편
+       · surface 3단: 페이지(#0b0f19) → 자산군 섹션(#141d30) → 기사 카드(#202c44)
+         섹션 안쪽 여백 8px = 섹션 반경 20px − 카드 반경 12px (동심원, better-ui)
+       · Sticky Liquid Glass 필터 바는 헤더 높이(--hdr-h)에 붙고, 칩은 44px 이상
        ───────────────────────────────────────────────────────────── */
-    .news-head { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px;
+    .news-head { display: flex; flex-direction: column; gap: 8px; padding: 16px;
       border-radius: 18px; border: 1px solid rgba(148, 163, 184, .16);
       background: rgba(15, 23, 42, .62);
       -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
       box-shadow: 0 12px 28px rgba(2, 6, 23, .38), inset 0 1px 0 rgba(255, 255, 255, .05); }
     .news-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .news-title { font-size: 15px; font-weight: 800; color: #f1f5f9; letter-spacing: -.01em; }
-    .news-sub { margin-top: 3px; font-size: 11.5px; font-weight: 600; color: #94a3b8; line-height: 1.45; }
+    .news-title { font-size: 16px; font-weight: 800; color: #f8fafc; letter-spacing: -.01em; }
+    .news-sub { margin-top: 4px; font-size: 11.5px; font-weight: 600; color: #94a3b8; line-height: 1.5; word-break: keep-all; }
     .news-updated { font-size: 10.5px; font-weight: 800; color: #7dd3fc; background: rgba(14, 165, 233, .12);
       border: 1px solid rgba(56, 189, 248, .3); padding: 4px 9px; border-radius: 999px; white-space: nowrap;
       font-variant-numeric: tabular-nums; }
     .news-notice { font-size: 11px; font-weight: 700; color: #fcd34d; background: rgba(245, 158, 11, .12);
       border: 1px solid rgba(245, 158, 11, .35); padding: 6px 10px; border-radius: 10px; }
-    .news-disclaimer { font-size: 10.5px; font-weight: 600; color: #64748b; }
+    .news-disclaimer { font-size: 10.5px; font-weight: 600; color: #94a3b8; }
 
-    .news-list { display: flex; flex-direction: column; gap: 14px; }
-    .news-cat { display: flex; flex-direction: column; gap: 8px; }
-    .news-cat-head { display: flex; align-items: center; gap: 6px; padding: 0 2px; }
-    .news-cat-ico { font-size: 15px; line-height: 1; }
-    .news-cat-name { font-size: 12.5px; font-weight: 800; color: #cbd5e1; letter-spacing: -.01em; }
-    .news-cat-count { margin-left: auto; font-size: 10px; font-weight: 800; color: #64748b;
-      background: #1e293b; border: 1px solid rgba(148, 163, 184, .14); padding: 2px 7px; border-radius: 999px;
+    /* Sticky Liquid Glass 자산군 필터 바 — 사이트 헤더 바로 아래에 붙습니다.
+       칩 줄은 모바일에서 가로 스크롤(스크롤바 숨김)이고, 오른쪽 끝은 페이드로 안내합니다. */
+    .news-filter { position: sticky; top: var(--hdr-h, 67px); z-index: 20;
+      margin: 0 -16px -10px; padding: 7px 16px 8px;
+      background: rgba(11, 15, 25, .76);
+      -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid rgba(148, 163, 184, .13);
+      box-shadow: 0 14px 26px -24px rgba(2, 6, 23, .95); }
+    .news-filter[hidden] { display: none !important; }
+    /* JS 가 --hdr-h 를 못 채워도(스크립트 실패) 넓은 화면에서는 2줄 헤더 높이에 맞춥니다 */
+    @media (min-width: 640px) { .news-filter { top: var(--hdr-h, 83px); } }
+    .nf-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; overflow-y: hidden;
+      padding: 1px 2px 3px; margin: -1px -2px -3px;
+      scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity; }
+    .nf-row::-webkit-scrollbar { display: none; }
+    .nf-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+      min-height: 44px; padding: 0 12px; border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, .2); background: rgba(30, 41, 59, .72);
+      color: #cbd5e1; font-size: 12px; font-weight: 800; letter-spacing: -.01em;
+      white-space: nowrap; scroll-snap-align: start; -webkit-tap-highlight-color: transparent;
+      transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .nf-ico { font-size: 14px; line-height: 1; }
+    .nf-count { font-size: 10px; font-weight: 800; color: #94a3b8; background: rgba(148, 163, 184, .13);
+      border-radius: 999px; padding: 1px 6px; font-variant-numeric: tabular-nums; }
+    .nf-count:empty { display: none; }
+    .nf-chip[hidden] { display: none !important; }
+    .nf-chip.is-active { color: #e0f2fe; background: rgba(14, 165, 233, .2);
+      border-color: rgba(56, 189, 248, .6);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, .26), 0 2px 10px -4px rgba(14, 165, 233, .55); }
+    .nf-chip.is-active .nf-count { color: #7dd3fc; background: rgba(56, 189, 248, .18); }
+    .nf-chip:active { transform: scale(.98); }
+    .nf-chip:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    @media (hover: hover) {
+      .nf-chip:hover { color: #f1f5f9; border-color: rgba(148, 163, 184, .38); }
+      .nf-chip.is-active:hover { color: #ffffff; }
+    }
+    @media (max-width: 899px) {
+      .news-filter::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 26px;
+        pointer-events: none; background: linear-gradient(90deg, rgba(11, 15, 25, 0), rgba(11, 15, 25, .92)); }
+    }
+
+    /* 자산군 섹션 — 카드보다 한 단계 낮은 표면(#141d30)에 8px 안쪽 여백으로 묶습니다 */
+    .news-list { display: flex; flex-direction: column; gap: 16px; }
+    .news-cat { display: flex; flex-direction: column; gap: 8px; padding: 8px;
+      border-radius: 20px; border: 1px solid rgba(148, 163, 184, .18);
+      background: linear-gradient(180deg, #141d30, #111928);
+      box-shadow: 0 10px 22px -20px rgba(2, 6, 23, .95), inset 0 1px 0 rgba(255, 255, 255, .035); }
+    .news-cat[hidden] { display: none !important; }
+    .news-cat-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 6px 2px; }
+    .nc-ico { flex: none; display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 9px; font-size: 15px; line-height: 1;
+      background: rgba(var(--acc, 56, 189, 248), .14);
+      border: 1px solid rgba(var(--acc, 56, 189, 248), .32); }
+    .nc-name { font-size: 14.5px; font-weight: 800; color: #f1f5f9; letter-spacing: -.01em; }
+    .nc-count { font-size: 10px; font-weight: 800; color: #cbd5e1; background: rgba(148, 163, 184, .12);
+      border: 1px solid rgba(148, 163, 184, .2); border-radius: 999px; padding: 2px 7px;
       font-variant-numeric: tabular-nums; }
-    .news-cards { display: flex; flex-direction: column; gap: 8px; }
+    .nc-sig { margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: -.01em; padding: 3px 8px; border-radius: 999px;
+      border: 1px solid transparent; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .nc-sig[hidden] { display: none !important; }
+    .nc-sig.is-strong { color: #6ee7b7; background: rgba(16, 185, 129, .13); border-color: rgba(16, 185, 129, .34); }
+    .nc-sig.is-mid { color: #fcd34d; background: rgba(245, 158, 11, .13); border-color: rgba(245, 158, 11, .34); }
+    .nc-sig.is-weak { color: #fda4af; background: rgba(244, 63, 94, .12); border-color: rgba(244, 63, 94, .32); }
 
-    .news-item { display: block; padding: 12px 13px; min-height: 44px; border-radius: 16px;
-      border: 1px solid rgba(148, 163, 184, .14);
-      background: linear-gradient(180deg, rgba(15, 23, 42, .88), rgba(2, 6, 23, .92));
-      box-shadow: 0 6px 16px rgba(2, 6, 23, .32), inset 0 1px 0 rgba(255, 255, 255, .04);
-      text-decoration: none; transition: border-color .18s ease, transform .12s ease; }
-    .news-item:hover { border-color: rgba(56, 189, 248, .42); }
-    .news-item:active { transform: scale(.995); }
+    /* 기사 카드 — 섹션 대비 한 단계 밝은 표면 + 1px 링(box-shadow) + 8px 간격 */
+    .news-cards { display: flex; flex-direction: column; gap: 8px; }
+    .news-item { position: relative; display: block; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid transparent;
+      background: linear-gradient(180deg, #202c44, #1a2438);
+      box-shadow: 0 0 0 1px rgba(148, 163, 184, .22), 0 3px 8px -4px rgba(2, 6, 23, .6);
+      text-decoration: none;
+      transition: box-shadow .18s ease, transform .12s ease; }
+    .news-item:active { transform: scale(.996);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, .5), 0 2px 6px -4px rgba(2, 6, 23, .6); }
     .news-item:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
-    .news-item-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      font-size: 10.5px; font-weight: 700; color: #64748b; font-variant-numeric: tabular-nums; }
-    .news-src { color: #7dd3fc; }
-    .news-sep { color: #334155; }
-    .news-also { font-size: 9.5px; font-weight: 800; color: #cbd5e1; background: rgba(148, 163, 184, .14);
-      padding: 1px 6px; border-radius: 999px; }
-    .news-item-title { margin-top: 5px; font-size: 13px; font-weight: 700; line-height: 1.42; color: #e2e8f0;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .news-why { margin-top: 5px; font-size: 11px; font-weight: 600; color: #94a3b8;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .news-why-badge { color: #38bdf8; font-weight: 800; margin-right: 4px; }
+    @media (hover: hover) {
+      .news-item:hover { box-shadow: 0 0 0 1px rgba(56, 189, 248, .45), 0 6px 14px -8px rgba(2, 6, 23, .8); }
+    }
+
+    .news-item-top { display: flex; align-items: center; gap: 8px; min-width: 0;
+      font-size: 10.5px; font-weight: 700; color: #94a3b8; font-variant-numeric: tabular-nums; }
+    .ni-idx { flex: none; font-size: 10px; font-weight: 800; letter-spacing: .02em;
+      color: rgba(var(--acc, 56, 189, 248), 1); }
+    .news-src { flex: none; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: 10.5px; font-weight: 800; color: #7dd3fc; background: rgba(56, 189, 248, .12);
+      border: 1px solid rgba(56, 189, 248, .26); padding: 1px 7px; border-radius: 999px; }
+    .news-date { flex: none; color: #94a3b8; }
+    .news-also { flex: none; font-size: 9.5px; font-weight: 800; color: #cbd5e1;
+      background: rgba(148, 163, 184, .16); border: 1px solid rgba(148, 163, 184, .2);
+      padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+    .ni-go { margin-left: auto; flex: none; font-size: 12px; font-weight: 800; color: #64748b; }
+    .news-item-title { margin-top: 7px; font-size: 15px; font-weight: 800; line-height: 1.42;
+      color: #f8fafc; letter-spacing: -.012em; word-break: keep-all; text-wrap: pretty;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    @media (min-width: 640px) { .news-item-title { font-size: 16px; } }
+    .news-why { display: flex; align-items: flex-start; gap: 6px; margin-top: 10px; padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, .18);
+      font-size: 11.5px; font-weight: 600; line-height: 1.5; color: #cbd5e1; word-break: keep-all; }
+    .news-why-badge { flex: none; margin-top: 1px; font-size: 9.5px; font-weight: 800; letter-spacing: .02em;
+      color: #7dd3fc; background: rgba(56, 189, 248, .13); border: 1px solid rgba(56, 189, 248, .3);
+      padding: 1px 6px; border-radius: 6px; }
 
     .news-empty, .news-loading { display: flex; flex-direction: column; align-items: center; gap: 6px;
       padding: 36px 16px; border-radius: 18px; border: 1px dashed rgba(148, 163, 184, .22);
@@ -533,11 +608,20 @@
     .news-empty[hidden], .news-loading[hidden], .news-notice[hidden] { display: none !important; }
     .news-empty-ico { font-size: 26px; line-height: 1; opacity: .8; }
     .news-empty-title { font-size: 13px; font-weight: 800; color: #cbd5e1; }
-    .news-empty-desc, .news-loading { font-size: 11.5px; font-weight: 600; color: #64748b; }
+    .news-empty-desc, .news-loading { font-size: 11.5px; font-weight: 600; color: #94a3b8; }
 
-    /* 넓은 화면에서는 자산군을 2열로 — 기사 카드 폭이 너무 넓어지지 않게 */
+    /* 느린 화면·모션 최소화 설정에서는 카드가 눌리는 변형을 끕니다 */
+    @media (prefers-reduced-motion: reduce) {
+      .nf-chip, .news-item { transition: none; }
+      .nf-chip:active, .news-item:active { transform: none; }
+    }
+
+    /* 넓은 화면: 자산군 섹션 2열 — 한 자산군만 고르면 그 섹션이 폭을 다 쓰고 카드는 2열 */
     @media (min-width: 900px) {
-      .news-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; align-items: start; }
+      .news-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+      .news-list.is-single { grid-template-columns: 1fr; }
+      .news-list.is-single .news-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .news-list.is-single .news-item-title { -webkit-line-clamp: 2; }
     }
     /* 4탭이 된 좁은 폰에서는 라벨이 넘치지 않게 조금 줄입니다 */
     @media (max-width: 420px) {
@@ -1010,6 +1094,34 @@
         <p id="news-notice" class="news-notice" hidden></p>
         <p class="news-disclaimer">뉴스는 참고 자료이며 투자 권유가 아닙니다. 제목을 누르면 원문이 새 창에서 열립니다.</p>
       </section>
+
+      <!-- Sticky 자산군 필터 — Liquid Glass, 칩은 최소 44px 터치 영역 · 모바일은 가로 스크롤 -->
+      <div id="news-filter" class="news-filter" role="group" aria-label="자산군 필터" hidden>
+        <div class="nf-row" id="nf-row">
+          <button type="button" class="nf-chip is-active" data-nf="all" aria-pressed="true">
+            <span class="nf-ico" aria-hidden="true">🗂️</span><span class="nf-label">전체</span><span class="nf-count" data-nf-count="all"></span>
+          </button>
+          <button type="button" class="nf-chip" data-nf="bond" aria-pressed="false">
+            <span class="nf-ico" aria-hidden="true">💵</span><span class="nf-label">채권·환율</span><span class="nf-count" data-nf-count="bond"></span>
+          </button>
+          <button type="button" class="nf-chip" data-nf="metal" aria-pressed="false">
+            <span class="nf-ico" aria-hidden="true">🥈</span><span class="nf-label">귀금속</span><span class="nf-count" data-nf-count="metal"></span>
+          </button>
+          <button type="button" class="nf-chip" data-nf="reits" aria-pressed="false">
+            <span class="nf-ico" aria-hidden="true">🏢</span><span class="nf-label">리츠</span><span class="nf-count" data-nf-count="reits"></span>
+          </button>
+          <button type="button" class="nf-chip" data-nf="commodity" aria-pressed="false">
+            <span class="nf-ico" aria-hidden="true">🛢️</span><span class="nf-label">원자재</span><span class="nf-count" data-nf-count="commodity"></span>
+          </button>
+          <button type="button" class="nf-chip" data-nf="stock" aria-pressed="false">
+            <span class="nf-ico" aria-hidden="true">📈</span><span class="nf-label">주식</span><span class="nf-count" data-nf-count="stock"></span>
+          </button>
+          <button type="button" class="nf-chip" data-nf="crypto" aria-pressed="false">
+            <span class="nf-ico" aria-hidden="true">🪙</span><span class="nf-label">크립토</span><span class="nf-count" data-nf-count="crypto"></span>
+          </button>
+        </div>
+        <p id="news-filter-status" class="vh" role="status" aria-live="polite"></p>
+      </div>
 
       <div id="news-loading" class="news-loading">뉴스를 불러오는 중…</div>
       <div id="news-list" class="news-list"></div>
