@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.10 14:05 KST",
+  "updatedAt": "2026.12.10 17:06 KST",
   "partial": false,
   "categories": [
     {
@@ -7,19 +7,27 @@
       "name": "채권 · 환율",
       "items": [
         {
-          "title": "연준 금리 인상에 성장 우려 확산…미국 국채 금리 하락",
+          "title": "11월 국고채 장기금리 하락…한은 금리 인상에도 안전자산 선호",
           "source": "연합뉴스",
-          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1hWFNxUG5JSFdjbUpiT0p6NXNCbW5BNm14dkF5bzE1NS05MXYyY3ZwblBEVHhVV290R3l5TjNHWko1YzJ3N1dZVE9WVEJRSm53Y29haVBwVXdieE3SAWBBVV95cUxNamVXNzE0dnlOYVJ2QW90eGtEYmppZzB2dE1rNWdqcERHVUJHNEs1dFE0QVkzanJEMGlQbW1IMHltQlJxbkMwM2E1bTZ6RDFIeXZWUnNWYmNPS0F5Y2xnZlc?oc=5",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBTbWpYcXRmMm52QXd1V2N6NTBIREFtM19CNVVHN251Z01zYW9BZk53TFA4V1NzYmZXRk5peWZNTWhIWWxaNW5QOXdrWGkyaENXTERyWGNJSVlwRVHSAWBBVV95cUxNbTVNWktGazlmN1RjZHRaRDU3aVZ5a212VGRfR1EtWHcwT3BGTzc0YWMwaFdMRVBOSVZaT21lY2FNdGxzUkpRd080XzM0QlVGQTcweXpqRTF3SEpqVFVWeWo?oc=5",
           "published": "2026-12-10",
-          "why": "정책 · 국채 금리는 채권 가격의 직접 입력값",
+          "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
           "also": 1
         },
         {
-          "title": "‘반도체 달러’에 외국인들 코스피 귀환…달러 환율 1321원, 26개월 만에 최저",
-          "source": "경향신문",
-          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBqYkgwSzVUQ0djX0I1WGJUd1NsSXJKMWFwem1qRFVDd3M0ZnhuMkZ5TzlTUlA5SmxnenZNb2NMbUNzdW9BTHV6aUlHcHcwSjBRaElKQ3FGX3Fvdw?oc=5",
-          "published": "2026-12-03",
-          "why": "사건 · 원달러 환율은 환율 자산 신호의 직접 입력값",
+          "title": "한·미 금리차 1%p로 확대…美 두 차례 추가 금리 인상 시사에 한은 추가 긴축·내수 부담 시험대",
+          "source": "조선일보",
+          "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQc0ZuWTRRVW1Mc0NhTG9nVHRlUmw2bE1IUnJwZnNSZUo5VWptZmVYWkNVSms5cEtQM09Wd01qVjNDbk1LSkJIMXR3RE8yNXg4WVFnSDVQd2dLTjhDYnk4LUlpSUYzN0QzaUFQS2VGNUNsTUpvbVYzQ1YtbHFtVlZWT1l2MGgyWXdVMHlV?oc=5",
+          "published": "2026-12-10",
+          "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
+          "also": 5
+        },
+        {
+          "title": "한미 금리차 다시 1%p로 확대...미국 추가 금리 인상 예고에 고민 깊어진 한은",
+          "source": "JTBC",
+          "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1Ra1h3d3FPaGNDaV9KSjFGcVd0aVpMM3FkRWNsQjAwYS1kQ3JiYzdEYmo5dUhxWTZUZkdkU2piSjNqM1gwT2dZZ01fTXJBVUk3UVJNTw?oc=5",
+          "published": "2026-12-10",
+          "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
           "also": 7
         },
         {
@@ -28,23 +36,15 @@
           "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBVTFNFSzdYbGRFWjNYNXhrZ1lad0hlYVRWNkwwREVkZ2o5TkRVbUdIOThlQjU4SlBKSHFOQ0syeFBsbERyWmVaUWw5d3FhTWtLN2oxdS1zMTIwWmljYlE?oc=5",
           "published": "2026-12-10",
           "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
-          "also": 3
+          "also": 2
         },
         {
-          "title": "한미 금리차 다시 1%p…한은 내년에도 긴축 기조 이어갈 듯",
+          "title": "연준 금리 인상에 성장 우려 확산…미국 국채 금리 하락",
           "source": "연합뉴스",
-          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1sdFNXYVRHZG93TzBjQi1PUWhrZVFLQTIzTV93SEU4dUVvblRoa0ltQmVjZnJRZ0ZPRGJIVkgwN1ZRQm9iUGJPOWFjbFRuRmZZa1A2WnVSZkdjekHSAWBBVV95cUxPZkZpMmsybW9naVVQS3BoT2xfWVVSYjN5STZkMG41SDlheHJQRHFBaTM1R2lEc2pUWW1TUXVlcXJfZVE2dmVBQko4MTdQMWJwNW9Db2FWUk9SSW1RNUs4c2g?oc=5",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1hWFNxUG5JSFdjbUpiT0p6NXNCbW5BNm14dkF5bzE1NS05MXYyY3ZwblBEVHhVV290R3l5TjNHWko1YzJ3N1dZVE9WVEJRSm53Y29haVBwVXdieE3SAWBBVV95cUxNamVXNzE0dnlOYVJ2QW90eGtEYmppZzB2dE1rNWdqcERHVUJHNEs1dFE0QVkzanJEMGlQbW1IMHltQlJxbkMwM2E1bTZ6RDFIeXZWUnNWYmNPS0F5Y2xnZlc?oc=5",
           "published": "2026-12-10",
-          "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
-          "also": 3
-        },
-        {
-          "title": "[긴급 경제 속보] 美 연준 기준금리 인상 4.25% 돌파! 내년 두 차례 추가 인상 시사",
-          "source": "내외일보",
-          "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5lRThzR0t4SVJDcGQ2bmxJWG1pZ2JEclA1eThmSENKeUp0U0tTcVIxY1AxaWFiRlhYeEcwVGFIdVBsQXFMWFVBWkQ4UmhwZi1KQ1BRN0tYZnIxNmlveUw4WExlZW83TWJkVEVLdUV1WQ?oc=5",
-          "published": "2026-12-10",
-          "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
-          "also": 3
+          "why": "정책 · 국채 금리는 채권 가격의 직접 입력값",
+          "also": 1
         }
       ]
     },
@@ -77,18 +77,18 @@
           "also": 0
         },
         {
+          "title": "급등한 국제 금값…국내 금시세는?",
+          "source": "이투데이",
+          "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9DZU01Q3JCbEUwNnVTR1QxNmhpUURBa1NnVG9pMFkwMnlXSkhKT0thMTZSTnRvbHk4cXRUc1A5eFE5ZW1GeXJSWVVRT1M2YXBTMm5sQQ?oc=5",
+          "published": "2026-12-10",
+          "why": "사건 · 국제 금값은 GLD 가성비 신호의 직접 입력값",
+          "also": 2
+        },
+        {
           "title": "[금/유가] 중동발 공급 차질 우려에 유가 상승...연준 회의 경계감 속 금값 소폭 하락",
           "source": "뉴스핌",
           "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1XWDRMU2ZVSmcydDhqMm9HQUtqb01XcGNycERiaW1GMnllVUQ3S3VMX2NMbHRyNTVFVlVibmNwLXRsUXRfWmw3NGFQSzR2ZW95ZDZWTTFIRDZLTmZQ?oc=5",
           "published": "2026-12-09",
-          "why": "정책 · 국제 금값은 GLD 가성비 신호의 직접 입력값",
-          "also": 0
-        },
-        {
-          "title": "[금 시세] 국제시세 하락 흐름… 미 연준 금리 인상·중동 변수 주목",
-          "source": "센머니",
-          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9KRjQybFZndkVBOXJfOUtrdlVnX1UwbzJwUjhNMnQ4NVpVLU9PdUFTVnBpSXJ0STV4Ty1rLXFDOVZ3MXkzYWxNNHQ0V0RNR0g2NTRDNmFPbXptc3BwY2ZaUXNySlhCYnk2dnpjZQ?oc=5",
-          "published": "2026-12-10",
           "why": "정책 · 국제 금값은 GLD 가성비 신호의 직접 입력값",
           "also": 0
         }
@@ -99,12 +99,12 @@
       "name": "부동산 리츠",
       "items": [
         {
-          "title": "제이알글로벌리츠, 8개월 만에 정상화 시동",
-          "source": "매일경제",
-          "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBUY2hFbEJqS3lsUjVFZGpOcnp6Wl85N3ZXUHNpRVJnR0lTeWRxbnJBMTNMOFpEdm9qbmpiN3hVdm5IcGIyQi1UaWJmeUNkRENEOXdDamlIYTI?oc=5",
-          "published": "2026-12-06",
-          "why": "리츠는 금리·배당에 민감해 리츠 신호의 근거",
-          "also": 2
+          "title": "연준 금리 올리자 리츠株 급락…SK리츠 장중 3% 하락",
+          "source": "재경일보",
+          "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE53NW5DTW4waUZtdVMzSmlUSGE1bTdyQW0zS3pMNlIyYTRxNEFaYkwwa0IxbG9MY0FIUDFWeEQ5bTk5cHExZDduQXNpSQ?oc=5",
+          "published": "2026-12-10",
+          "why": "정책 · 리츠는 금리·배당에 민감해 리츠 신호의 근거",
+          "also": 1
         },
         {
           "title": "[특징주] 美연준 금리인상에 부동산·리츠 약세…SK리츠 장중 3%↓",
@@ -115,11 +115,11 @@
           "also": 0
         },
         {
-          "title": "연준 금리 올리자 리츠株 급락…SK리츠 장중 3% 하락",
-          "source": "재경일보",
-          "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE53NW5DTW4waUZtdVMzSmlUSGE1bTdyQW0zS3pMNlIyYTRxNEFaYkwwa0IxbG9MY0FIUDFWeEQ5bTk5cHExZDduQXNpSQ?oc=5",
+          "title": "코스피 5360 뚫었는데…금리·지수 편출 '이중고'에 무너진 리츠",
+          "source": "한국경제",
+          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5YYVh6bzU2cjJIdFRHV1FzcTlsdjgwUmt1OTVmMi1kazZjWWVHWXpkd0ZyM0ZVMUdmcHVoTHJKUGh2dEk5MjhVcVNGSmZwLWU0T3I3aUw2WjJldw?oc=5",
           "published": "2026-12-10",
-          "why": "정책 · 리츠는 금리·배당에 민감해 리츠 신호의 근거",
+          "why": "리츠는 금리·배당에 민감해 리츠 신호의 근거",
           "also": 0
         },
         {
@@ -153,12 +153,12 @@
           "also": 0
         },
         {
-          "title": "연준 2026년 두 번째 금리 인상에 구리 하락…중국 프리미엄은 여전히 높아 - 뉴스 및 통계",
-          "source": "IndexBox",
-          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxORktrSWpGdExMdTZTV1BoaFQySURZV2xxT3V6VmsxaG1IQThmVFoyMlhSU1hqSEs5dEtfS1c0TEZFb0NOUDFHSHU5aEE1QmZVQVdmcFRUdlFyUEFScm53cEtoTDI1eUJBb3g4aXZZYnFyVnNMdnM2cHJ5eUkzcnhTeWxSRHVULUVkd29PS2JmQ1VfTlRDRlFkTQ?oc=5",
+          "title": "구리 가격, 연준 금리 인상에 2% 넘게 하락",
+          "source": "IDNFinancials",
+          "url": "https://news.google.com/rss/articles/CBMilgJBVV95cUxQaGFWUXNXTXF4NC1JU1Z3TGd1R1pRN3BGX0xkcll1MGI4SGxDVllyYl9nTmhFT0t4VnE0QXVnMXRHVjFyXzZmcGZjVEM3c0lqV2VkbW5wUGFjWWFmUnlsaFBEMnU0azZmdWNLenlUaVJEZ201LXRfMVI4dmNNQXM3dkh0b2dqQkQyVTdybEY1N1B5Wl90Q0Jid1MxSGtjcHhwbXRVZmRFQmI1MjdxemRSdTB6MlZCWkloT3ZfZmNJQUdDMHZyMnVqTDJfSlNLQzRRVFZUMm5MOUVXdW1Pc0RmUUMyS25kUlJMOEJwandsMEZ4akk1X0JpclpXak0zQ19rZ1RWWHd1MHNmZVl1WUNJU0dWZER4QQ?oc=5",
           "published": "2026-12-10",
           "why": "정책 · 구리 가격은 경기 민감 원자재 신호의 입력값",
-          "also": 0
+          "also": 1
         },
         {
           "title": "이형일 \"유가연동보조금 내년 3월 말까지 연장‥민생 안정·양극화 대응에 집중\"",
@@ -166,7 +166,7 @@
           "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9HM085NTdlOER1c0xHalRSNzBwU2FXRkh4eXBGU3dvTXR2YXI0UndnQ0JuT0FiU216YW9jR0RmOXphbE1WX2lsUVJCSWpneUF5LUZ4LWZkc2NlWGFicUJ0eXhsaXgweS1tbW5RMlVZU3ZsMm1p0gF0QVVfeXFMTnEtYjZXcHZSLVJKXzFkMTl3Mzk2MVN2X3c5V2VsTnNzMnZYcGJzaHkzaEFIX3VsMVBZalF0SkZOdG9jRkpPQXFFX1haalI3R2ZydjV1WGlaLTdiekpGTGRkZEFiVlNfVmlvckdkZ09tQ0lNRGQ?oc=5",
           "published": "2026-12-09",
           "why": "유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 8
+          "also": 7
         },
         {
           "title": "[국제유가] 유조선 피격에도 사흘째 하락…브렌트유, 90달러 밑으로",
@@ -174,7 +174,7 @@
           "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFB2NmE0M2NwMnNEc0JMRjkwMUZlbUhWZElnV1ZpN0pONFBNVFBWcWdtbUFjeUhBZEpTWGtIWlhuS3dGNmMyQWtVbXhidEViS0FTdWZaM19vM1kxQQ?oc=5",
           "published": "2026-12-08",
           "why": "유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 3
+          "also": 4
         },
         {
           "title": "국제 유가, 공급 과잉 우려에 사흘 만에 3.02% 하락",
@@ -191,12 +191,12 @@
       "name": "주식 (미·한)",
       "items": [
         {
-          "title": "미 연준 금리 인상에도 코스피 3% 상승 출발‥삼성전자 4%↑·SK하이닉스 5%↑",
-          "source": "MBC 뉴스",
-          "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9JWXd4MEJjWUVCRWdYYXVyaGdaMDdVUHZFRUFfU2RVTUpublJuYS0welhzUTMxQmRpazdMLXUxWkc4dkhVRWNtdmktXzFoUnIwanBid0VWU3FIdnNNX3JnMHVPa2xSX2NybzlVQlVUZDVYUTVJ0gF0QVVfeXFMUFAxeFdLRDNVcm5rMWJjSlI2NUdGZW9yNXZaQkZENVFOd1dRZFZmNjhJRm56c3lRQkZ5U004OGtENkZBQVlmOE81TWRyTlJVNUdQZU1tSXVMNnZBUmk0blB6R055N3hDZi1JUGZFRk5FZTRNRzg?oc=5",
+          "title": "[속보] 미국 기준금리 인상에도 반등...코스피 1.7% 상승",
+          "source": "YTN",
+          "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9OdEY4OXV4V3hpQmRLdTZDeFBFa2E4SGtyXzRtNS1POTlHTno0bGhoemstY3l5elpHalVVaUR0Z2ZDT0ZDejNjWHNQcnRVMk1oek9BZGJEYS1NczllYzBzbDY0ZjJsckpncE4weVRUTQ?oc=5",
           "published": "2026-12-10",
           "why": "정책 · 코스피는 국내 주식 신호의 직접 입력값",
-          "also": 2
+          "also": 1
         },
         {
           "title": "[속보] 뉴욕증시, 연준 금리 인상 발표에 하락 전환…S&P500·나스닥 0.5%↓",
@@ -223,12 +223,12 @@
           "also": 0
         },
         {
-          "title": "나스닥 23시간 거래 시작...국내 자금이동 커질까?",
-          "source": "YTN",
-          "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE85VHduUjZTNlZJam1kNk9lay1JWk5EbGVzc09DSkNnd0szNGNzdnl4ZlpoS193SHZRcnR5RDJoekIyQjVmQ25fRXdZRlIwN0ZvLVBGU0ZsVVM3SG9xVkE?oc=5",
-          "published": "2026-12-08",
-          "why": "수급 · 나스닥은 미장 성장주 신호의 입력값",
-          "also": 3
+          "title": "뉴욕증시 프리뷰, 테슬라·엔비디아 급락에 나스닥 선물 하락…FOMC·CPI '촉각'",
+          "source": "뉴스핌",
+          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFB0VnB4NDlFS3hiNVVSRDJueWZkNS1pcFlUa2ViS0RRUVhXRGNKWjNCbVp4SE1ucWF0djZleW1uUkxtVVJOTmtOY09BZHNhQW5neXVvbWdjVDR3Q2Vv?oc=5",
+          "published": "2026-12-07",
+          "why": "사건 · 나스닥은 미장 성장주 신호의 입력값",
+          "also": 2
         }
       ]
     },
@@ -237,20 +237,20 @@
       "name": "크립토 (코인)",
       "items": [
         {
-          "title": "[코인 시황] 비트코인 5만6500달러도 붕괴…양자컴퓨팅 공포·美 빅스텝 우려에 급락",
-          "source": "뉴스핌",
-          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5sazNQZFVEWm1KcGtzcXdQX3FHTWFGQVFiZHdfdHB2T0RLbWx0bTh2NDVPbTBTSTFNMk5fUEZHaDVIYlg1NlN4UWpEZUx5TnE0WmNTZFRHOEY3VjFo?oc=5",
-          "published": "2026-12-03",
+          "title": "한 달 만에 반토막…'비트코인 4만달러 붕괴' 공포 덮쳤다",
+          "source": "한국경제",
+          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5VQlBRVG5mcFMwZXZyZTZDQ0hidW0tSnVWdXhvWTlWLWwtM3FrZElMUXJvMnF3U0FwNEVBX0ltdUFVUVVxNk0yc2hJZUYxVnFnc25uaVdScWUwdw?oc=5",
+          "published": "2026-12-06",
           "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
           "also": 3
         },
         {
-          "title": "주요 3대 암호화폐 가격 전망: 비트코인, 이더리움, 리플 – BTC 2024년 8월 이후 최저치, ETH 2025년 4월 수준으로 급락, XRP 2024년 11월 수준으로 하락",
-          "source": "www.tmgm.com",
-          "url": "https://news.google.com/rss/articles/CBMirAJBVV95cUxPSzFkNWJFVlNsQVhESkNrWVYtWUZVaUQ2UDBRX0xEVUxTSWdVWmVtV2pLTXlnbXlZZ0RjbG0zZ3lWUno4aTlvc25NTUdHZ0M2R0hjdHEzNzRwTzZtWk1IeWNOTWFRYzFDTlVGUXhxR3BNWjA0ZDZmaGtkaVo3X2E1eGxEcUE5bW5zNzVqMTZycFNzN1VpY1ZLUThZUGR6U282Rm1mSHB0d1BFWkZkTnNSVmtxY2c3cWFITGszVk1UV0FLcUFKcVVQZmYwUldnaXFtZ3BteGtlc1B6eWFUNjhPQVNTbnNRcUlTXzJmbE15N0RCcjdhX1N3cUtTSzRNYkRrdDZ2T3VYbjIzM2RyWllUNXc5NTBoa3BNS0FnbFZtaVFLTFlVUjJLNEVaeFk?oc=5",
-          "published": "2026-12-04",
+          "title": "미국 이더리움 현물 ETF, 하루새 610만달러 순유입… 한달 만에 최대",
+          "source": "디지털애셋",
+          "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE90ZUJwRXZzd3FzYkZjX0FGUG9vbXBzMWh0Ung2bmlNRGp0dW1BSTc3clNZUTQxNlFQS0dnVEd3QlNkd19yb1JlNDZVMU9aZ3JaMVB1Mk1ETGxrR0tLYnF2MWFTRzV6d29vWUFZaHVkVHA4dw?oc=5",
+          "published": "2026-12-10",
           "why": "사건 · 이더리움은 크립토 신호의 입력값",
-          "also": 6
+          "also": 2
         },
         {
           "title": "폭락·스캔들·규제에도 버텼던 비트코인…AI에 근본적 신뢰 위기",
@@ -261,20 +261,20 @@
           "also": 0
         },
         {
+          "title": "AI 암호해독 우려에 비트코인 급락…앤트로픽, 클로드 암호 공격 차단",
+          "source": "중앙일보",
+          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9KREc3UzZnZkZmNVZYRjJUMGdyMHp3WnFqMlRvZ0FvM2tUWFRyMkdiQS1Ea2RFcUhtSW1RMGhLRmE0TDVtVFFyWkJINVVZSS1tTWFQc2ZB?oc=5",
+          "published": "2026-12-09",
+          "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
+          "also": 2
+        },
+        {
           "title": "비트코인 5만1천달러대로 추락…AI발 '암호화 붕괴' 공포에 2년來 최저",
           "source": "연합인포맥스",
           "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFA3ckc3QWpodkdLb2t3aVlyVXUwSHBzNk9wNU5TbDh6SzhqbVVySXlrOVEyekgxT0ppNG4wall0cWt4LTNzSHUzU19TS2x0dDF5OU5LXy1NYlgwTzM2SEtzWXQ2anpHbFdwR25iY0RZN3g?oc=5",
           "published": "2026-12-03",
           "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
           "also": 1
-        },
-        {
-          "title": "정부 측 진술인도 \"디지털자산 규제, 기존 금융회사보다 완화할 필요\"",
-          "source": "뉴스1",
-          "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1JWlVyWktPUXdQNHRLRjRqQ0l1ZEItNFhrWDBHV21TMDdKOENERlp3OUNxUFB1b2FELWdnU29ZUExQcE5XS1JwY3NNdlFSS1ZoWDdYeUpMc3dqcTN3M3BJM3hDODY4Zw?oc=5",
-          "published": "2026-12-04",
-          "why": "정책 · 가상자산 규제는 크립토 수급·변동성의 배경",
-          "also": 0
         }
       ]
     }
