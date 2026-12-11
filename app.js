@@ -766,13 +766,12 @@ function renderEtfTabs(buckets) {
     etfTabSignature = signature;
     tabsEl.innerHTML = buckets.order.map(function (id) {
       const snap = buckets.assets[id] || {};
-      const icon = ETF_KIND_ICON[snap.kind] || '•';
       const asof = snap.asof ? etfDateParts(snap.asof).short : '—';
       const name = snap.nameKo || id;
       return '<button type="button" class="etf-tab" role="tab" id="etf-tab-' + escAttr(id) + '"'
         + ' data-asset="' + escAttr(id) + '" aria-selected="false" aria-controls="etf-panel"'
         + ' aria-label="' + escAttr(name + ' ETF 자금 흐름') + '" title="' + escAttr(name + ' · ' + id + ' · 기준 ' + asof) + '">'
-        + '<span class="etf-tab-label">' + esc(icon) + ' ' + esc(name) + '</span>'
+        + '<span class="etf-tab-label">' + esc(name) + '</span>'
         + '<span class="etf-tab-ticker">' + esc(id + (asof !== '—' ? ' · ' + asof : '')) + '</span>'
         + '</button>';
     }).join('');

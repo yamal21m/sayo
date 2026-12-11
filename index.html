@@ -1062,10 +1062,23 @@
     #fng-value { font-size: 34px !important; }
     #kimchi-pct { font-size: 30px !important; font-weight: 700 !important; letter-spacing: -.03em; }
     #mvrv-value { font-size: 34px !important; font-weight: 700 !important; letter-spacing: -.03em; }
-    #fng-badge, #kimchi-badge, #vix-badge, #move-badge, #kvol-badge, #pc-badge, #mvrv-badge {
+    #fng-badge, #us-fng-badge, #kimchi-badge, #vix-badge, #move-badge, #kvol-badge, #pc-badge, #mvrv-badge {
       background: none !important; border: 0 !important; padding: 0 !important;
       border-radius: 0 !important; font-size: 11px !important; font-weight: 600 !important;
       margin-bottom: 0 !important; letter-spacing: -.01em; }
+    /* 숫자는 무채색으로 키우고, 색은 작은 상태 라벨이 담당합니다 */
+    #fng-value, #us-fng-value, #kimchi-pct, #vix-value, #move-value, #kvol-value, #pc-value, #mvrv-value {
+      color: #f2f5fa !important; font-variant-numeric: tabular-nums; }
+    .mv-chip.is-down, .mv-chip.is-up { background: none !important; border: 0 !important;
+      color: var(--tx-1) !important; }
+    .mv-chip.is-down:hover, .mv-chip.is-up:hover { background: rgba(255, 255, 255, .05) !important; }
+    #filter-btn { background: transparent !important; border: 1px solid var(--sf-line-2) !important;
+      color: var(--tx-2) !important; }
+    #filter-btn:hover { color: #ffffff !important; border-color: rgba(255, 255, 255, .22) !important; }
+    #filter-btn.is-on, #filter-btn[aria-pressed="true"] { background: #e8ecf5 !important;
+      border-color: transparent !important; color: #0a0c10 !important; }
+    #backtest-btn { background: none !important; border: 0 !important; color: var(--tx-3) !important;
+      padding: 0 2px !important; }
     #panel-metrics .spot [class*="h-2.5"] { height: 4px !important; border-radius: 999px !important;
       filter: saturate(.72) brightness(.92); }
     #panel-metrics .spot [class*="text-slate-500"] { color: #565c66 !important; }
@@ -1132,6 +1145,16 @@
     .nc-sig.is-mid { color: var(--a) !important; }
     .nc-sig.is-weak { color: var(--r) !important; }
     .news-item-meta { color: var(--tx-3); }
+    /* 이전 블록의 카드 배경을 완전히 벗김 — 헤어라인 구분선만 남깁니다 */
+    .news-item { background: none !important; box-shadow: none !important;
+      border: 0 !important; padding: 13px 6px !important; border-radius: 8px !important; }
+    .news-item + .news-item { border-top: 1px solid rgba(148, 163, 184, .12) !important; }
+    .news-item[hidden] { display: none !important; }
+    .news-item:hover { background: rgba(148, 163, 184, .055) !important; }
+    .news-item-title { font-size: 14.5px; font-weight: 600; line-height: 1.5; color: #e8ecf3; }
+    @media (min-width: 640px) { .news-item-title { font-size: 15px; } }
+    .news-src, .news-date, .news-also { color: var(--tx-3); }
+    .ni-angle { color: rgba(154, 162, 175, .75); }
     .news-empty-ico { display: none !important; }
     .news-empty, .news-loading { border: 1px dashed var(--sf-line-2); background: transparent; }
 
