@@ -723,6 +723,15 @@
     @media (min-width: 640px) { .card-more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; } }
     .mv-more .mv-legend { margin-top: 2px; }
 
+    /* ⚡ 이상 징후 레이더 헤더 — 좁은 폭(360px 미만)에서는 기간 토글이 다음 줄로 내려가
+       제목이 '이…' 처럼 잘리지 않게 합니다 */
+    .mover-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .mover-head .radar-btn { flex: 1 1 auto; }
+    @media (max-width: 389px) {
+      .mover-head { flex-wrap: wrap; }
+      .mover-head .seg { margin-left: auto; }
+    }
+
     /* ⚖️ 상대 가성비 카드 — 이름·우위 배지·게이지·한 줄 요약 */
     .ratio-card { padding: 12px 13px; border-radius: 14px; border: 1px solid var(--sf-line);
       background: linear-gradient(180deg, #162135, #131c2c); }
@@ -856,7 +865,7 @@
 
     <!-- 1단: 일간/주간 급락·급등 알약 티커 -->
     <section class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
-      <div class="flex items-center justify-between mb-3">
+      <div class="mover-head">
         <button type="button" id="movers-btn" aria-expanded="false" aria-controls="drawer-section" title="지금 고른 기간의 20종목 등락률 전체 순위를 엽니다" class="radar-btn">
           <span>⚡ 이상 징후 레이더</span>
           <span class="radar-more">전체 보기 ›</span>
