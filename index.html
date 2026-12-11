@@ -24,9 +24,18 @@
     /* 카드 호버는 살짝 떠오르기만 — 테두리 빛은 #228 스포트라이트가 커서를 따라 그립니다 */
     .card-hover { transition: transform .22s ease, -webkit-transform .22s ease; }
     /* 선봄 AI 박람회 출품작 배지 (푸터) — 이미지 인라인(data URI)이라 CSP·오프라인에서도 그대로 보인다 */
-    .seonbom-foot { margin-top: 14px; display: flex; justify-content: center; }
-    .seonbom-badge { display: inline-flex; border-radius: 10px; padding: 2px 0; }
-    .seonbom-badge img { display: block; width: 180px; height: 40px; border-radius: 10px; }
+    /* 선봄 AI 박람회 출품작 배지 (푸터) — 이미지 대신 HTML 배지:
+       글꼴·화면 폭이 달라져도 글자가 잘리지 않고, 44px 터치 타깃을 넘깁니다 */
+    .seonbom-badge { display: inline-flex; align-items: center; gap: 9px;
+      min-height: 44px; padding: 7px 14px 7px 7px; border-radius: 12px;
+      background: #141b34; border: 1px solid rgba(148, 163, 184, .2);
+      text-decoration: none; transition: border-color .18s ease, background-color .18s ease; }
+    .sb-mark { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #22c17a; }
+    .sb-mark svg { width: 17px; height: 20px; fill: #fff; }
+    .sb-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-align: left; }
+    .sb-top { font-size: 8.5px; font-weight: 600; letter-spacing: .05em; color: #8a90a6; line-height: 1; }
+    .sb-name { font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; color: #fff; line-height: 1.25; white-space: nowrap; }
+    @media (hover: hover) { .seonbom-badge:hover { background: #17203c; border-color: rgba(148, 163, 184, .34); } }
     .seonbom-badge:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
     .card-hover:hover { transform: translateY(-2px); }
     .card-hover:active { transform: translateY(0); }
@@ -638,6 +647,154 @@
       .btab-ico { font-size: 15px; }
     }
 
+    /* ═════════════════════════════════════════════════════════════
+       2026-12-11 · 눈 피로 줄이기 (UI·디자인 개편)
+       · Tailwind 은 다시 빌드하지 않습니다 — 새 스타일은 모두 이 인라인 블록에 둡니다.
+       · 색 계층: 페이지 #0a0f19 → 섹션 #101828 → 카드 #141e30 + 1px 헤어라인
+       ═════════════════════════════════════════════════════════════ */
+    :root {
+      --sf-0: #0a0f19;
+      --sf-1: #101828;
+      --sf-2: #141e30;
+      --sf-line: rgba(148, 163, 184, .13);
+      --sf-line-2: rgba(148, 163, 184, .22);
+      --tx-1: #e9eef7;
+      --tx-2: #a9b5c7;
+      --tx-3: #8795aa;
+    }
+    html, body { background-color: var(--sf-0); }
+    body { color: var(--tx-1); }
+    main p, footer p, .tab-panel li, .tc-sub, .news-sub, .news-disclaimer { word-break: keep-all; }
+
+    /* 섹션 사이 여백을 넓혀 정보 덩어리가 붙어 보이지 않게 */
+    .tab-panel { gap: 1.75rem; }
+    @media (min-width: 640px) { .tab-panel { gap: 2.1rem; } }
+
+    /* 섹션 카드 — 순수 원색 테두리·강한 글로우 대신 차분한 슬레이트 계층 */
+    section.spot {
+      background: linear-gradient(180deg, #111a2b 0%, #0e1625 100%);
+      border-color: var(--sf-line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035), 0 22px 44px -40px rgba(2, 6, 23, .95);
+    }
+    @media (min-width: 640px) { section.spot { padding: 20px; } }
+    .spot::before { padding: 1px;
+      background: radial-gradient(240px circle at var(--cx, 50%) var(--cy, 50%),
+        rgba(125, 211, 252, calc(var(--o, 0) * .46)),
+        rgba(56, 189, 248, calc(var(--o, 0) * .40)) 55%,
+        rgba(129, 140, 248, calc(var(--o, 0) * .15)) 82%,
+        rgba(129, 140, 248, 0) 100%); }
+    .spot::after { background: radial-gradient(260px circle at var(--cx, 50%) var(--cy, 50%),
+        rgba(56, 189, 248, calc(var(--o, 0) * .05)), transparent 70%); }
+
+    /* 카드·섹션 제목과 보조 캡션 */
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .sec-head h2 { min-width: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.01em; color: #cbd5e1; }
+    .sec-h2-tail { font-size: 11.5px; font-weight: 600; color: var(--tx-3); }
+    .sec-hint { flex: none; font-size: 10.5px; font-weight: 600; color: #7e8ca1; white-space: nowrap; }
+
+    /* 점수 기준 범례 — 흩어진 캡션 대신 한 줄 칩 */
+    .score-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .lg-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: -.01em;
+      border: 1px solid transparent; white-space: nowrap; }
+    .lg-dot { width: 5px; height: 5px; border-radius: 999px; background: currentColor; }
+    .lg-chip.is-green { color: #6ee7b7; background: rgba(16, 185, 129, .10); border-color: rgba(16, 185, 129, .24); }
+    .lg-chip.is-amber { color: #fcd34d; background: rgba(245, 158, 11, .10); border-color: rgba(245, 158, 11, .24); }
+    .lg-chip.is-rose { color: #fda4af; background: rgba(244, 63, 94, .10); border-color: rgba(244, 63, 94, .24); }
+
+    /* 카드 하단 — 한 줄 요약 + 접이식 상세(ⓘ) */
+    .lv-sum { margin-top: 9px; font-size: 11px; line-height: 1.55; font-weight: 600; color: var(--tx-3); text-wrap: pretty; }
+    .card-more { margin-top: 2px; }
+    .card-more > summary { display: inline-flex; align-items: center; gap: 5px; min-height: 44px;
+      margin: 0 -6px; padding: 0 6px; list-style: none; cursor: pointer; border-radius: 8px;
+      font-size: 10.5px; font-weight: 700; color: #8b9cba; }
+    .card-more > summary::-webkit-details-marker { display: none; }
+    .card-more > summary::after { content: "▾"; font-size: 9px; color: #64748b; transition: transform .18s ease; }
+    .card-more[open] > summary::after { transform: rotate(180deg); }
+    .card-more > summary:hover { color: #cbd5e1; }
+    .card-more > summary:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    .card-more-body { display: grid; gap: 6px; padding: 2px 0 6px;
+      font-size: 11px; line-height: 1.65; font-weight: 600; color: var(--tx-3); animation: moreIn .18s ease both; }
+    .card-more-body > * { min-width: 0; }
+    @keyframes moreIn { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+    .card-more-grid { display: grid; grid-template-columns: 1fr; gap: 7px; padding-top: 4px; }
+    @media (min-width: 640px) { .card-more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; } }
+    .mv-more .mv-legend { margin-top: 2px; }
+
+    /* ⚖️ 상대 가성비 카드 — 이름·우위 배지·게이지·한 줄 요약 */
+    .ratio-card { padding: 12px 13px; border-radius: 14px; border: 1px solid var(--sf-line);
+      background: linear-gradient(180deg, #162135, #131c2c); }
+    .ratio-top { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
+    .ratio-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: 11.5px; font-weight: 700; color: #7f8da2; }
+    .ratio-name.is-right { text-align: right; }
+    .ratio-name.is-win { color: #e2e8f0; }
+    .ratio-badge { flex: none; font-size: 10px; font-weight: 800; letter-spacing: -.01em;
+      padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+    .ratio-track { position: relative; height: 6px; border-radius: 999px; overflow: hidden;
+      background: #0c1422; box-shadow: inset 0 0 0 1px rgba(148, 163, 184, .12); }
+    .ratio-mid { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(148, 163, 184, .28); }
+    .ratio-fill { position: absolute; top: 0; bottom: 0; border-radius: 999px; }
+    .ratio-desc { margin-top: 8px; font-size: 10.5px; line-height: 1.55; font-weight: 600; color: #7f8da2;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* ⚡ 이상 징후 칩 — 원색 배경 대신 옅은 톤 */
+    .mv-chip { color: #cbd5e1; background: rgba(30, 41, 59, .62); border: 1px solid var(--sf-line);
+      transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
+    .mv-chip.is-down { color: #9ed3ee; background: rgba(14, 165, 233, .09); border-color: rgba(56, 189, 248, .22); }
+    .mv-chip.is-up { color: #f0b6bd; background: rgba(244, 63, 94, .09); border-color: rgba(244, 63, 94, .22); }
+    .mv-chip .mv-score { font-weight: 600; color: #7f8da2; }
+    .top-filter[aria-pressed="false"] { background: rgba(16, 185, 129, .10); border-color: rgba(16, 185, 129, .26); color: #86e0bb; }
+    .top-filter[aria-pressed="true"] { background: rgba(14, 165, 233, .12); border-color: rgba(56, 189, 248, .32); color: #a9d6ee; }
+    .seg { background: #131d2e; border: 1px solid var(--sf-line); }
+    .seg-pill { background: #1183b8; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); }
+
+    /* 6대 자산 카드 · 세부 종목 서랍 */
+    #category-grid > button { border-radius: 18px; padding: 15px; }
+    #category-grid > button.border-slate-800 { background: var(--sf-2); border-color: var(--sf-line); }
+    #category-grid > button.border-slate-800:hover { background: #16213a; border-color: var(--sf-line-2); }
+    #drawer-section { background: linear-gradient(180deg, #121c2e, #0e1625); border-color: var(--sf-line-2); }
+    #backtest-btn { background: rgba(14, 165, 233, .08); border-color: rgba(56, 189, 248, .22); color: #9ed3ee; }
+
+    /* 매매 체크 · 뉴스 — 같은 톤으로 */
+    .tc-section { background: linear-gradient(180deg, #111a2b, #0e1625); border-color: var(--sf-line); }
+    .tc-sub { color: var(--tx-3); }
+    .news-head { background: rgba(16, 24, 40, .7); border-color: var(--sf-line); }
+    .news-cat { background: linear-gradient(180deg, #131d2f, #101827); border-color: var(--sf-line); }
+    .news-item { background: linear-gradient(180deg, #1b2539, #172032);
+      box-shadow: 0 0 0 1px rgba(148, 163, 184, .16), 0 3px 8px -4px rgba(2, 6, 23, .6); }
+    .news-disclaimer { color: var(--tx-3); }
+
+    /* 최하단 푸터 — 평소에는 면책 1줄 · 선봄 배지 · 접이식 토글만 */
+    .sayo-foot { max-width: 56rem; margin: 2.6rem auto 1.25rem; padding: 18px 16px 2px;
+      border-top: 1px solid var(--sf-line);
+      display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .foot-disclaimer { max-width: 40rem; text-align: center; font-size: 11px; line-height: 1.65;
+      font-weight: 500; color: var(--tx-3); }
+    .foot-disclaimer b { color: #cbd5e1; font-weight: 700; }
+    .foot-badge-row { display: flex; justify-content: center; }
+    .foot-more { width: 100%; max-width: 640px; }
+    .foot-more > summary { display: flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; list-style: none; cursor: pointer; border-radius: 10px;
+      font-size: 11px; font-weight: 700; color: #93a2b8; }
+    .foot-more > summary::-webkit-details-marker { display: none; }
+    .foot-more > summary:hover { color: #e2e8f0; }
+    .foot-more > summary:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    .foot-chev { font-size: 9px; color: #64748b; transition: transform .18s ease; }
+    .foot-more[open] .foot-chev { transform: rotate(180deg); }
+    .foot-more-body { display: grid; gap: 7px; padding: 10px 12px 12px; border-radius: 12px;
+      background: rgba(16, 24, 40, .72); border: 1px solid var(--sf-line);
+      font-size: 10.5px; line-height: 1.68; color: #8795aa; animation: moreIn .18s ease both; }
+    .foot-more-body p { margin: 0; }
+    .foot-more-body strong { color: #cbd5e1; font-weight: 700; }
+    .foot-more-body span { color: #b6c2d4; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card-more-body, .foot-more-body { animation: none !important; }
+      .card-more[open] > summary::after, .foot-more[open] .foot-chev { transition: none; }
+    }
   </style>
 </head>
 <body class="min-h-screen">
@@ -715,18 +872,15 @@
 
     <!-- 2단: 6대 자산 미니멀 신호등 카드 (2x3 그리드) -->
     <section>
-      <div class="flex items-center justify-between mb-2.5">
-        <h2 class="text-sm font-bold text-slate-300">🚦 6대 자산 대표 신호등 <span class="text-xs font-normal text-slate-500">(카드를 누르면 세부 종목이 열립니다)</span></h2>
+      <div class="sec-head">
+        <h2>🚦 6대 자산 대표 신호등</h2>
+        <span class="sec-hint" title="카드를 누르면 세부 종목이 열립니다">카드 눌러 세부 종목 ›</span>
       </div>
-      <!-- 점수 기준 범례: 첫 화면에서 80/40점 기준을 바로 알 수 있게 -->
-      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-2.5 text-[11px] font-semibold">
-        <span class="text-slate-500 font-normal">점수 기준</span>
-        <span class="text-emerald-400">80점↑ 지금 사요</span>
-        <span class="text-slate-600">·</span>
-        <span class="text-amber-400">40~79점 나눠 사요</span>
-        <span class="text-slate-600">·</span>
-        <span class="text-rose-400">40점 미만 추세 상승 · 적립 유지</span>
-        <span class="text-slate-500 font-normal">(100점 만점 · 카드 숫자는 카테고리 평균)</span>
+      <!-- 점수 기준: 한 줄 칩으로만 남기고 만점·평균 설명은 툴팁으로 -->
+      <div class="score-legend" role="note" title="100점 만점 · 카드 숫자는 카테고리 평균" aria-label="점수 기준은 100점 만점이고 카드 숫자는 카테고리 평균입니다. 80점 이상 지금 사요, 40점 이상 79점 이하 나눠 사요, 40점 미만 적립 유지">
+        <span class="lg-chip is-green"><i class="lg-dot" aria-hidden="true"></i>80점↑ 지금 사요</span>
+        <span class="lg-chip is-amber"><i class="lg-dot" aria-hidden="true"></i>40–79 나눠 사요</span>
+        <span class="lg-chip is-rose"><i class="lg-dot" aria-hidden="true"></i>40 미만 적립 유지</span>
       </div>
       <!-- 20년 백테스트 근거 배지 — 숫자·한계는 모달에서 (억지 숫자는 넣지 않음) -->
       <button type="button" id="backtest-btn" aria-haspopup="dialog" aria-label="사요 신호등을 20년치 시세로 되짚어 본 결과와 한계를 봅니다" title="사요 신호등을 20년치 시세로 되짚어 본 결과와 한계를 봅니다" class="mb-2.5 inline-flex items-center gap-1 text-[11px] font-bold text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 rounded-lg px-3 py-1.5 transition whitespace-nowrap">📊 20년 백테스트로 확인한 신호 — 근거 보기</button>
@@ -872,9 +1026,9 @@
 
     <!-- 4단: 상대 가성비 판독기 -->
     <section class="spot bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
-      <div class="flex items-end justify-between gap-2 mb-3">
-        <h2 class="text-sm font-bold text-slate-300">⚖️ 둘 중 뭐가 더 쌀까? (상대 가성비)</h2>
-        <span class="text-[10px] text-slate-500 whitespace-nowrap">막대가 길수록 그쪽이 더 싸요</span>
+      <div class="sec-head mb-3">
+        <h2>⚖️ 상대 가성비 <span class="sec-h2-tail">둘 중 뭐가 더 쌀까?</span></h2>
+        <span class="sec-hint" title="막대가 중앙에서 길게 뻗은 쪽이 더 쌉니다">막대가 길수록 더 싸요</span>
       </div>
       <div id="ratios-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
     </section>
@@ -882,12 +1036,9 @@
     <!-- 5단: 시장 온도계 (미장 CNN 공포·탐욕 + VIX·MOVE·국장 변동성 + 김프·크립토) -->
     <section class="space-y-3">
 
-      <div class="flex items-end justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-bold text-slate-300">🌡️ 시장 온도계</h2>
-          <p class="text-[11px] text-slate-500 mt-0.5">공포가 깊으면 역발상 매수 기회, 탐욕이 극단이면 쉬어갈 때</p>
-        </div>
-        <span class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">하루 3회 자동 갱신</span>
+      <div class="sec-head">
+        <h2 title="공포가 깊으면 역발상 매수 기회, 탐욕이 극단이면 쉬어갈 때">🌡️ 시장 온도계</h2>
+        <span class="sec-hint">하루 3회 자동 갱신</span>
       </div>
 
       <!-- 🇺🇸 미장 공포·탐욕 지수 (CNN) — 대표 카드 -->
@@ -905,7 +1056,10 @@
           <div id="us-fng-marker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-5 rounded-full bg-white ring-2 ring-slate-900 transition-all" style="left:50%"></div>
         </div>
         <div class="flex justify-between text-[10px] text-slate-500 mt-1"><span>극단적 공포 0</span><span>중립 50</span><span>극단적 탐욕 100</span></div>
-        <div id="us-fng-components" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 mt-3"></div>
+        <details class="card-more" id="us-fng-more">
+          <summary>7개 구성 지표</summary>
+          <div id="us-fng-components" class="card-more-grid"></div>
+        </details>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -942,7 +1096,11 @@
             <div id="kimchi-marker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-slate-500 ring-2 ring-slate-900 transition-all" style="left:50%"></div>
           </div>
           <div class="flex justify-between text-[10px] text-slate-500 mt-1"><span>-10% 역프</span><span>0</span><span>+10% 김프</span></div>
-          <p id="kimchi-detail" class="text-[11px] text-slate-400 mt-2 leading-relaxed">업비트·해외 시세·환율을 대조하는 중입니다.</p>
+          <p id="kimchi-sum" class="lv-sum">업비트·해외 시세·환율을 대조하는 중입니다.</p>
+          <details class="card-more" id="kimchi-more">
+            <summary>시세 대조 보기</summary>
+            <div id="kimchi-detail" class="card-more-body"></div>
+          </details>
         </div>
 
         <!-- 📉 미장 변동성 (VIX) -->
@@ -960,7 +1118,11 @@
             <div id="vix-marker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-4 rounded-full bg-white ring-2 ring-slate-900 transition-all" style="left:30%"></div>
           </div>
           <div class="flex justify-between text-[10px] text-slate-500 mt-1"><span>안정 10</span><span>20</span><span>공포 40+</span></div>
-          <p id="vix-detail" class="text-[11px] text-slate-400 mt-2 leading-relaxed">CBOE VIX — 시장이 앞으로 30일간 예상하는 S&amp;P500 변동성입니다.</p>
+          <p id="vix-sum" class="lv-sum">—</p>
+          <details class="card-more" id="vix-more">
+            <summary>설명 · 기준</summary>
+            <div id="vix-detail" class="card-more-body"></div>
+          </details>
         </div>
 
         <!-- 🏦 채권 변동성 (MOVE) -->
@@ -978,7 +1140,11 @@
             <div id="move-marker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-4 rounded-full bg-white ring-2 ring-slate-900 transition-all" style="left:50%"></div>
           </div>
           <div class="flex justify-between text-[10px] text-slate-500 mt-1"><span>안정 50</span><span>100</span><span>공포 150</span></div>
-          <p id="move-detail" class="text-[11px] text-slate-400 mt-2 leading-relaxed">ICE BofA MOVE — 미국 국채 옵션 가격에서 뽑은 채권시장 공포 지수입니다.</p>
+          <p id="move-sum" class="lv-sum">—</p>
+          <details class="card-more" id="move-more">
+            <summary>설명 · 기준</summary>
+            <div id="move-detail" class="card-more-body"></div>
+          </details>
         </div>
 
         <!-- 🇰🇷 국장 변동성 (코스피 20일 실현변동성) -->
@@ -996,7 +1162,11 @@
             <div id="kvol-marker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-4 rounded-full bg-white ring-2 ring-slate-900 transition-all" style="left:30%"></div>
           </div>
           <div class="flex justify-between text-[10px] text-slate-500 mt-1"><span>안정 8</span><span>보통 18</span><span>공포 30+</span></div>
-          <p id="kvol-detail" class="text-[11px] text-slate-400 mt-2 leading-relaxed">코스피 일간 종가의 20거래일 실현변동성(연율)입니다.</p>
+          <p id="kvol-sum" class="lv-sum">—</p>
+          <details class="card-more" id="kvol-more">
+            <summary>설명 · 기준</summary>
+            <div id="kvol-detail" class="card-more-body"></div>
+          </details>
         </div>
 
         <!-- 📊 풋/콜 옵션 심리 -->
@@ -1014,7 +1184,11 @@
             <div id="pc-marker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-4 rounded-full bg-white ring-2 ring-slate-900 transition-all" style="left:50%"></div>
           </div>
           <div class="flex justify-between text-[10px] text-slate-500 mt-1"><span>낙관 0.6</span><span>1.0</span><span>공포 1.4</span></div>
-          <p id="pc-detail" class="text-[11px] text-slate-400 mt-2 leading-relaxed">하락에 베팅하는 풋옵션이 늘수록 커지는 값입니다 (CNN 집계).</p>
+          <p id="pc-sum" class="lv-sum">—</p>
+          <details class="card-more" id="pc-more">
+            <summary>설명 · 기준</summary>
+            <div id="pc-detail" class="card-more-body"></div>
+          </details>
         </div>
 
       </div>
@@ -1074,17 +1248,21 @@
         </div>
       </div>
 
-      <!-- 초보자용 구간 범례: 게이지 색과 같은 순서로 읽으면 됩니다 -->
-      <ul class="mv-legend">
-        <li class="is-cheap"><i class="mv-dot" aria-hidden="true"></i><span><b>0 이하</b> 저평가(바닥권)</span></li>
-        <li class="is-normal"><i class="mv-dot" aria-hidden="true"></i><span><b>0~2</b> 적정</span></li>
-        <li class="is-hot"><i class="mv-dot" aria-hidden="true"></i><span><b>2~5</b> 과열</span></li>
-        <li class="is-extreme"><i class="mv-dot" aria-hidden="true"></i><span><b>5+</b> 극단 고평가</span></li>
-      </ul>
-
       <p id="mvrv-status" class="mv-status">값을 불러오는 중입니다…</p>
-      <p class="mv-explain">사람들이 비트코인을 산 평균 가격(실현시가총액)과 지금 시장 가격의 차이를 표준편차로 나타낸 온체인 지표예요. 낮을수록 역사적 저평가, 높을수록 과열 구간으로 봅니다.</p>
-      <p class="mv-note">출처 <a href="https://charts.explore21.com/bitcoin-mvrv-z-score" target="_blank" rel="noopener">Explore21</a> · CC BY 4.0 · 투자 판단의 참고 지표일 뿐 권유가 아닙니다<span id="mvrv-note"></span></p>
+
+      <details class="card-more" id="mv-more">
+        <summary>구간 기준 · 지표 설명</summary>
+        <div class="card-more-body">
+          <ul class="mv-legend">
+            <li class="is-cheap"><i class="mv-dot" aria-hidden="true"></i><span><b>0 이하</b> 저평가(바닥권)</span></li>
+            <li class="is-normal"><i class="mv-dot" aria-hidden="true"></i><span><b>0~2</b> 적정</span></li>
+            <li class="is-hot"><i class="mv-dot" aria-hidden="true"></i><span><b>2~5</b> 과열</span></li>
+            <li class="is-extreme"><i class="mv-dot" aria-hidden="true"></i><span><b>5+</b> 극단 고평가</span></li>
+          </ul>
+          <p class="mv-explain">사람들이 비트코인을 산 평균 가격(실현시가총액)과 지금 시장 가격의 차이를 표준편차로 나타낸 온체인 지표예요. 낮을수록 역사적 저평가, 높을수록 과열 구간으로 봅니다.</p>
+          <p class="mv-note">출처 <a href="https://charts.explore21.com/bitcoin-mvrv-z-score" target="_blank" rel="noopener">Explore21</a> · CC BY 4.0 · 투자 판단의 참고 지표일 뿐 권유가 아닙니다<span id="mvrv-note"></span></p>
+        </div>
+      </details>
     </section>
 
     </div><!-- /panel-metrics -->
@@ -1146,18 +1324,23 @@
   </main>
 
   <!-- 최하단: 데이터 출처 · 갱신 주기 · 기준 시각 · 면책 -->
-  <footer class="max-w-4xl mx-auto px-4 mt-10 mb-4 text-[11px] text-slate-400 leading-relaxed space-y-1.5 border-t border-slate-800 pt-4">
-    <p><strong class="text-slate-400">데이터 출처</strong> — 시세·지수 <span class="text-slate-400">Yahoo Finance</span> · 크립토 현재가(스팟) <span class="text-slate-400">Coinbase(외 CoinGecko)</span> · 크립토 공포·탐욕 <span class="text-slate-400">Alternative.me</span> · 김치 프리미엄 <span class="text-slate-400">Upbit · Coinbase(외 Kraken·OKX·Binance)</span> · 환율 <span class="text-slate-400">open.er-api.com</span> · 미장 공포·탐욕·풋/콜 <span class="text-slate-400">CNN Fear &amp; Greed</span> · VIX <span class="text-slate-400">CBOE</span> · MOVE <span class="text-slate-400">ICE BofA</span> · ETF 자금 흐름 <span class="text-slate-400">Farside Investors(BTC·ETH·SOL) · State Street SPDR(SPY·GLD·SPTL·XSD·SDY·XME·XLE)</span> · 코스피 변동성은 코스피 종가 20거래일 실현변동성 자체 계산</p>
-    <p><strong class="text-slate-400">갱신 주기</strong> — 시세·지표 하루 3회(07:00 · 16:00 · 23:00 KST, GitHub Actions 자동) · 크립토 신호(점수)는 진행 중 봉을 쓰지 않고 <span class="text-slate-400">완료 일봉(UTC 00:00 마감)</span> 종가로만 계산해 하루 1회 바뀌며, 카드에 보이는 크립토 현재가만 스팟 시세입니다 · 김프·크립토 공포탐욕은 브라우저에서 60초마다 재조회 · 마지막 데이터 갱신 <span id="footer-updated" class="text-slate-400">—</span></p>
-    <p><strong class="text-slate-400">기준 시각</strong> — 페이지의 모든 시각은 <span class="text-slate-400">KST(한국 표준시, UTC+9)</span> 기준입니다. 해외 자산 가격은 종목마다 표기된 <span class="text-slate-400">asof(종가 일자)</span>를 따르며, 뉴욕장 종가는 한국시간 다음날 새벽에 확정됩니다.</p>
-    <p class="text-slate-400">본 페이지는 공개 시세를 정리한 <strong class="text-slate-300">투자 참고용</strong> 자료이며 투자 자문·권유가 아닙니다. 지표의 오류·지연으로 인한 투자 판단과 결과에 책임지지 않습니다.</p>
-    <p class="text-slate-400">SAYO (사요) — "그래서 지금 사요?"</p>
-    <p class="mt-3 pt-3 border-t border-slate-800 text-xs font-medium text-slate-300 leading-relaxed break-keep">본 내용은 투자 추천·자문·권유가 아니며, 모든 투자 판단과 그에 따른 손실·결과에 대한 책임은 본인에게 있습니다.</p>
-    <div class="seonbom-foot">
+    <footer class="sayo-foot">
+    <p class="foot-disclaimer">공개 시세를 정리한 <b>투자 참고용</b> 자료입니다. 투자 자문·권유가 아니며, 모든 투자 판단과 그에 따른 책임은 본인에게 있습니다.</p>
+    <div class="foot-badge-row">
       <a class="seonbom-badge" href="https://seonbom.com/b/sayo-radar-fp9pl?f=badge" target="_blank" rel="noopener" aria-label="선봄 AI 박람회 출품작 — 사요레이더 부스 열기">
-        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCAxODAgNDAiPjxyZWN0IHdpZHRoPSIxODAiIGhlaWdodD0iNDAiIHJ4PSIxMCIgZmlsbD0iIzE0MWIzNCIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcgNikgc2NhbGUoLjAyNzMpIj48cGF0aCBmaWxsPSIjMjJDMTdBIiBkPSJNMjU2IDBINzY4QzkzMiAwIDEwMjQgOTIgMTAyNCAyNTZWNzY4QzEwMjQgOTMyIDkzMiAxMDI0IDc2OCAxMDI0SDI1NkM5MiAxMDI0IDAgOTMyIDAgNzY4VjI1NkMwIDkyIDkyIDAgMjU2IDBaIi8+PGcgZmlsbD0iI2ZmZiI+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNNDY0IDQwMEM0ODIgMjQ2IDU5NiAxMjUgODAxIDE2NEM4MDkgMTY1IDgxNCAxNjkgODEzIDE3OEM4MDkgMzEwIDcyMCA0MjQgNTYyIDQzMUM1MTYgNDMxIDQ4NCA0NTYgNDg0IDUwMkM0OTYgNTA0IDUwNyA1MDkgNTE5IDUxNkw2OTcgNjIwQzc0NyA2NDkgNzQ4IDcxMSA3MDAgNzQxTDUwNSA4NTdDNDU5IDg4NSA0MDIgODU1IDQwMiA3OThWNTU2QzQwMiA1MTkgNDE2IDQ4OCA0MzkgNDY2QzQzMCA0NDkgNDE1IDQ0MiAzODkgNDQzQzI3NCA0NTAgMjA3IDM5MSAxOTUgMjg2QzE5MyAyNzQgMTk2IDI2NyAyMDcgMjYzQzMyMSAyMjEgNDQ1IDI3MiA0NjQgNDAwWk01MDMgNTgyQzQ4NSA1NzIgNDY3IDU4NiA0NjcgNjA3Vjc2NUM0NjcgNzg2IDQ4MyA3OTYgNTAwIDc4Nkw2NDkgNjk2QzY2NCA2ODggNjY0IDY3MyA2NTAgNjY1WiIvPjwvZz48L2c+PHRleHQgeD0iNDQiIHk9IjE3IiBmaWxsPSIjOGE5MGE2IiBmb250LWZhbWlseT0iUHJldGVuZGFyZCxBcHBsZSBTRCBHb3RoaWMgTmVvLE1hbGd1biBHb3RoaWMsc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5LjUiIGZvbnQtd2VpZ2h0PSI2MDAiPkVYSElCSVRFRCBPTjwvdGV4dD48dGV4dCB4PSI0NCIgeT0iMzEiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJQcmV0ZW5kYXJkLEFwcGxlIFNEIEdvdGhpYyBOZW8sTWFsZ3VuIEdvdGhpYyxzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iODAwIj7shKDrtIQg7Lac7ZKI7J6RIOKWsiDtiKztkZztlZjquLA8L3RleHQ+PC9zdmc+Cg==" alt="선봄 출품작 · Exhibited on SEONBOM" width="180" height="40" decoding="async" />
+        <span class="sb-mark" aria-hidden="true"><svg viewBox="0 0 1024 1024" focusable="false"><path fill-rule="evenodd" d="M464 400C482 246 596 125 801 164C809 165 814 169 813 178C809 310 720 424 562 431C516 431 484 456 484 502C496 504 507 509 519 516L697 620C747 649 748 711 700 741L505 857C459 885 402 855 402 798V556C402 519 416 488 439 466C430 449 415 442 389 443C274 450 207 391 195 286C193 274 196 267 207 263C321 221 445 272 464 400ZM503 582C485 572 467 586 467 607V765C467 786 483 796 500 786L649 696C664 688 664 673 650 665Z"/></svg></span>
+        <span class="sb-text"><span class="sb-top">EXHIBITED ON</span><span class="sb-name">선봄 출품작 · 투표하기</span></span>
       </a>
     </div>
+    <details class="foot-more">
+      <summary><span>데이터 출처 · 갱신 주기 보기</span><span class="foot-chev" aria-hidden="true">▾</span></summary>
+      <div class="foot-more-body">
+        <p><strong>데이터 출처</strong> — 시세·지수 <span>Yahoo Finance</span> · 크립토 현재가(스팟) <span>Coinbase(외 CoinGecko)</span> · 크립토 공포·탐욕 <span>Alternative.me</span> · 김치 프리미엄 <span>Upbit · Coinbase(외 Kraken·OKX·Binance)</span> · 환율 <span>open.er-api.com</span> · 미장 공포·탐욕·풋/콜 <span>CNN Fear &amp; Greed</span> · VIX <span>CBOE</span> · MOVE <span>ICE BofA</span> · ETF 자금 흐름 <span>Farside Investors(BTC·ETH·SOL) · State Street SPDR(SPY·GLD·SPTL·XSD·SDY·XME·XLE)</span> · 코스피 변동성은 코스피 종가 20거래일 실현변동성 자체 계산</p>
+        <p><strong>갱신 주기</strong> — 시세·지표 하루 3회(07:00 · 16:00 · 23:00 KST, GitHub Actions 자동) · 크립토 신호(점수)는 진행 중 봉을 쓰지 않고 <span>완료 일봉(UTC 00:00 마감)</span> 종가로만 계산해 하루 1회 바뀌며, 카드에 보이는 크립토 현재가만 스팟 시세입니다 · 김프·크립토 공포탐욕은 브라우저에서 60초마다 재조회 · 마지막 데이터 갱신 <span id="footer-updated" class="text-slate-400">—</span></p>
+        <p><strong>기준 시각</strong> — 페이지의 모든 시각은 <span>KST(한국 표준시, UTC+9)</span> 기준입니다. 해외 자산 가격은 종목마다 표기된 <span>asof(종가 일자)</span>를 따르며, 뉴욕장 종가는 한국시간 다음날 새벽에 확정됩니다.</p>
+        <p class="text-slate-400">SAYO (사요) — "그래서 지금 사요?"</p>
+      </div>
+    </details>
   </footer>
 
   <!-- 하단 고정 4탭바 (Liquid Glass) — 레이더 / 매매 체크 / 지표·ETF / 뉴스 -->

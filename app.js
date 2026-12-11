@@ -393,13 +393,9 @@ function renderMovers() {
   const rises = [...all].sort((a, b) => b[key] - a[key]).slice(0, 2);
 
   function chip(it, tone) {
-    const cls = tone === 'down'
-      ? 'bg-sky-950/80 hover:bg-sky-900 border border-sky-500/40 text-sky-200'
-      : 'bg-rose-950/80 hover:bg-rose-900 border border-rose-500/40 text-rose-200';
-    const sub = tone === 'down' ? 'text-sky-300/70' : 'text-rose-300/70';
-    return '<button type="button" data-ticker="' + escAttr(it.ticker) + '" class="mv-chip ' + cls + ' transition">'
+    return '<button type="button" data-ticker="' + escAttr(it.ticker) + '" class="mv-chip ' + (tone === 'down' ? 'is-down' : 'is-up') + '">'
       + esc(it.ticker) + ' ' + esc(pct1(it[key]))
-      + ' <span class="' + sub + ' font-normal">· ' + esc(it.score) + '점</span></button>';
+      + ' <span class="mv-score">· ' + esc(it.score) + '점</span></button>';
   }
 
   // 모바일에서는 칩이 여러 줄로 쌓여 카드가 길어지던 문제 → 줄마다 가로 스크롤 한 줄로
@@ -408,7 +404,7 @@ function renderMovers() {
     + '<div class="mv-scroll">' + drops.map(d => chip(d, 'down')).join('') + '</div></div>';
   html += '<div class="mv-row"><span class="mv-label is-up">🔥 ' + word + ' 상승 상위</span>'
     + '<div class="mv-scroll">' + rises.map(r => chip(r, 'up')).join('') + '</div></div>';
-  html += '<p class="mv-hint">등락률 순위(점수와 별개) · 점수는 100점 만점 매수 매력도</p>';
+  html += '<p class="vh">등락률 순위는 점수와 별개입니다. 점수는 100점 만점 매수 매력도입니다.</p>';
   document.getElementById('mover-pills').innerHTML = html;
 }
 
@@ -653,17 +649,17 @@ function renderRatios() {
     // 중앙(50%)에서 우세 쪽으로 얼마나 쏠리는지: 우위 강도만큼 반쪽 트랙을 채움 (트랙 밖으로 넘지 않게)
     const fill = Math.max(4, Math.min(50, ((pct - 50) / 45) * 50)).toFixed(1);
     return `
-      <div class="spot bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
-        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 mb-2">
-          <span class="text-[11px] font-bold truncate ${leftWins ? tone.text : 'text-slate-500'}">${esc(r.left)}</span>
-          <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full border whitespace-nowrap ${tone.badge}">${esc(r.winner)}</span>
-          <span class="text-[11px] font-bold truncate text-right ${leftWins ? 'text-slate-500' : tone.text}">${esc(r.right)}</span>
+      <div class="ratio-card spot">
+        <div class="ratio-top">
+          <span class="ratio-name ${leftWins ? 'is-win' : ''}">${esc(r.left)}</span>
+          <span class="ratio-badge ${tone.badge}">${esc(r.winner)}</span>
+          <span class="ratio-name is-right ${leftWins ? '' : 'is-win'}">${esc(r.right)}</span>
         </div>
-        <div class="relative h-2.5 rounded-full bg-slate-800/90 overflow-hidden">
-          <div class="absolute inset-y-0 left-1/2 w-px bg-slate-600"></div>
-          <div class="absolute inset-y-0 rounded-full ${tone.bar} ratio-fill" data-fill="${fill}" style="${leftWins ? 'right:50%' : 'left:50%'};width:0%"></div>
+        <div class="ratio-track">
+          <div class="ratio-mid"></div>
+          <div class="ratio-fill ${tone.bar}" data-fill="${fill}" style="${leftWins ? 'right:50%' : 'left:50%'};width:0%"></div>
         </div>
-        <p class="text-[11px] text-slate-400 mt-1.5 leading-snug">${esc(r.desc)}</p>
+        <p class="ratio-desc" title="${escAttr(r.desc)}">${esc(r.desc)}</p>
       </div>
     `;
   }).join('');
@@ -1650,6 +1646,8 @@ function renderUsFng() {
   const marker = document.getElementById('us-fng-marker');
   const live = document.getElementById('us-fng-live');
   const comps = document.getElementById('us-fng-components');
+  const usMore = document.getElementById('us-fng-more');
+  const usMoreSum = usMore ? usMore.querySelector('summary') : null;
   if (!valueEl) return;
 
   if (!us || us.value == null || !isFinite(Number(us.value))) {
@@ -1660,6 +1658,7 @@ function renderUsFng() {
     marker.style.left = '50%';
     live.textContent = '대기 중';
     comps.innerHTML = '';
+    if (usMore) usMore.hidden = true;
     return;
   }
 
@@ -1673,6 +1672,8 @@ function renderUsFng() {
   live.textContent = us.timestamp ? '뉴욕 ' + asofLabel(String(us.timestamp).slice(0, 10), false) + ' 마감' : '자동 갱신';
 
   const list = us.components || [];
+  if (usMoreSum) usMoreSum.textContent = '구성 지표 ' + list.length + '개';
+  if (usMore) usMore.hidden = !list.length;
   comps.innerHTML = list.length
     ? list.map(c => {
         const s = Math.max(0, Math.min(100, Number(c.score)));
@@ -1695,6 +1696,8 @@ function renderLevelCard(key, obj, cfg) {
   const badge = document.getElementById(key + '-badge');
   const marker = document.getElementById(key + '-marker');
   const detail = document.getElementById(key + '-detail');
+  const sumEl = document.getElementById(key + '-sum');
+  const moreEl = document.getElementById(key + '-more');
   const live = document.getElementById(key + '-live');
   if (!valEl) return;
 
@@ -1706,7 +1709,9 @@ function renderLevelCard(key, obj, cfg) {
     badge.className = 'text-[11px] font-extrabold px-2 py-0.5 mb-0.5 rounded-full border border-slate-700 text-slate-400 ml-auto';
     marker.style.left = '50%';
     if (live) live.textContent = '데이터 없음';
+    if (sumEl) sumEl.textContent = '';
     if (detail) detail.textContent = '';   // 어제 문장이 숫자 '—' 밑에 남지 않게
+    if (moreEl) moreEl.hidden = true;
     return;
   }
 
@@ -1724,7 +1729,16 @@ function renderLevelCard(key, obj, cfg) {
       : '자동 갱신';
     live.title = cfg.basisTitle || '일봉 종가는 해당 시장 마감(미국장 16:00 ET) 이후에만 확정값으로 표시합니다.';
   }
-  detail.innerHTML = cfg.detail(obj);
+  // 카드에는 한 줄 요약만, 설명·산출 기준은 접이식(ⓘ)으로
+  if (sumEl || detail || moreEl) {
+    const raw = String(cfg.detail(obj) || '');
+    const parts = raw.split('\n');
+    const head = parts.shift() || '';
+    const extra = String(cfg.more || '');
+    if (sumEl) sumEl.innerHTML = head;
+    if (detail) detail.innerHTML = parts.join('') + (extra ? '<span class="block">' + extra + '</span>' : '');
+    if (moreEl) moreEl.hidden = !(detail && detail.textContent.trim());
+  }
 }
 
 function renderLevelCards() {
@@ -1732,18 +1746,20 @@ function renderLevelCards() {
 
   renderLevelCard('vix', m.vix, {
     kind: 'vix', min: 10, max: 40, digits: 1, market: '뉴욕',
-    detail: o => '전일 대비 ' + signedPct(o.chg1d) + ' · 20을 넘으면 긴장, 30을 넘으면 공포 구간입니다.'
+    detail: o => '전일 대비 ' + signedPct(o.chg1d),
+    more: 'CBOE VIX — 시장이 앞으로 30일간 예상하는 S&amp;P500 변동성입니다. 20을 넘으면 긴장, 30을 넘으면 공포 구간으로 봅니다. 종가는 미국장 마감(16:00 ET) 뒤에 확정됩니다.'
   });
 
   renderLevelCard('move', m.move, {
     kind: 'move', min: 50, max: 150, digits: 1, market: '뉴욕',
-    detail: o => '전일 대비 ' + signedPct(o.chg1d) + ' · 100을 넘으면 채권시장 스트레스가 큰 상태입니다.'
+    detail: o => '전일 대비 ' + signedPct(o.chg1d),
+    more: 'ICE BofA MOVE — 미국 국채 옵션 가격에서 뽑은 채권시장 공포 지수입니다. 100을 넘으면 채권시장 스트레스가 큰 상태로 봅니다. 종가는 미국장 마감(16:00 ET) 뒤에 확정됩니다.'
   });
 
   renderLevelCard('kvol', m.kospiVol, {
     kind: 'kvol', min: 8, max: 50, digits: 1, market: '서울',
-    detail: o => (o.kospi != null ? '코스피 ' + Number(o.kospi).toLocaleString('ko-KR') + ' · 전일 ' + signedPct(o.chg1d) : '')
-      + '\n<span class="block text-slate-500">VKOSPI 공식 지수는 무료 공개 API가 없어, 코스피 종가 20거래일 변동성(연율)으로 계산합니다.</span>'
+    detail: o => (o.kospi != null ? '코스피 ' + Number(o.kospi).toLocaleString('ko-KR') + ' · 전일 ' + signedPct(o.chg1d) : ''),
+    more: 'VKOSPI 공식 지수는 무료 공개 API가 없어, 코스피 종가의 20거래일 실현변동성(연율)으로 계산합니다.'
   });
 
   const us = m.usFng || {};
@@ -1756,8 +1772,8 @@ function renderLevelCards() {
     basisWord: 'CNN 집계', basisTitle: 'CNN이 집계한 최신 시점의 값입니다(종가가 아닙니다).',
     // 비율 자체보다 CNN이 1년 범위로 환산한 점수를 기준으로 등급을 보여 줍니다.
     levelFn: (o, raw) => (o.labelKo ? { label: o.labelKo, tone: fngTone(Number(o.score)) } : cnLevel('pc', raw)),
-    detail: o => 'CNN 풋/콜 점수 ' + Number(o.score).toFixed(1) + '점 · 1.00을 넘으면 하락 베팅(풋)이 우세합니다.'
-      + '\n<span class="block text-slate-500">풋옵션 비중이 커질수록 대중이 하락을 두려워한다는 뜻입니다.</span>'
+    detail: o => 'CNN 풋/콜 점수 ' + Number(o.score).toFixed(1) + '점',
+    more: '1.00을 넘으면 하락 베팅(풋)이 우세합니다. 풋옵션 비중이 커질수록 대중이 하락을 두려워한다는 뜻으로, CNN이 1년 범위로 환산한 점수 기준입니다.'
   });
 }
 
@@ -1783,6 +1799,8 @@ function renderMarket() {
   const kBadge = document.getElementById('kimchi-badge');
   const kMarker = document.getElementById('kimchi-marker');
   const kDetail = document.getElementById('kimchi-detail');
+  const kSum = document.getElementById('kimchi-sum');
+  const kMore = document.getElementById('kimchi-more');
   const kLive = document.getElementById('kimchi-live');
 
   if (kimchi && isFinite(Number(kimchi.premium))) {
@@ -1799,8 +1817,9 @@ function renderMarket() {
       ? '같은 비트코인이 국내(업비트)에서 ' + p.toFixed(1) + '% 더 비쌉니다.'
       : (p < -0.2 ? '국내가가 해외보다 ' + Math.abs(p).toFixed(1) + '% 쌉니다.' : '국내·해외 가격이 사실상 같습니다.');
     kDetail.innerHTML = '업비트 ' + fmtWon(kimchi.upbitKrw) + ' · 해외 ' + fmtUsd(kimchi.overseasUsd)
-      + (kimchi.usdSource ? ' (' + kimchi.usdSource + ')' : '') + ' · 환율 ' + Number(kimchi.usdKrw).toFixed(2) + '원'
-      + '\n<span class="block">' + meaning + '</span>';
+      + (kimchi.usdSource ? ' (' + kimchi.usdSource + ')' : '') + ' · 환율 ' + Number(kimchi.usdKrw).toFixed(2) + '원';
+    if (kSum) kSum.textContent = meaning;
+    if (kMore) kMore.hidden = false;
     kLive.textContent = kimchiRefreshedAt ? stampLive
       : (cache && cache.kimchi ? stampCache
       : (kimchi.stale
@@ -1818,9 +1837,11 @@ function renderMarket() {
     kBadge.textContent = marketTried ? '집계 불가' : '대조 중';
     kBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 mb-0.5 rounded-full border border-slate-700 text-slate-400';
     kMarker.style.left = '50%';   // 어제 위치의 마커가 남지 않게 초기화
-    kDetail.textContent = marketTried
+    kDetail.textContent = '';
+    if (kSum) kSum.textContent = marketTried
       ? '시세를 불러오지 못했어요. 잠시 후 새로고침해 주세요.'
       : '업비트·해외 시세·환율을 대조하는 중입니다.';
+    if (kMore) kMore.hidden = true;
     kLive.textContent = marketTried ? '연결 실패' : '불러오는 중…';
   }
 
