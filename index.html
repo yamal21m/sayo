@@ -338,7 +338,8 @@
     .mv-status.is-extreme { color: #fecdd3; }
     .mv-explain { margin-top: 8px; font-size: 11px; line-height: 1.65; color: #b6c2d4; word-break: keep-all; }
     .mv-note { margin-top: 7px; font-size: 10.5px; line-height: 1.55; color: #94a3b8; word-break: keep-all; }
-    .mv-note a { color: #7dd3fc; text-decoration: underline; text-underline-offset: 2px; }
+    .mv-note a { color: #7d8cb5; text-decoration: underline; text-underline-offset: 2px;
+      display: inline-block; padding: 15px 0; margin: -15px 0; }
     .mv-note a:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; border-radius: 4px; }
     @media (min-width: 640px) {
       .mv-legend { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -738,7 +739,7 @@
        제목이 '이…' 처럼 잘리지 않게 합니다 */
     .mover-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
     .mover-head .radar-btn { flex: 1 1 auto; }
-    @media (max-width: 479px) {
+    @media (max-width: 359px) {
       .mover-head { flex-wrap: wrap; }
       .mover-head .radar-btn { flex: 1 0 100%; }
       .mover-head .seg { margin-left: auto; }
@@ -1080,7 +1081,7 @@
     #backtest-btn { background: none !important; border: 0 !important; color: var(--tx-3) !important;
       padding: 0 2px !important; }
     #panel-metrics .spot [class*="h-2.5"] { height: 4px !important; border-radius: 999px !important;
-      filter: saturate(.72) brightness(.92); }
+      filter: saturate(.55) opacity(.82); }
     #panel-metrics .spot [class*="text-slate-500"] { color: #565c66 !important; }
     #panel-metrics .spot [class*="text-slate-400"] { color: var(--tx-3) !important; }
     .lv-sum { margin-top: 10px; font-size: 11px; line-height: 1.6; font-weight: 500; color: var(--tx-3); }
@@ -1148,7 +1149,8 @@
     /* 이전 블록의 카드 배경을 완전히 벗김 — 헤어라인 구분선만 남깁니다 */
     .news-item { background: none !important; box-shadow: none !important;
       border: 0 !important; padding: 13px 6px !important; border-radius: 8px !important; }
-    .news-item + .news-item { border-top: 1px solid rgba(148, 163, 184, .12) !important; }
+    .news-item + .news-item { box-shadow: inset 0 1px 0 rgba(148, 163, 184, .12) !important;
+      border: 0 !important; }
     .news-item[hidden] { display: none !important; }
     .news-item:hover { background: rgba(148, 163, 184, .055) !important; }
     .news-item-title { font-size: 14.5px; font-weight: 600; line-height: 1.5; color: #e8ecf3; }
