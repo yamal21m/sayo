@@ -561,12 +561,12 @@ function renderDrawer() {
   let title = '';
   if (drawerMode.kind === 'greens') {
     items = getAllItems().filter(i => i.score >= GREEN_MIN).sort((a, b) => b.score - a.score);
-    title = `🟢 전 자산 '지금 사요!' (${GREEN_MIN}점 이상) ${items.length}종목`;
+    title = `전 자산 '지금 사요' (${GREEN_MIN}점 이상) ${items.length}종목`;
   } else if (drawerMode.kind === 'movers') {
     const key = currentPeriod === '1D' ? 'chg1d' : 'chg1w';
     items = getAllItems().sort((a, b) => b[key] - a[key]);
     const word = currentPeriod === '1D' ? '오늘' : '이번 주';
-    title = `⚡ ${word} 등락률 전체 ${items.length}종목`;
+    title = `${word} 등락률 전체 ${items.length}종목`;
   } else {
     const cat = appData.categories.find(c => c.id === drawerMode.catId);
     if (!cat) return;
@@ -575,15 +575,15 @@ function renderDrawer() {
     items = [...cat.items]
       .sort((a, b) => b.score - a.score)
       .map(it => Object.assign({}, it, { catId: cat.id, catName: cat.name, catIcon: cat.icon }));
-    title = `${cat.icon} ${cat.name} 세부 종목`;
+    title = `${cat.name} 세부 종목`;
   }
   document.getElementById('drawer-title').innerHTML = esc(title) + ' ' + periodBadge;
   const note = document.getElementById('drawer-note');
   if (note) {
     const word = currentPeriod === '1D' ? '오늘' : '이번 주';
     note.innerHTML = drawerMode.kind === 'movers'
-      ? `👇 <span class="font-bold text-slate-300">${word}(${currentPeriod}) 등락률 순위</span>(점수와 별개) · 종목을 누르면 100점 만점 채점 근거가 뜨고, 행의 날짜는 등락률을 잡은 가격의 종가입니다.`
-      : `👇 종목을 한 번 더 누르면 100점 만점 채점 근거가 뜹니다 · 등락률은 <span class="font-bold text-slate-300">${word}(${currentPeriod})</span> 기준`;
+      ? `<span class="font-bold text-slate-300">${word}(${currentPeriod}) 등락률 순위</span>(점수와 별개) · 종목을 누르면 100점 만점 채점 근거가 뜨고, 행의 날짜는 등락률을 잡은 가격의 종가입니다.`
+      : `종목을 한 번 더 누르면 100점 만점 채점 근거가 뜹니다 · 등락률은 <span class="font-bold text-slate-300">${word}(${currentPeriod})</span> 기준`;
   }
   document.getElementById('drawer-list').innerHTML = drawerItemsHtml(items, drawerMode.kind === 'movers');
 }
@@ -839,7 +839,7 @@ function renderEtfFlows(state) {
   if (Number(streak.days) >= 2 && streak.dir !== 'flat') {
     const sCls = streak.dir === 'in' ? 'is-in' : 'is-out';
     const sWord = streak.dir === 'in' ? '순유입' : '순유출';
-    html += ' <span class="etf-chip ' + sCls + '" style="margin-left:4px;vertical-align:1px">🔥 ' + Number(streak.days) + '일 연속 ' + sWord + '</span>';
+    html += ' <span class="etf-chip ' + sCls + '" style="margin-left:4px;vertical-align:1px">' + Number(streak.days) + '일 연속 ' + sWord + '</span>';
   }
 
   const inDays = days.filter(d => Number(d.total) > 0).length;
@@ -1163,7 +1163,7 @@ function renderModal(ticker) {
   const fmtChg = v => pct1(v);
   const dayCls = currentPeriod === '1D' ? 'text-slate-100 font-bold' : 'text-slate-500';
   const weekCls = currentPeriod === '1W' ? 'text-slate-100 font-bold' : 'text-slate-500';
-  document.getElementById('modal-cat').textContent = `${it.catIcon} ${it.catName}`;
+  document.getElementById('modal-cat').textContent = it.catName;
   document.getElementById('modal-name').textContent = `${it.ticker} — ${it.name}`;
   document.getElementById('modal-price').innerHTML =
     `현재가: ${esc(it.price)} · <span class="${dayCls}">오늘 ${esc(fmtChg(it.chg1d))}</span> / <span class="${weekCls}">주간 ${esc(fmtChg(it.chg1w))}</span>`
@@ -1236,7 +1236,7 @@ function renderModal(ticker) {
 
   // #154 레이더 다각형 + 채점표 막대가 차오르기
   const radarTitle = document.getElementById('m-radar-title');
-  if (radarTitle) radarTitle.textContent = '🎯 한눈에 보는 ' + axes.length + '개 지표';
+  if (radarTitle) radarTitle.textContent = '한눈에 보는 ' + axes.length + '개 지표';
   drawRadar(it);
   for (let i = 0; i < axes.length && i < 4; i++) {
     const el = document.getElementById('m-b' + (i + 1));
@@ -2011,7 +2011,7 @@ const SHARE_PAYLOAD = {
   text: '6대 자산 바겐세일 신호등 — 지금 싼 자산이 뭔지 한눈에 보세요',
   url: SHARE_URL
 };
-const SHARE_LABEL = '🔗 공유';
+const SHARE_LABEL = '공유';
 let shareFeedbackTimer = null;
 
 // clipboard API 가 막힌 환경(권한 거부·비보안 컨텍스트)을 위한 옛 방식 복사
@@ -2069,7 +2069,7 @@ function tcShareText() {
   const assetText = sel && sel.value && sel.options[sel.selectedIndex]
     ? sel.options[sel.selectedIndex].text.replace(/\s+/g, ' ').trim()
     : '';
-  const actionMap = { buy: '🟢 매수', hold: '🟡 관망', sell: '🔴 매도' };
+  const actionMap = { buy: '매수', hold: '관망', sell: '매도' };
   const actionText = actionMap[(typeof tcState !== 'undefined' && tcState.action) || ''] || '';
   const commentEl = document.getElementById('tc-comment');
   const comment = commentEl ? String(commentEl.value || '').trim() : '';
@@ -2104,11 +2104,11 @@ async function onTcShareClick() {
         : '복사하지 못했습니다. 주소창의 주소를 복사해 주세요.';
     }
     if (tcShareTimer) clearTimeout(tcShareTimer);
-    btn.textContent = ok ? '✅ 복사됨' : '⚠️ 복사 실패';
+    btn.textContent = ok ? '복사됨' : '복사 실패';
     btn.classList.toggle('is-done', ok);
     btn.classList.toggle('is-fail', !ok);
     tcShareTimer = setTimeout(function () {
-      btn.textContent = '🔗 공유하기';
+      btn.textContent = '공유하기';
       btn.classList.remove('is-done');
       btn.classList.remove('is-fail');
       tcShareTimer = null;
@@ -2604,7 +2604,7 @@ function showShareFeedback(ok) {
   if (live) live.textContent = msg;
   if (!btn) return;
   if (shareFeedbackTimer) clearTimeout(shareFeedbackTimer);
-  btn.textContent = ok ? '✅ 링크 복사됨' : '⚠️ 복사 실패';
+  btn.textContent = ok ? '링크 복사됨' : '복사 실패';
   btn.classList.toggle('is-done', ok);
   btn.classList.toggle('is-fail', !ok);
   btn.title = msg;
@@ -2698,7 +2698,7 @@ const TC_TIMEOUT_MS = 8000;
 const TC_LIMIT = 60;
 const TC_URL_RE = /(https?:\/\/|www\.|t\.me\/|bit\.ly|\.com|\.kr|\.net|\.io)/i;
 const TC_ACTION_LABEL = { buy: '매수', hold: '관망', sell: '매도' };
-const TC_ACTION_EMOJI = { buy: '🟢', hold: '🟡', sell: '🔴' };
+const TC_ACTION_EMOJI = { buy: '', hold: '', sell: '' };
 const TC_HINT_READY = '등록할 준비 완료 — 누르면 바로 올라가요';
 
 const tcState = { rows: [], status: 'idle', action: null, busy: false, hintLocked: false, pollId: null };
@@ -2857,7 +2857,7 @@ function tcRenderFeed() {
     const badge = document.createElement('span');
     const action = r.action === 'buy' || r.action === 'sell' ? r.action : 'hold';
     badge.className = 'tc-badge is-' + action;
-    badge.textContent = TC_ACTION_EMOJI[action] + ' ' + (r.asset || '—') + ' ' + TC_ACTION_LABEL[action];
+    badge.textContent = (TC_ACTION_EMOJI[action] ? TC_ACTION_EMOJI[action] + ' ' : '') + (r.asset || '—') + ' ' + TC_ACTION_LABEL[action];
 
     const time = document.createElement('time');
     time.className = 'tc-time';
