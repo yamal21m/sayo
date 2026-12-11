@@ -25,7 +25,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 KST = dt.timezone(dt.timedelta(hours=9))
-WINDOW_DAYS = 7                 # 최근 7일 기사만
+RECENT_DAYS = 3                 # 최근 3일(72시간) 기사 우선
+WINDOW_DAYS = 7                 # 최근 3일 기사 부족 시에만 최대 7일 이내 보충
 MAX_PER_CATEGORY = 5
 MIN_PER_CATEGORY = 3
 UA = "Mozilla/5.0 (compatible; SayoRadar/1.0; +https://sayo-umber.vercel.app)"
@@ -126,9 +127,9 @@ def now_kst():
     return dt.datetime.now(KST)
 
 
-def fetch_rss(query, timeout=20, retries=2):
-    """Google News RSS 검색 결과를 돌려준다(최근 7일). 실패하면 None."""
-    q = query + " when:%dd" % WINDOW_DAYS
+def fetch_rss(query, days=RECENT_DAYS, timeout=20, retries=2):
+    """Google News RSS 검색 결과를 돌려준다. 실패하면 None."""
+    q = query + " when:%dd" % days
     url = ("https://news.google.com/rss/search?q=" + urllib.parse.quote(q) +
            "&hl=ko&gl=KR&ceid=KR:ko")
     last = None
@@ -172,21 +173,23 @@ def matches_must(title, must):
     """검색 결과에 주제와 무관한 기사가 섞여 오므로, 제목에 주제어가 있어야 통과시킨다."""
     if not must:
         return True
+    # '유가증권'이 '유가(원유)'에 오매칭되지 않도록 치환 후 검사
+    check_title = title.replace("유가증권", "")
     for group in must:
-        if not any(word in title for word in group):
+        if not any(word in check_title for word in group):
             return False
     return True
 
 
-def parse_items(root, query, why, must=None):
-    """RSS item → 기사 dict 목록(최근 7일만 · 제목에 주제어 포함)."""
+def parse_items(root, query, why, must=None, days=RECENT_DAYS):
+    """RSS item → 기사 dict 목록(최근 days일만 · 제목에 주제어 포함)."""
     out = []
     if root is None:
         return out
     channel = root.find("channel")
     if channel is None:
         return out
-    cutoff = now_kst() - dt.timedelta(days=WINDOW_DAYS)
+    cutoff = now_kst() - dt.timedelta(days=days)
     horizon = now_kst() + dt.timedelta(hours=6)   # 서버 시계 오차 여유
     for it in channel.findall("item"):
         title = (it.findtext("title") or "").strip()
@@ -294,12 +297,16 @@ def base_score(item):
     score += min(0.8 * len(sup), 1.6)
     rec = keyword_hits(title, RECAP_WORDS)
     score -= min(0.8 * len(rec), 1.6)
-    # 최신성
-    age_days = (now_kst().date() - item["_dt"].date()).days
-    if age_days <= 0:
-        score += 0.8
+    # 최신성 강화 — 오늘/어제 기사가 며칠 전 기사에 밀리지 않도록
+    age_days = max(0, (now_kst().date() - item["_dt"].date()).days)
+    if age_days == 0:
+        score += 3.0
     elif age_days == 1:
-        score += 0.4
+        score += 2.0
+    elif age_days == 2:
+        score += 0.8
+    else:
+        score -= 1.0 * (age_days - 2)
     return score
 
 
@@ -441,11 +448,20 @@ def build(previous):
     for cat in CATEGORIES:
         per_query = {}
         for qc in cat["queries"]:
-            root = fetch_rss(qc["q"])
-            items = parse_items(root, qc["q"], qc["why"], qc.get("must"))
+            root = fetch_rss(qc["q"], days=RECENT_DAYS)
+            items = parse_items(root, qc["q"], qc["why"], qc.get("must"), days=RECENT_DAYS)
             per_query[qc["q"]] = items
-            print("  · %s / %s → %d건" % (cat["name"], qc["q"], len(items)), file=sys.stderr)
+            print("  · %s / %s (3d) → %d건" % (cat["name"], qc["q"], len(items)), file=sys.stderr)
         picked = pick_for_category(cat, per_query)
+        if len(picked) < MIN_PER_CATEGORY:
+            for qc in cat["queries"]:
+                root = fetch_rss(qc["q"], days=WINDOW_DAYS)
+                items = parse_items(root, qc["q"], qc["why"], qc.get("must"), days=WINDOW_DAYS)
+                per_query[qc["q"]] = items
+                print("  · %s / %s (7d 보충) → %d건" % (cat["name"], qc["q"], len(items)), file=sys.stderr)
+            picked = pick_for_category(cat, per_query)
+        # 최종 표시 순서는 최신 날짜(published) 우선, 같은 날 안에서는 점수순
+        picked.sort(key=lambda c: (c["rep"]["published"], c["score"], c["rep"]["_dt"]), reverse=True)
         entries = []
         for cl in picked:
             rep = cl["rep"]
