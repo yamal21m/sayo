@@ -1166,7 +1166,9 @@
     .news-item + .news-item { box-shadow: inset 0 1px 0 rgba(148, 163, 184, .12) !important;
       border: 0 !important; }
     .news-item[hidden] { display: none !important; }
-    .news-item:hover { background: rgba(148, 163, 184, .055) !important; }
+    @media (hover: hover) {
+      .news-item:hover { background: rgba(148, 163, 184, .055) !important; }
+    }
     .news-item-title { font-size: 14.5px; font-weight: 600; line-height: 1.5; color: #e8ecf3; }
     @media (min-width: 640px) { .news-item-title { font-size: 15px; } }
     .news-src, .news-date, .news-also { color: var(--tx-3); }
