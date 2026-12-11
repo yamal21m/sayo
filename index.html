@@ -723,12 +723,13 @@
     @media (min-width: 640px) { .card-more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; } }
     .mv-more .mv-legend { margin-top: 2px; }
 
-    /* ⚡ 이상 징후 레이더 헤더 — 좁은 폭(360px 미만)에서는 기간 토글이 다음 줄로 내려가
+    /* ⚡ 이상 징후 레이더 헤더 — 폭 480px 미만(휴대폰)에서는 기간 토글을 다음 줄로 내려
        제목이 '이…' 처럼 잘리지 않게 합니다 */
     .mover-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
     .mover-head .radar-btn { flex: 1 1 auto; }
-    @media (max-width: 389px) {
+    @media (max-width: 479px) {
       .mover-head { flex-wrap: wrap; }
+      .mover-head .radar-btn { flex: 1 0 100%; }
       .mover-head .seg { margin-left: auto; }
     }
 
