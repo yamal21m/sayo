@@ -39,7 +39,7 @@
     .seonbom-badge:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
     .card-hover:hover { transform: translateY(-2px); }
     .card-hover:active { transform: translateY(0); }
-    /* ⚡ 이상 징후 레이더 제목: 실제로 누를 수 있는 버튼임을 드러내는 스타일 */
+    /* 이상 징후 레이더 제목: 실제로 누를 수 있는 버튼임을 드러내는 스타일 */
     .radar-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 12px; font-weight: 700; color: #94a3b8; background: transparent; border: 0; padding: 6px 4px; cursor: pointer; text-align: left; }
     .radar-btn:hover { color: #f1f5f9; }
     .radar-btn:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; border-radius: 6px; }
@@ -115,7 +115,7 @@
     .fill-bar { transition: width .6s cubic-bezier(.2, .8, .2, 1); }
     .m-bar { transition: width .58s cubic-bezier(.2, .8, .2, 1); }
 
-    /* 🔗 공유 버튼 — 헤더 방문자 줄 오른쪽. 2026-12-09 버그리포트 4번:
+    /* 공유 버튼 — 헤더 방문자 줄 오른쪽. 2026-12-09 버그리포트 4번:
        실제로 재어지는 터치 높이를 44px 로 올렸습니다(예전엔 28px 그림자였고 ::after 로
        히트박스만 넓혀 실측 기준을 못 채웠습니다). 시각 크기는 헤더 2줄 안에서 그대로 유지됩니다. */
     .share-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -166,7 +166,7 @@
     }
 
     /* ─────────────────────────────────────────────────────────────
-       💬 오늘의 매매 체크 & 한마디 — 익명 실시간 커뮤니티 (Supabase PostgREST)
+       오늘의 매매 체크 & 한마디 — 익명 실시간 커뮤니티 (Supabase PostgREST)
        better-ui 수치 기준: 터치 타겟 44px 이상 · 4/8px 배수 간격 · 명도 대비 4.5:1 이상
        ───────────────────────────────────────────────────────────── */
     .tc-section { padding: 16px; border-radius: 16px; background: rgba(2, 6, 23, .55); border: 1px solid #1e293b; }
@@ -287,7 +287,7 @@
     .tc-foot { margin-top: 12px; font-size: 10.5px; line-height: 1.55; color: #94a3b8; word-break: keep-all; }
 
     /* ─────────────────────────────────────────────────────────────
-       🧭 비트코인 MVRV Z-Score — 초보자용 구간 게이지·범례
+       비트코인 MVRV Z-Score — 초보자용 구간 게이지·범례
        (게이지 축: -1 저평가 ~ 7+ · 2 = 적정 상한 · 5 = 과열·극단 경계)
        ───────────────────────────────────────────────────────────── */
     .mv-sub { margin-top: 2px; font-size: 11px; color: #94a3b8; word-break: keep-all; }
@@ -417,7 +417,7 @@
       .hdr-visitors { font-size: 11px; }
     }
 
-    /* ⚡ 이상 징후 레이더 — 제목 1줄 유지 + 칩은 가로 스크롤 한 줄씩 */
+    /* 이상 징후 레이더 — 제목 1줄 유지 + 칩은 가로 스크롤 한 줄씩 */
     .radar-btn { white-space: nowrap; flex: 0 1 auto; min-width: 0; }
     .radar-btn > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .seg-btn { padding: 8px 10px; font-size: 11.5px; }
@@ -434,7 +434,7 @@
     .mv-hint { font-size: 10px; color: #64748b; line-height: 1.4; margin-top: 2px; }
     @media (min-width: 640px) { .mv-label { font-size: 12px; } }
 
-    /* 🏦 글로벌 ETF 자금 흐름 — 자산 탭(가로 스크롤) */
+    /* 글로벌 ETF 자금 흐름 — 자산 탭(가로 스크롤) */
     .etf-sub { margin-top: 2px; font-size: 11px; color: #94a3b8; word-break: keep-all; }
     .etf-tabs { display: flex; gap: 6px; margin-top: 10px; padding-bottom: 2px;
       overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none;
@@ -557,14 +557,14 @@
         pointer-events: none; background: linear-gradient(90deg, rgba(11, 15, 25, 0), rgba(11, 15, 25, .92)); }
     }
 
-    /* 자산군 섹션 — 카드보다 한 단계 낮은 표면(#141d30)에 8px 안쪽 여백으로 묶습니다 */
+    /* 자산군 섹션 — 안쪽 기사는 박스가 아니라 구분선 리스트라 섹션 테두리도 한 겹만 남깁니다 */
     .news-list { display: flex; flex-direction: column; gap: 16px; }
-    .news-cat { display: flex; flex-direction: column; gap: 8px; padding: 8px;
-      border-radius: 20px; border: 1px solid rgba(148, 163, 184, .18);
-      background: linear-gradient(180deg, #141d30, #111928);
-      box-shadow: 0 10px 22px -20px rgba(2, 6, 23, .95), inset 0 1px 0 rgba(255, 255, 255, .035); }
+    .news-cat { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px 4px;
+      border-radius: 18px; border: 1px solid rgba(148, 163, 184, .15);
+      background: rgba(16, 24, 40, .58);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03); }
     .news-cat[hidden] { display: none !important; }
-    .news-cat-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 6px 2px; }
+    .news-cat-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 2px 2px 6px; }
     .nc-ico { flex: none; display: inline-flex; align-items: center; justify-content: center;
       width: 30px; height: 30px; border-radius: 9px; font-size: 15px; line-height: 1;
       background: rgba(var(--acc, 56, 189, 248), .14);
@@ -581,43 +581,53 @@
     .nc-sig.is-mid { color: #fcd34d; background: rgba(245, 158, 11, .13); border-color: rgba(245, 158, 11, .34); }
     .nc-sig.is-weak { color: #fda4af; background: rgba(244, 63, 94, .12); border-color: rgba(244, 63, 94, .32); }
 
-    /* 기사 카드 — 섹션 대비 한 단계 밝은 표면 + 1px 링(box-shadow) + 8px 간격 */
-    .news-cards { display: flex; flex-direction: column; gap: 8px; }
-    .news-item { position: relative; display: block; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid transparent;
-      background: linear-gradient(180deg, #202c44, #1a2438);
-      box-shadow: 0 0 0 1px rgba(148, 163, 184, .22), 0 3px 8px -4px rgba(2, 6, 23, .6);
-      text-decoration: none;
-      transition: box-shadow .18s ease, transform .12s ease; }
-    .news-item:active { transform: scale(.996);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, .5), 0 2px 6px -4px rgba(2, 6, 23, .6); }
-    .news-item:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    /* 기사 — 네모 카드 대신 제목 중심 + 1px 구분선의 에디토리얼 리스트 (2026-12-11) */
+    .news-cards { display: flex; flex-direction: column; }
+    .news-item { position: relative; display: block; padding: 13px 8px; border-radius: 10px;
+      text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent;
+      transition: background-color .16s ease; }
+    .news-item + .news-item { border-top: 1px solid rgba(148, 163, 184, .12); }
+    .news-item:active { background: rgba(148, 163, 184, .09); }
+    .news-item:focus-visible { outline: 2px solid #38bdf8; outline-offset: -2px; border-radius: 8px; }
     @media (hover: hover) {
-      .news-item:hover { box-shadow: 0 0 0 1px rgba(56, 189, 248, .45), 0 6px 14px -8px rgba(2, 6, 23, .8); }
+      .news-item:hover { background: rgba(148, 163, 184, .055); }
     }
 
-    .news-item-top { display: flex; align-items: center; gap: 8px; min-width: 0;
-      font-size: 10.5px; font-weight: 700; color: #94a3b8; font-variant-numeric: tabular-nums; }
-    .ni-idx { flex: none; font-size: 10px; font-weight: 800; letter-spacing: .02em;
-      color: rgba(var(--acc, 56, 189, 248), 1); }
-    .news-src { flex: none; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-      font-size: 10.5px; font-weight: 800; color: #7dd3fc; background: rgba(56, 189, 248, .12);
-      border: 1px solid rgba(56, 189, 248, .26); padding: 1px 7px; border-radius: 999px; }
-    .news-date { flex: none; color: #94a3b8; }
-    .news-also { flex: none; font-size: 9.5px; font-weight: 800; color: #cbd5e1;
-      background: rgba(148, 163, 184, .16); border: 1px solid rgba(148, 163, 184, .2);
-      padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
-    .ni-go { margin-left: auto; flex: none; font-size: 12px; font-weight: 800; color: #64748b; }
-    .news-item-title { margin-top: 7px; font-size: 15px; font-weight: 800; line-height: 1.42;
-      color: #f8fafc; letter-spacing: -.012em; word-break: keep-all; text-wrap: pretty;
+    .news-item-title { font-size: 14.5px; font-weight: 700; line-height: 1.5;
+      color: #e9eef7; letter-spacing: -.008em; word-break: keep-all; text-wrap: pretty;
       display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    @media (min-width: 640px) { .news-item-title { font-size: 16px; } }
-    .news-why { display: flex; align-items: flex-start; gap: 6px; margin-top: 10px; padding-top: 8px;
-      border-top: 1px solid rgba(148, 163, 184, .18);
-      font-size: 11.5px; font-weight: 600; line-height: 1.5; color: #cbd5e1; word-break: keep-all; }
-    .news-why-badge { flex: none; margin-top: 1px; font-size: 9.5px; font-weight: 800; letter-spacing: .02em;
-      color: #7dd3fc; background: rgba(56, 189, 248, .13); border: 1px solid rgba(56, 189, 248, .3);
-      padding: 1px 6px; border-radius: 6px; }
+    @media (min-width: 640px) { .news-item-title { font-size: 15px; } }
+
+    /* 아래 한 줄: 성격 태그(있을 때만) · 매체 · 날짜 · 외 N곳 — 작고 차분한 보조 텍스트 */
+    .news-item-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0 7px;
+      margin-top: 7px; font-size: 11.5px; font-weight: 600; color: #8795aa;
+      font-variant-numeric: tabular-nums; }
+    .news-item-meta > * { display: inline-flex; align-items: center; min-width: 0; }
+    .news-item-meta > * + *::before { content: "·"; margin-right: 7px;
+      color: rgba(148, 163, 184, .48); font-weight: 600; }
+    .ni-angle { flex: none; font-size: 10.5px; font-weight: 800; letter-spacing: .02em;
+      color: rgba(148, 163, 184, .72); }
+    .news-src { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      color: #9fb0c6; }
+    .news-date, .news-also { flex: none; color: #8795aa; }
+    .news-also { white-space: nowrap; }
+
+    /* '나머지 N건 더 보기' — 카드 하단의 가벼운 텍스트 버튼(44px 터치 영역) */
+    .news-more { display: flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; min-height: 44px; margin-top: 2px; padding: 0 10px;
+      border: 0; border-top: 1px solid rgba(148, 163, 184, .12);
+      background: transparent; color: #8fa8c4;
+      font: inherit; font-size: 12px; font-weight: 700; letter-spacing: -.01em;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+      transition: color .16s ease, background-color .16s ease; }
+    .news-more::after { content: "▾"; font-size: 10px; line-height: 1;
+      transition: transform .18s ease; }
+    .news-more[aria-expanded="true"]::after { transform: rotate(180deg); }
+    .news-more[hidden] { display: none !important; }
+    .news-more:focus-visible { outline: 2px solid #38bdf8; outline-offset: -2px; }
+    @media (hover: hover) {
+      .news-more:hover { color: #d3e4f4; background: rgba(148, 163, 184, .05); }
+    }
 
     .news-empty, .news-loading { display: flex; flex-direction: column; align-items: center; gap: 6px;
       padding: 36px 16px; border-radius: 18px; border: 1px dashed rgba(148, 163, 184, .22);
@@ -630,15 +640,16 @@
 
     /* 느린 화면·모션 최소화 설정에서는 카드가 눌리는 변형을 끕니다 */
     @media (prefers-reduced-motion: reduce) {
-      .nf-chip, .news-item { transition: none; }
-      .nf-chip:active, .news-item:active { transform: none; }
+      .nf-chip, .news-item, .news-more { transition: none; }
+      .nf-chip:active, .news-item:active, .news-item { transform: none; }
+      .news-more::after { transition: none; }
     }
 
-    /* 넓은 화면: 자산군 섹션 2열 — 한 자산군만 고르면 그 섹션이 폭을 다 쓰고 카드는 2열 */
+    /* 넓은 화면: 자산군 섹션 2열 — 한 자산군만 고를 땐 읽기 좋은 폭으로 가운데 정렬 */
     @media (min-width: 900px) {
       .news-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
       .news-list.is-single { grid-template-columns: 1fr; }
-      .news-list.is-single .news-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .news-list.is-single .news-cat { width: 100%; max-width: 860px; margin: 0 auto; }
       .news-list.is-single .news-item-title { -webkit-line-clamp: 2; }
     }
     /* 4탭이 된 좁은 폰에서는 라벨이 넘치지 않게 조금 줄입니다 */
@@ -723,7 +734,7 @@
     @media (min-width: 640px) { .card-more-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; } }
     .mv-more .mv-legend { margin-top: 2px; }
 
-    /* ⚡ 이상 징후 레이더 헤더 — 폭 480px 미만(휴대폰)에서는 기간 토글을 다음 줄로 내려
+    /* 이상 징후 레이더 헤더 — 폭 480px 미만(휴대폰)에서는 기간 토글을 다음 줄로 내려
        제목이 '이…' 처럼 잘리지 않게 합니다 */
     .mover-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
     .mover-head .radar-btn { flex: 1 1 auto; }
@@ -733,7 +744,7 @@
       .mover-head .seg { margin-left: auto; }
     }
 
-    /* ⚖️ 상대 가성비 카드 — 이름·우위 배지·게이지·한 줄 요약 */
+    /* 상대 가성비 카드 — 이름·우위 배지·게이지·한 줄 요약 */
     .ratio-card { padding: 12px 13px; border-radius: 14px; border: 1px solid var(--sf-line);
       background: linear-gradient(180deg, #162135, #131c2c); }
     .ratio-top { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
@@ -805,33 +816,367 @@
       .card-more-body, .foot-more-body { animation: none !important; }
       .card-more[open] > summary::after, .foot-more[open] .foot-chev { transition: none; }
     }
+    /* ═════════════════════════════════════════════════════════════
+       2026-12-11 — 모던 미니멀 재정비 (핀테크/SaaS 감성)
+       · 무채색 근검정 표면 + rgba(255,255,255,.06) 헤어라인만 사용
+       · 장식 이모지·컬러 알약·이중 박스 제거, 숫자와 제목이 주인공
+       · 데이터·산식·80/40 커트라인·터치 타깃(44px)은 그대로
+       ═════════════════════════════════════════════════════════════ */
+    :root {
+      --sf-0: #08090c;
+      --sf-1: #0c0e13;
+      --sf-2: #101319;
+      --sf-line: rgba(255, 255, 255, .06);
+      --sf-line-2: rgba(255, 255, 255, .11);
+      --tx-1: #eef1f6;
+      --tx-2: #9aa2af;
+      --tx-3: #6b7280;
+      --acc: #7e93ff;
+      --g: #34d399;
+      --a: #e7b450;
+      --r: #f2708a;
+    }
+    html, body { background: var(--sf-0); }
+    body { color: var(--tx-1); -webkit-font-smoothing: antialiased; }
+    main { max-width: 60rem !important; margin-top: 1.7rem !important; }
+    .tab-panel { gap: 2rem; }
+
+    /* ── 헤더: 한 줄 (모바일에선 두 줄) · 워드마크 + 부제 + 갱신/방문자/공유 ── */
+    header.site-hdr { position: sticky; top: 0; z-index: 30;
+      background: rgba(8, 9, 12, .82);
+      -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+      border-bottom: 1px solid var(--sf-line); }
+    .hdr { max-width: 62rem; margin: 0 auto; padding: 0 17px; min-height: 58px;
+      display: flex; flex-direction: row; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .hdr-brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+    .brand { display: flex; align-items: baseline; gap: 7px; margin: 0;
+      font-size: 14px; font-weight: 800; letter-spacing: .18em; color: #ffffff; white-space: nowrap; }
+    .brand-ko { font-size: 10.5px; font-weight: 500; letter-spacing: .02em; color: var(--tx-3); }
+    .hdr-sub { display: none; margin: 0; font-size: 11.5px; font-weight: 500; color: var(--tx-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-sub-tail { color: #565c66; }
+    .hdr-actions { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+    .hdr-time { font-size: 11px; font-weight: 500; color: var(--tx-3);
+      background: none; padding: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .hdr-age { font-size: 10.5px; font-weight: 600; color: var(--a);
+      background: none; border: 0; padding: 0; white-space: nowrap; }
+    .hdr-visitors { display: inline-flex; align-items: center;
+      font-size: 10.5px; font-weight: 500; color: var(--tx-3); white-space: nowrap;
+      font-variant-numeric: tabular-nums; }
+    .hdr-visitors strong { color: var(--tx-2); font-weight: 600; }
+    .hdr-sep { margin: 0 5px; color: #3a3f48; }
+    .share-btn { flex: none; min-height: 44px; padding: 0 14px; border-radius: 999px;
+      border: 1px solid var(--sf-line-2); background: transparent; color: var(--tx-2);
+      font-size: 11.5px; font-weight: 600; }
+    .share-btn:hover { color: #ffffff; border-color: rgba(255, 255, 255, .22); }
+    @media (min-width: 720px) { .hdr-sub { display: block; } }
+    @media (max-width: 719px) {
+      .hdr { padding: 8px 16px; gap: 2px; min-height: 0; }
+      .hdr-brand { flex: 1 1 100%; }
+      .hdr-actions { flex: 1 1 100%; gap: 12px; }
+      .hdr-visitors { margin-right: auto; }
+    }
+
+    /* ── 표면: 카드 한 겹·헤어라인·무그림자 ── */
+    .spot { background: var(--sf-1) !important; border: 1px solid var(--sf-line) !important;
+      border-radius: 18px !important; box-shadow: none !important; padding: 18px !important; }
+    .spot::before, .spot::after { display: none !important; }
+    .degrade { padding: 12px 14px; border-radius: 12px; background: rgba(231, 180, 80, .07);
+      border: 1px solid rgba(231, 180, 80, .28); }
+    .degrade-title { font-size: 11.5px; font-weight: 600; color: var(--a); }
+    .degrade-detail { margin-top: 3px; font-size: 11px; line-height: 1.55; color: rgba(231, 180, 80, .8); word-break: keep-all; }
+
+    /* ── 최상단 요약: 라벨은 작게, 이름·숫자는 크게 ── */
+    .top-card { display: flex; align-items: center; justify-content: space-between;
+      gap: 14px 18px; flex-wrap: wrap; padding: 0 2px 18px;
+      border-bottom: 1px solid var(--sf-line); }
+    .top-line { display: flex; flex-direction: column; gap: 7px; min-width: 0; margin: 0; }
+    .top-label { font-size: 10px; font-weight: 600; letter-spacing: .12em; color: var(--tx-3); }
+    .top-value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px;
+      font-size: 19px; font-weight: 600; line-height: 1.25; color: var(--tx-1); }
+    .tv-item { display: inline-flex; align-items: baseline; gap: 6px; }
+    .tv-name { color: #f3f6fb; letter-spacing: -.02em; }
+    .tv-score { font-size: 13px; font-weight: 600; color: var(--tx-2); font-variant-numeric: tabular-nums; }
+    .tv-sep { color: #3a3f48; }
+    .tv-empty { font-size: 14px; font-weight: 500; color: var(--tx-3); }
+    .tv-empty.is-bad { color: var(--r); }
+    .top-filter { flex: none; min-height: 44px; padding: 0 15px; border-radius: 999px;
+      border: 1px solid var(--sf-line-2); background: transparent; color: var(--tx-2);
+      font-size: 11.5px; font-weight: 600; white-space: nowrap;
+      transition: color .16s ease, background-color .16s ease, border-color .16s ease; }
+    .top-filter:hover { color: #ffffff; border-color: rgba(255, 255, 255, .22); }
+    .top-filter.is-on { background: #e8ecf5; border-color: transparent; color: #0a0c10; }
+
+    /* ── 이상 징후 레이더 ── */
+    .mover-section { padding: 14px 20px 16px !important; }
+    .mover-head { display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 4px; }
+    .radar-btn { background: none; border: 0; padding: 0; min-height: 44px;
+      display: inline-flex; align-items: center; gap: 6px; color: var(--tx-1);
+      font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+    .radar-more { color: var(--tx-3); font-size: 15px; line-height: 1; transition: color .16s ease; }
+    .radar-btn:hover .radar-more { color: #ffffff; }
+    .seg { position: relative; display: inline-flex; padding: 3px; border-radius: 999px;
+      background: rgba(255, 255, 255, .04); border: 1px solid var(--sf-line); }
+    .seg-btn { min-height: 44px; padding: 0 12px; border-radius: 999px;
+      color: var(--tx-3); font-size: 11.5px; font-weight: 600; }
+    .seg-btn.is-active { color: #ffffff; }
+    .seg-pill { background: rgba(255, 255, 255, .09); box-shadow: none; }
+    .mover-body { display: flex; flex-direction: column; gap: 2px; }
+    .mv-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .mv-label { flex: 0 0 auto; font-size: 10.5px; font-weight: 600; color: var(--tx-3); white-space: nowrap; }
+    .mv-scroll { display: flex; align-items: center; gap: 2px; min-width: 0;
+      overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none; }
+    .mv-scroll::-webkit-scrollbar { display: none; }
+    .mv-chip { flex: 0 0 auto; min-height: 44px; padding: 0 8px; border-radius: 8px;
+      background: none; border: 0; color: var(--tx-1);
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+    .mv-chip:hover { background: rgba(255, 255, 255, .05); }
+    .mv-sym { color: var(--tx-2); }
+    .mv-pct { font-variant-numeric: tabular-nums; }
+    .mv-chip.is-down .mv-pct { color: var(--r); }
+    .mv-chip.is-up .mv-pct { color: var(--g); }
+    .mv-score { font-size: 10.5px; font-weight: 500; color: var(--tx-3); font-variant-numeric: tabular-nums; }
+    .mv-empty { padding: 4px 0; font-size: 12px; color: var(--tx-3); }
+
+    /* ── 섹션 제목·범례 ── */
+    .sec-head { margin-bottom: 7px; }
+    .sec-head h2 { font-size: 13px; font-weight: 600; color: var(--tx-2); letter-spacing: -.01em; }
+    .sec-h2-tail { font-size: 11.5px; font-weight: 500; color: var(--tx-3); }
+    .legend-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+      margin-bottom: 14px; font-size: 10.5px; font-weight: 500; color: var(--tx-3); }
+    .legend-line .lg { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 5px; height: 5px; border-radius: 999px; display: inline-block; flex: none; }
+    .dot.is-green, .dot.is-buy { background: var(--g); }
+    .dot.is-amber, .dot.is-hold { background: var(--a); }
+    .dot.is-rose, .dot.is-sell { background: var(--r); }
+
+    /* ── 6대 자산 카드: 제목 · 숫자 · 상태 한 줄씩 ── */
+    .cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 640px) { .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
+    .cat-card { display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      min-height: 120px; padding: 16px; text-align: left; border-radius: 16px;
+      background: var(--sf-1); border: 1px solid var(--sf-line); color: inherit;
+      transition: background-color .16s ease, border-color .16s ease; }
+    .cat-card:hover { background: var(--sf-2); border-color: var(--sf-line-2); }
+    .cat-card.is-open { border-color: rgba(126, 147, 255, .5); }
+    .cat-card:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+    .cat-name { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--tx-2); }
+    .cat-greens { font-size: 10px; font-weight: 600; color: var(--g); }
+    .cat-score-row { display: flex; align-items: baseline; gap: 3px; }
+    .cat-score { font-size: 30px; font-weight: 700; line-height: 1; color: #f4f7fc;
+      letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .cat-unit { font-size: 11px; font-weight: 500; color: var(--tx-3); }
+    .cat-signal { display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 500; color: var(--tx-3); }
+    .cat-signal.is-green { color: var(--g); }
+    .cat-signal.is-amber { color: var(--a); }
+    .cat-signal.is-rose { color: var(--r); }
+    .cat-empty { grid-column: 1 / -1; padding: 28px 20px; text-align: center;
+      border: 1px dashed var(--sf-line-2); border-radius: 16px; font-size: 12px; color: var(--tx-3); }
+    .cat-empty-title { font-size: 12.5px; font-weight: 600; color: var(--tx-2); }
+    .cat-empty-desc { margin-top: 4px; font-size: 11px; line-height: 1.55; }
+    .skel { display: block; border-radius: 6px; background: rgba(255, 255, 255, .05);
+      animation: tcShimmer 1.3s ease-in-out infinite; }
+    .skel-score { width: 52px; height: 26px; }
+    .skel-label { width: 70px; height: 10px; }
+    .sec-foot { display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .filter-status { font-size: 11px; font-weight: 500; color: var(--tx-3); }
+    .link-quiet { min-height: 44px; padding: 0 2px; background: none; border: 0;
+      color: var(--tx-3); font-size: 11px; font-weight: 500;
+      text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .18); }
+    .link-quiet:hover { color: var(--tx-2); }
+
+    /* ── 세부 종목 서랍 ── */
+    #drawer-section { background: var(--sf-1) !important; border: 1px solid var(--sf-line-2) !important;
+      border-radius: 18px !important; box-shadow: none !important; padding: 18px !important; }
+    #drawer-section > div:first-child { border-bottom: 1px solid var(--sf-line); }
+    #drawer-title { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+    #drawer-note { font-size: 11px; color: var(--tx-3); }
+    #drawer-section .bg-slate-900, #drawer-section .bg-slate-950\/60 { background: var(--sf-2) !important; }
+
+    /* ── 매매 체크 ── */
+    #trade-check-section { padding: 20px !important; }
+    .tc-title { font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: var(--tx-1); }
+    .tc-title-tail { color: var(--tx-3); font-weight: 500; }
+    .tc-sub { margin-top: 4px; font-size: 11.5px; font-weight: 500; color: var(--tx-3); }
+    .tc-live { font-size: 10.5px; font-weight: 500; color: var(--tx-3);
+      background: none !important; border: 0 !important; padding: 0 !important; }
+    .tc-summary { margin-top: 14px; padding: 14px; border-radius: 14px;
+      background: rgba(255, 255, 255, .02) !important; border: 1px solid var(--sf-line) !important; }
+    .tc-summary-count { font-size: 12px; font-weight: 500; color: var(--tx-2); }
+    .tc-summary-count b { font-size: 15px; font-weight: 700; color: var(--tx-1); }
+    .tc-summary-note { font-size: 10.5px; font-weight: 500; color: var(--tx-3); }
+    .tc-bar { height: 6px; margin-top: 10px; background: rgba(255, 255, 255, .06); box-shadow: none; }
+    .tc-bar-seg.is-buy { background: var(--g); }
+    .tc-bar-seg.is-hold { background: var(--a); }
+    .tc-bar-seg.is-sell { background: var(--r); }
+    .tc-legend { gap: 4px 16px; font-size: 11px; font-weight: 500; color: var(--tx-3); }
+    .tc-legend b { color: var(--tx-1); font-weight: 600; }
+    .tc-label { font-size: 11px; font-weight: 500; color: var(--tx-3); }
+    .tc-req, .tc-opt { font-size: 10px; font-weight: 500; color: var(--tx-3);
+      background: none; border: 0; padding: 0; }
+    .tc-input, .tc-select { min-height: 48px; border-radius: 12px;
+      border: 1px solid var(--sf-line-2); background: #0a0c11; font-weight: 500; }
+    .tc-input:focus, .tc-select:focus { border-color: rgba(126, 147, 255, .6); box-shadow: 0 0 0 3px rgba(126, 147, 255, .14); }
+    .tc-action { border: 1px solid var(--sf-line-2); background: transparent;
+      color: var(--tx-2); font-weight: 600; }
+    .tc-action:hover { border-color: rgba(255, 255, 255, .2); color: #ffffff; background: rgba(255, 255, 255, .03); }
+    .tc-action[aria-pressed="true"].is-buy { color: var(--g); background: rgba(52, 211, 153, .1);
+      border-color: rgba(52, 211, 153, .45); box-shadow: none; }
+    .tc-action[aria-pressed="true"].is-hold { color: var(--a); background: rgba(231, 180, 80, .1);
+      border-color: rgba(231, 180, 80, .45); box-shadow: none; }
+    .tc-action[aria-pressed="true"].is-sell { color: var(--r); background: rgba(242, 112, 138, .1);
+      border-color: rgba(242, 112, 138, .45); box-shadow: none; }
+    .tc-submit { min-height: 48px; border-radius: 999px; background: #e8ecf5; color: #0a0c10;
+      font-weight: 600; box-shadow: none; }
+    .tc-submit:hover:not(:disabled) { filter: none; background: #ffffff; }
+    .tc-submit:disabled { background: rgba(255, 255, 255, .06); color: var(--tx-3); }
+    .tc-feed-head { border-top: 1px solid var(--sf-line); }
+    .tc-feed-title { font-size: 12px; font-weight: 600; color: var(--tx-2); }
+    .tc-item { background: rgba(255, 255, 255, .02); border: 1px solid var(--sf-line); border-radius: 14px; }
+    .tc-nick { font-size: 12.5px; font-weight: 600; }
+    .tc-badge { background: none !important; border: 0 !important; padding: 0 !important;
+      font-size: 11px; font-weight: 600; }
+    .tc-badge.is-buy { color: var(--g); }
+    .tc-badge.is-hold { color: var(--a); }
+    .tc-badge.is-sell { color: var(--r); }
+    .tc-time { font-size: 10.5px; font-weight: 500; color: var(--tx-3); }
+    .tc-msg { font-size: 12.5px; line-height: 1.6; color: var(--tx-2); }
+    .tc-refresh { border: 1px solid var(--sf-line-2); background: transparent; color: var(--tx-2); font-weight: 500; }
+    .tc-empty { border: 1px dashed var(--sf-line-2); background: transparent; }
+    .tc-empty-emoji { display: none; }
+    .tc-empty-title { font-size: 12.5px; font-weight: 600; color: var(--tx-2); }
+    .tc-empty-desc { font-size: 11px; color: var(--tx-3); }
+
+    /* ── 지표·ETF: 라벨·숫자·상태만 남기고 알약·이모지 제거 ── */
+    .card-label { font-size: 11.5px; font-weight: 500; color: var(--tx-3); }
+    .card-label .text-slate-500, .card-label .font-normal { color: #565c66 !important; font-weight: 500; }
+    .card-live { font-size: 10px; font-weight: 500; color: #565c66;
+      background: none !important; border: 0 !important; padding: 0 !important;
+      border-radius: 0 !important; white-space: nowrap; }
+    #fng-value, #vix-value, #move-value, #kvol-value, #pc-value { font-size: 30px !important;
+      font-weight: 700 !important; letter-spacing: -.03em; line-height: 1 !important; }
+    #fng-value { font-size: 34px !important; }
+    #kimchi-pct { font-size: 30px !important; font-weight: 700 !important; letter-spacing: -.03em; }
+    #mvrv-value { font-size: 34px !important; font-weight: 700 !important; letter-spacing: -.03em; }
+    #fng-badge, #kimchi-badge, #vix-badge, #move-badge, #kvol-badge, #pc-badge, #mvrv-badge {
+      background: none !important; border: 0 !important; padding: 0 !important;
+      border-radius: 0 !important; font-size: 11px !important; font-weight: 600 !important;
+      margin-bottom: 0 !important; letter-spacing: -.01em; }
+    #panel-metrics .spot [class*="h-2.5"] { height: 4px !important; border-radius: 999px !important;
+      filter: saturate(.72) brightness(.92); }
+    #panel-metrics .spot [class*="text-slate-500"] { color: #565c66 !important; }
+    #panel-metrics .spot [class*="text-slate-400"] { color: var(--tx-3) !important; }
+    .lv-sum { margin-top: 10px; font-size: 11px; line-height: 1.6; font-weight: 500; color: var(--tx-3); }
+    .card-more > summary { font-size: 10.5px; font-weight: 500; color: #565c66; }
+    .card-more > summary:hover { color: var(--tx-2); }
+    .mv-gauge, .mv-seg { filter: saturate(.72) brightness(.95); }
+    .mv-sub { font-size: 11px; color: var(--tx-3); }
+    .mv-badge { font-size: 11px; font-weight: 600; padding: 0; background: none; border: 0; }
+    .mv-status { font-size: 12px; font-weight: 500; color: var(--tx-2); }
+    .mv-price { font-size: 11px; color: var(--tx-3); }
+    .etf-sub { font-size: 11px; color: var(--tx-3); }
+    .etf-tab { border: 1px solid var(--sf-line); background: transparent; border-radius: 10px; color: var(--tx-3); }
+    .etf-tab-label { font-size: 11.5px; font-weight: 600; }
+    .etf-tab-ticker { font-size: 9.5px; font-weight: 500; color: #565c66; }
+    .etf-tab:hover { color: var(--tx-1); border-color: var(--sf-line-2); }
+    .etf-tab.is-active { background: rgba(255, 255, 255, .07); border-color: var(--sf-line-2); color: #ffffff; }
+    .etf-tab.is-active .etf-tab-ticker { color: var(--tx-2); }
+    .ratio-card { padding: 14px !important; border-radius: 14px !important;
+      background: rgba(255, 255, 255, .02) !important; border: 1px solid var(--sf-line) !important; }
+    .ratio-name { font-size: 11px; font-weight: 500; color: var(--tx-3); }
+    .ratio-name.is-win { color: var(--tx-1); }
+    .ratio-badge { background: none !important; border: 0 !important; padding: 0 !important;
+      font-size: 10.5px; font-weight: 600; }
+    .ratio-track { height: 4px; background: rgba(255, 255, 255, .07); box-shadow: none; }
+    .ratio-desc { font-size: 10.5px; line-height: 1.55; font-weight: 500; color: var(--tx-3); }
+
+    /* ── 뉴스: 헤더는 헤어라인, 자산군은 구분선 섹션 ── */
+    .news-head { background: transparent !important; border: 0 !important; border-radius: 0 !important;
+      border-bottom: 1px solid var(--sf-line) !important; box-shadow: none !important;
+      -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+      padding: 0 2px 16px !important; }
+    .news-title { font-size: 18px; font-weight: 600; letter-spacing: -.02em; color: var(--tx-1); }
+    .news-sub { margin-top: 6px; font-size: 11.5px; font-weight: 500; color: var(--tx-3); }
+    .news-updated { font-size: 10.5px; font-weight: 500; color: var(--tx-3);
+      background: none !important; border: 0 !important; padding: 0 !important; }
+    .news-disclaimer { margin-top: 10px; font-size: 10.5px; font-weight: 500; color: #565c66; }
+    .news-notice { font-size: 11px; font-weight: 500; color: var(--a);
+      background: rgba(231, 180, 80, .08); border: 1px solid rgba(231, 180, 80, .25); border-radius: 10px; }
+    .news-filter { background: rgba(8, 9, 12, .86) !important; border-bottom: 1px solid var(--sf-line);
+      box-shadow: none !important; }
+    .nf-chip { border: 1px solid transparent !important; background: transparent !important;
+      color: var(--tx-3) !important; font-size: 12px !important; font-weight: 500 !important;
+      border-radius: 10px !important; }
+    .nf-chip.is-active { background: rgba(255, 255, 255, .07) !important; color: #ffffff !important;
+      border-color: transparent !important; box-shadow: none !important; }
+    .nf-chip:hover { color: var(--tx-1) !important; }
+    .nf-count { font-size: 10px !important; font-weight: 500 !important; color: #565c66 !important;
+      background: none !important; padding: 0 !important; border: 0 !important; }
+    .nf-chip.is-active .nf-count { color: var(--tx-2) !important; background: none !important; }
+    .nf-ico { display: none !important; }
+    .news-cat { background: transparent !important; border: 0 !important; border-top: 1px solid var(--sf-line) !important;
+      border-radius: 0 !important; padding: 16px 2px 2px !important; box-shadow: none !important; }
+    .news-cat-head { padding: 0 0 4px; }
+    .nc-ico { width: 5px !important; height: 5px !important; min-width: 5px; font-size: 0 !important;
+      border: 0 !important; border-radius: 999px !important; background: rgba(var(--acc), .95) !important; }
+    .nc-name { font-size: 13px; font-weight: 600; letter-spacing: -.01em; color: var(--tx-1); }
+    .nc-count { font-size: 10.5px !important; font-weight: 500 !important; color: var(--tx-3) !important;
+      background: none !important; border: 0 !important; padding: 0 !important; }
+    .nc-sig { background: none !important; border: 0 !important; padding: 0 !important;
+      font-size: 10.5px !important; font-weight: 500 !important; }
+    .nc-sig.is-strong { color: var(--g) !important; }
+    .nc-sig.is-mid { color: var(--a) !important; }
+    .nc-sig.is-weak { color: var(--r) !important; }
+    .news-item-meta { color: var(--tx-3); }
+    .news-empty-ico { display: none !important; }
+    .news-empty, .news-loading { border: 1px dashed var(--sf-line-2); background: transparent; }
+
+    /* ── 탭바·좌측 레일: 글자 중심 ── */
+    .btab-ico { display: none !important; }
+    .btabs { background: rgba(12, 14, 19, .88) !important; border: 1px solid var(--sf-line) !important;
+      border-radius: 18px !important;
+      box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .9) !important; }
+    .btab { font-size: 11.5px !important; font-weight: 500 !important; color: var(--tx-3) !important;
+      border-radius: 12px !important; }
+    .btab:hover { color: var(--tx-1) !important; }
+    .btab.is-active { color: #ffffff !important; background: rgba(255, 255, 255, .07) !important;
+      box-shadow: none !important; }
+
+    /* ── 푸터 ── */
+    .sayo-foot { border-top: 1px solid var(--sf-line); }
+    .foot-disclaimer { color: #565c66; }
+    .foot-disclaimer b { color: var(--tx-2); font-weight: 600; }
+    .foot-more > summary { font-size: 10.5px; font-weight: 500; color: #565c66; }
+
+    /* ── 모달: 각진 알약 대신 차분한 표면 ── */
+    .modal-panel { background: var(--sf-1) !important; border: 1px solid var(--sf-line-2) !important;
+      border-radius: 18px !important; box-shadow: 0 30px 80px -40px rgba(0, 0, 0, .95) !important; }
+    #modal-badge-box { background: rgba(255, 255, 255, .02) !important; border: 1px solid var(--sf-line) !important; }
+    #modal-signal { background: none !important; border: 0 !important; padding: 0 !important;
+      font-size: 11.5px !important; font-weight: 600 !important; }
   </style>
 </head>
 <body class="min-h-screen">
 
-  <!-- 상단 헤더 — 모바일에서는 2줄: (로고 · 갱신 시각 · 공유) / (부제 · 방문자) -->
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+  <!-- 상단 헤더 — 한 줄: 워드마크 · 부제 / 오른쪽: 방문자 · 갱신 시각 · 공유 (모바일은 2줄) -->
+  <header class="site-hdr">
     <div class="hdr">
-      <div class="hdr-row1">
-        <div class="hdr-brand">
-          <span class="text-xl" aria-hidden="true">🚦</span>
-          <h1 class="text-xl font-extrabold tracking-tight text-white">SAYO <span class="text-xs font-semibold text-slate-400">사요</span></h1>
-        </div>
-        <div class="hdr-actions">
-          <span id="update-time" class="hdr-time" title="시세·지표 스냅샷 파일(data.json)이 만들어진 시각입니다. 하루 3회(07·16·23시 무렵) GitHub Actions로 갱신되며 지연될 수 있습니다. 크립토 신호(점수)는 진행 중 봉을 쓰지 않고 완료 일봉(UTC 00:00 마감) 종가 기준으로 계산하므로 하루 1회(16:16 KST 무렵) 바뀌고, 카드에 보이는 현재가만 스팟 시세입니다.">불러오는 중…</span>
-          <span id="update-age" class="hidden hdr-age" title="마지막 스냅샷이 만들어진 뒤 지난 시간입니다. 다음 자동 갱신 전까지는 이전 값을 보여 줍니다."></span>
-          <button type="button" id="share-btn" class="share-btn shrink-0" aria-label="사요레이더 링크 공유하기 — 모바일에서는 공유 시트가, PC에서는 링크 복사가 열립니다" title="사요레이더 링크를 공유합니다 (모바일: 공유 시트 · PC: 링크 복사)">🔗 공유</button>
-          <span id="share-live" class="vh" role="status" aria-live="polite"></span>
-        </div>
+      <div class="hdr-brand">
+        <h1 class="brand">SAYO<span class="brand-ko">사요</span></h1>
+        <p class="hdr-sub">“그래서 지금 사요?”<span class="hdr-sub-tail"> · 6대 자산 바겐세일 신호등</span></p>
       </div>
-      <div class="hdr-row2">
-        <p class="hdr-sub">"그래서 지금 사요?"<span class="hdr-sub-tail"> — 6대 자산 바겐세일 신호등</span></p>
+      <div class="hdr-actions">
         <div id="visitor-stats" class="hdr-visitors" title="방문자 수 — 같은 기기에서는 하루 1회만 집계됩니다 (KST 기준)">
-          <span class="hdr-visitors-ico" aria-hidden="true">👥</span>
-          <span>오늘 <strong id="visitor-today">—</strong></span>
-          <span class="hdr-sep" aria-hidden="true">·</span>
-          <span>누적 <strong id="visitor-total">—</strong></span>
+          <span>오늘 <strong id="visitor-today">—</strong></span><span class="hdr-sep" aria-hidden="true">·</span><span>누적 <strong id="visitor-total">—</strong></span>
         </div>
+        <span id="update-time" class="hdr-time" title="시세·지표 스냅샷 파일(data.json)이 만들어진 시각입니다. 하루 3회(07·16·23시 무렵) GitHub Actions로 갱신되며 지연될 수 있습니다. 크립토 신호(점수)는 진행 중 봉을 쓰지 않고 완료 일봉(UTC 00:00 마감) 종가 기준으로 계산하므로 하루 1회(16:16 KST 무렵) 바뀌고, 카드에 보이는 현재가만 스팟 시세입니다.">불러오는 중…</span>
+        <span id="update-age" class="hidden hdr-age" title="마지막 스냅샷이 만들어진 뒤 지난 시간입니다. 다음 자동 갱신 전까지는 이전 값을 보여 줍니다."></span>
+        <button type="button" id="share-btn" class="share-btn" aria-label="사요레이더 링크 공유하기 — 모바일에서는 공유 시트가, PC에서는 링크 복사가 열립니다" title="사요레이더 링크를 공유합니다 (모바일: 공유 시트 · PC: 링크 복사)">공유</button>
+        <span id="share-live" class="vh" role="status" aria-live="polite"></span>
       </div>
     </div>
   </header>
@@ -839,63 +1184,53 @@
   <main class="max-w-4xl mx-auto px-4 mt-5 space-y-6">
 
     <!-- 조용한 열화 경고: 일부 소스가 실패해 직전 값을 유지했을 때 (data.json status.degraded) -->
-    <div id="degraded-banner" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-2xl p-4" role="status" aria-live="polite">
-      <div class="flex items-start gap-2">
-        <span class="text-base leading-none" aria-hidden="true">⚠️</span>
-        <div class="min-w-0 flex-1">
-          <p id="degraded-title" class="text-xs font-extrabold text-amber-300">일부 데이터가 갱신되지 않았습니다</p>
-          <p id="degraded-detail" class="text-[11px] text-amber-300 mt-1 leading-relaxed break-keep">해당 항목은 직전 스냅샷 값을 그대로 보여 줍니다.</p>
-        </div>
-      </div>
+    <div id="degraded-banner" class="hidden degrade" role="status" aria-live="polite">
+      <p id="degraded-title" class="degrade-title">일부 데이터가 갱신되지 않았습니다</p>
+      <p id="degraded-detail" class="degrade-detail">해당 항목은 직전 스냅샷 값을 그대로 보여 줍니다.</p>
     </div>
 
     <div id="panel-radar" class="tab-panel" role="tabpanel" aria-labelledby="btab-radar" tabindex="0">
 
-    <!-- 최상단: 오늘 가장 싼 자산 한 줄 요약 -->
-    <div class="top-card spot bg-gradient-to-r from-emerald-950/60 to-slate-900 border border-emerald-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <span class="text-lg">💡</span>
-        <p id="top-summary" class="text-sm sm:text-base font-semibold text-slate-100">
-          <span class="text-slate-400 font-semibold">오늘 가장 싼 자산을 계산하는 중입니다…</span>
-        </p>
-      </div>
-      <button type="button" id="filter-btn" aria-pressed="false" title="80점 이상(초록불) 자산이 있는 카테고리만 남기고, 다시 누르면 전체 보기로 돌아옵니다" class="top-filter text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg transition self-start sm:self-auto">
-        🟢 '지금 사요!'만 모아보기
-      </button>
-    </div>
+    <!-- 최상단: 오늘 가장 싼 자산 — 라벨은 작게, 숫자는 크게 -->
+    <section class="top-card" aria-labelledby="top-label">
+      <p class="top-line">
+        <span class="top-label" id="top-label">오늘 가장 싼 자산</span>
+        <span id="top-summary" class="top-value">계산 중…</span>
+      </p>
+      <button type="button" id="filter-btn" aria-pressed="false" title="80점 이상(초록불) 자산이 있는 카테고리만 남기고, 다시 누르면 전체 보기로 돌아옵니다" class="top-filter">지금 사요만 보기</button>
+    </section>
 
     <!-- 1단: 일간/주간 급락·급등 알약 티커 -->
-    <section class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+    <section class="spot mover-section">
       <div class="mover-head">
         <button type="button" id="movers-btn" aria-expanded="false" aria-controls="drawer-section" title="지금 고른 기간의 20종목 등락률 전체 순위를 엽니다" class="radar-btn">
-          <span>⚡ 이상 징후 레이더</span>
-          <span class="radar-more">전체 보기 ›</span>
+          <span>이상 징후 레이더</span>
+          <span class="radar-more" aria-hidden="true">›</span>
         </button>
         <div class="seg" role="tablist" aria-label="등락률 기간 선택">
           <span class="seg-pill" id="period-pill" aria-hidden="true"></span>
-          <button type="button" id="btn-1d" role="tab" aria-selected="true" aria-controls="mover-pills" class="seg-btn is-active">오늘(1D)</button>
-          <button type="button" id="btn-1w" role="tab" aria-selected="false" aria-controls="mover-pills" class="seg-btn">이번 주(1W)</button>
+          <button type="button" id="btn-1d" role="tab" aria-selected="true" aria-controls="mover-pills" class="seg-btn is-active">오늘</button>
+          <button type="button" id="btn-1w" role="tab" aria-selected="false" aria-controls="mover-pills" class="seg-btn">이번 주</button>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2 text-xs" id="mover-pills"></div>
+      <div class="mover-body" id="mover-pills"></div>
     </section>
 
     <!-- 2단: 6대 자산 미니멀 신호등 카드 (2x3 그리드) -->
     <section>
       <div class="sec-head">
-        <h2>🚦 6대 자산 대표 신호등</h2>
-        <span class="sec-hint" title="카드를 누르면 세부 종목이 열립니다">카드 눌러 세부 종목 ›</span>
+        <h2>6대 자산</h2>
       </div>
-      <!-- 점수 기준: 한 줄 칩으로만 남기고 만점·평균 설명은 툴팁으로 -->
-      <div class="score-legend" role="note" title="100점 만점 · 카드 숫자는 카테고리 평균" aria-label="점수 기준은 100점 만점이고 카드 숫자는 카테고리 평균입니다. 80점 이상 지금 사요, 40점 이상 79점 이하 나눠 사요, 40점 미만 적립 유지">
-        <span class="lg-chip is-green"><i class="lg-dot" aria-hidden="true"></i>80점↑ 지금 사요</span>
-        <span class="lg-chip is-amber"><i class="lg-dot" aria-hidden="true"></i>40–79 나눠 사요</span>
-        <span class="lg-chip is-rose"><i class="lg-dot" aria-hidden="true"></i>40 미만 적립 유지</span>
+      <div class="legend-line" role="note" title="100점 만점 · 카드 숫자는 카테고리 평균" aria-label="점수 기준은 100점 만점이고 카드 숫자는 카테고리 평균입니다. 80점 이상 지금 사요, 40점 이상 79점 이하 나눠 사요, 40점 미만 적립 유지">
+        <span class="lg"><i class="dot is-green" aria-hidden="true"></i>지금 사요 80↑</span>
+        <span class="lg"><i class="dot is-amber" aria-hidden="true"></i>나눠 사요 40–79</span>
+        <span class="lg"><i class="dot is-rose" aria-hidden="true"></i>적립 유지 40↓</span>
       </div>
-      <!-- 20년 백테스트 근거 배지 — 숫자·한계는 모달에서 (억지 숫자는 넣지 않음) -->
-      <button type="button" id="backtest-btn" aria-haspopup="dialog" aria-label="사요 신호등을 20년치 시세로 되짚어 본 결과와 한계를 봅니다" title="사요 신호등을 20년치 시세로 되짚어 본 결과와 한계를 봅니다" class="mb-2.5 inline-flex items-center gap-1 text-[11px] font-bold text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 rounded-lg px-3 py-1.5 transition whitespace-nowrap">📊 20년 백테스트로 확인한 신호 — 근거 보기</button>
-      <div id="category-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-      <div id="filter-status" class="hidden mt-2.5 text-[11px] font-bold text-sky-300 bg-sky-500/10 border border-sky-500/30 rounded-lg px-3 py-1.5"></div>
+      <div id="category-grid" class="cat-grid"></div>
+      <div class="sec-foot">
+        <div id="filter-status" class="filter-status hidden"></div>
+        <button type="button" id="backtest-btn" aria-haspopup="dialog" aria-label="사요 신호등을 20년치 시세로 되짚어 본 결과와 한계를 봅니다" title="사요 신호등을 20년치 시세로 되짚어 본 결과와 한계를 봅니다" class="link-quiet">20년 백테스트 근거</button>
+      </div>
     </section>
 
     <!-- 3단: 클릭 시 열리는 세부 종목 서랍 -->
@@ -904,7 +1239,7 @@
         <h3 id="drawer-title" class="text-base font-extrabold text-white">세부 종목</h3>
         <button type="button" id="drawer-close" class="modal-close text-xs text-slate-400 hover:text-white px-3 rounded-lg bg-slate-800">접기 ▲</button>
       </div>
-      <p id="drawer-note" class="text-xs text-slate-400 mb-3">👇 종목을 한 번 더 누르면 100점 만점 채점 근거가 뜹니다.</p>
+      <p id="drawer-note" class="text-xs text-slate-400 mb-3">종목을 한 번 더 누르면 100점 만점 채점 근거가 뜹니다.</p>
       <div id="drawer-list" class="space-y-2"></div>
     </section>
 
@@ -912,16 +1247,16 @@
 
     <div id="panel-community" class="tab-panel" role="tabpanel" aria-labelledby="btab-community" tabindex="0" hidden>
 
-    <!-- 3.7단: 💬 오늘의 매매 체크 & 한마디 — 익명 실시간 커뮤니티 (Supabase, RLS: 읽기·쓰기만 공개) -->
+    <!-- 3.7단: 오늘의 매매 체크 & 한마디 — 익명 실시간 커뮤니티 (Supabase, RLS: 읽기·쓰기만 공개) -->
     <section id="trade-check-section" class="spot tc-section" aria-labelledby="tc-title">
       <div class="tc-head">
         <div>
-          <h2 id="tc-title" class="tc-title">💬 오늘의 매매 체크<span class="tc-title-tail"> &amp; 한마디</span></h2>
+          <h2 id="tc-title" class="tc-title">오늘의 매매 체크<span class="tc-title-tail"> &amp; 한마디</span></h2>
           <p class="tc-sub">닉네임만 남기면 끝 — 지금 내 선택을 한 줄로 남겨 보세요</p>
         </div>
         <div class="tc-head-actions">
           <span id="tc-live" class="tc-live" role="status" aria-live="polite">연결 중…</span>
-          <button type="button" id="tc-share" class="share-btn tc-share" aria-label="오늘의 매매 체크 화면을 내 한마디와 함께 공유하기" title="내 한마디와 함께 이 화면을 공유합니다 (모바일: 공유 시트 · PC: 링크 복사)">🔗 공유하기</button>
+          <button type="button" id="tc-share" class="share-btn tc-share" aria-label="오늘의 매매 체크 화면을 내 한마디와 함께 공유하기" title="내 한마디와 함께 이 화면을 공유합니다 (모바일: 공유 시트 · PC: 링크 복사)">공유하기</button>
           <span id="tc-share-live" class="vh" role="status" aria-live="polite"></span>
         </div>
       </div>
@@ -938,9 +1273,9 @@
           <span id="tc-bar-sell" class="tc-bar-seg is-sell"></span>
         </div>
         <div class="tc-legend">
-          <span>🟢 매수 <b id="tc-pct-buy">—</b></span>
-          <span>🟡 관망 <b id="tc-pct-hold">—</b></span>
-          <span>🔴 매도 <b id="tc-pct-sell">—</b></span>
+          <span><i class="dot is-buy" aria-hidden="true"></i>매수 <b id="tc-pct-buy">—</b></span>
+          <span><i class="dot is-hold" aria-hidden="true"></i>관망 <b id="tc-pct-hold">—</b></span>
+          <span><i class="dot is-sell" aria-hidden="true"></i>매도 <b id="tc-pct-sell">—</b></span>
         </div>
       </div>
 
@@ -996,9 +1331,9 @@
         <div class="tc-field tc-span2">
           <span class="tc-label" id="tc-action-label">오늘의 선택 <span class="tc-req">필수</span></span>
           <div class="tc-actions" role="group" aria-labelledby="tc-action-label">
-            <button type="button" class="tc-action is-buy" data-action="buy" aria-pressed="false">🟢 매수</button>
-            <button type="button" class="tc-action is-hold" data-action="hold" aria-pressed="false">🟡 관망</button>
-            <button type="button" class="tc-action is-sell" data-action="sell" aria-pressed="false">🔴 매도</button>
+            <button type="button" class="tc-action is-buy" data-action="buy" aria-pressed="false">매수</button>
+            <button type="button" class="tc-action is-hold" data-action="hold" aria-pressed="false">관망</button>
+            <button type="button" class="tc-action is-sell" data-action="sell" aria-pressed="false">매도</button>
           </div>
         </div>
 
@@ -1023,7 +1358,7 @@
       </div>
       <ul id="tc-feed" class="tc-feed" aria-live="polite" aria-label="최근 매매 체크 목록"></ul>
       <div id="tc-empty" class="tc-empty">
-        <div class="tc-empty-emoji">🌱</div>
+        <div class="tc-empty-emoji"></div>
         <p class="tc-empty-title">아직 올라온 체크가 없어요</p>
         <p class="tc-empty-desc">첫 번째 체크의 주인공이 되어 보세요 — 위에서 자산과 선택만 고르면 3초면 끝나요.</p>
       </div>
@@ -1037,7 +1372,7 @@
     <!-- 4단: 상대 가성비 판독기 -->
     <section class="spot bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
       <div class="sec-head mb-3">
-        <h2>⚖️ 상대 가성비 <span class="sec-h2-tail">둘 중 뭐가 더 쌀까?</span></h2>
+        <h2>상대 가성비 <span class="sec-h2-tail">둘 중 뭐가 더 쌀까?</span></h2>
         <span class="sec-hint" title="막대가 중앙에서 길게 뻗은 쪽이 더 쌉니다">막대가 길수록 더 싸요</span>
       </div>
       <div id="ratios-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
@@ -1047,15 +1382,15 @@
     <section class="space-y-3">
 
       <div class="sec-head">
-        <h2 title="공포가 깊으면 역발상 매수 기회, 탐욕이 극단이면 쉬어갈 때">🌡️ 시장 온도계</h2>
+        <h2 title="공포가 깊으면 역발상 매수 기회, 탐욕이 극단이면 쉬어갈 때">시장 온도계</h2>
         <span class="sec-hint">하루 3회 자동 갱신</span>
       </div>
 
       <!-- 🇺🇸 미장 공포·탐욕 지수 (CNN) — 대표 카드 -->
       <div class="spot bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-4">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-400">🇺🇸 미장 공포·탐욕 지수 <span class="font-normal text-slate-500">(CNN)</span></span>
-          <span id="us-fng-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">불러오는 중…</span>
+          <span class="card-label">미장 공포·탐욕 지수 <span class="font-normal text-slate-500">(CNN)</span></span>
+          <span id="us-fng-live" class="card-live">불러오는 중…</span>
         </div>
         <div class="flex items-end gap-1.5 mt-1.5">
           <span id="us-fng-value" data-roll class="text-4xl font-extrabold leading-none text-slate-400">—</span>
@@ -1077,8 +1412,8 @@
         <!-- 😱 크립토 공포·탐욕 지수 -->
         <div class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-400">😱 크립토 공포·탐욕 지수</span>
-            <span id="fng-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">불러오는 중…</span>
+            <span class="card-label">크립토 공포·탐욕 지수</span>
+            <span id="fng-live" class="card-live">불러오는 중…</span>
           </div>
           <div class="flex items-end gap-1.5 mt-1.5">
             <span id="fng-value" data-roll class="text-4xl font-extrabold leading-none text-slate-400">—</span>
@@ -1094,8 +1429,8 @@
         <!-- 🧭 김치 프리미엄 (BTC) -->
         <div class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-400">🧭 김치 프리미엄 <span class="font-normal text-slate-500">(BTC)</span></span>
-            <span id="kimchi-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">불러오는 중…</span>
+            <span class="card-label">김치 프리미엄 <span class="font-normal text-slate-500">(BTC)</span></span>
+            <span id="kimchi-live" class="card-live">불러오는 중…</span>
           </div>
           <div class="flex items-end gap-2 mt-1.5">
             <span id="kimchi-pct" data-roll class="text-3xl font-extrabold leading-none text-slate-400">—</span>
@@ -1116,8 +1451,8 @@
         <!-- 📉 미장 변동성 (VIX) -->
         <div class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-400">📉 미장 변동성 <span class="font-normal text-slate-500">(VIX)</span></span>
-            <span id="vix-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">자동 갱신</span>
+            <span class="card-label">미장 변동성 <span class="font-normal text-slate-500">(VIX)</span></span>
+            <span id="vix-live" class="card-live">자동 갱신</span>
           </div>
           <div class="flex items-end gap-1.5 mt-1.5">
             <span id="vix-value" data-roll class="text-3xl font-extrabold leading-none text-slate-400">—</span>
@@ -1138,8 +1473,8 @@
         <!-- 🏦 채권 변동성 (MOVE) -->
         <div class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-400">🏦 채권 변동성 <span class="font-normal text-slate-500">(MOVE)</span></span>
-            <span id="move-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">자동 갱신</span>
+            <span class="card-label">채권 변동성 <span class="font-normal text-slate-500">(MOVE)</span></span>
+            <span id="move-live" class="card-live">자동 갱신</span>
           </div>
           <div class="flex items-end gap-1.5 mt-1.5">
             <span id="move-value" data-roll class="text-3xl font-extrabold leading-none text-slate-400">—</span>
@@ -1160,8 +1495,8 @@
         <!-- 🇰🇷 국장 변동성 (코스피 20일 실현변동성) -->
         <div class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-400">🇰🇷 국장 변동성 <span class="font-normal text-slate-500">(코스피)</span></span>
-            <span id="kvol-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">자동 갱신</span>
+            <span class="card-label">국장 변동성 <span class="font-normal text-slate-500">(코스피)</span></span>
+            <span id="kvol-live" class="card-live">자동 갱신</span>
           </div>
           <div class="flex items-end gap-1.5 mt-1.5">
             <span id="kvol-value" data-roll class="text-3xl font-extrabold leading-none text-slate-400">—</span>
@@ -1182,8 +1517,8 @@
         <!-- 📊 풋/콜 옵션 심리 -->
         <div class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-400">📊 풋/콜 비율 <span class="font-normal text-slate-500">(미장 옵션)</span></span>
-            <span id="pc-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">자동 갱신</span>
+            <span class="card-label">풋/콜 비율 <span class="font-normal text-slate-500">(미장 옵션)</span></span>
+            <span id="pc-live" class="card-live">자동 갱신</span>
           </div>
           <div class="flex items-end gap-1.5 mt-1.5">
             <span id="pc-value" data-roll class="text-3xl font-extrabold leading-none text-slate-400">—</span>
@@ -1205,12 +1540,12 @@
 
     </section>
 
-    <!-- 6단: 🏦 글로벌 ETF 자금 흐름 — 자산 탭(비트코인·이더리움·솔라나·S&P 500·금·장기국채·반도체·배당·금속·에너지)
+    <!-- 6단: 글로벌 ETF 자금 흐름 — 자산 탭(비트코인·이더리움·솔라나·S&P 500·금·장기국채·반도체·배당·금속·에너지)
          크립토는 Farside Investors, 주식·채권·금은 State Street(SPDR) 공식 일별 이력 기준 · 푸터 바로 위 -->
     <section id="etf-flows-section" class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4" aria-labelledby="etf-title">
       <div class="flex items-center justify-between gap-2">
-        <h2 id="etf-title" class="text-sm font-bold text-slate-300">🏦 글로벌 ETF 자금 흐름</h2>
-        <span id="etf-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">불러오는 중…</span>
+        <h2 id="etf-title" class="text-sm font-bold text-slate-300">글로벌 ETF 자금 흐름</h2>
+        <span id="etf-live" class="card-live">불러오는 중…</span>
       </div>
       <p class="etf-sub">어느 ETF로 돈이 들어오고(＋) 나가는지(−) — 자산 탭을 눌러 보세요</p>
       <div id="etf-tabs" class="etf-tabs" role="tablist" aria-label="ETF 자산 선택"></div>
@@ -1222,14 +1557,14 @@
       </div>
     </section>
 
-    <!-- 7단: 🧭 비트코인 MVRV Z-Score — 온체인 고평가·저평가 (Explore21 무료 공개 API · CC BY 4.0) -->
+    <!-- 7단: 비트코인 MVRV Z-Score — 온체인 고평가·저평가 (Explore21 무료 공개 API · CC BY 4.0) -->
     <section id="mvrv-section" class="spot bg-slate-900/90 border border-slate-800 rounded-2xl p-4" aria-labelledby="mvrv-title">
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
-          <h2 id="mvrv-title" class="text-sm font-bold text-slate-300">🧭 비트코인 MVRV Z-Score</h2>
+          <h2 id="mvrv-title" class="text-sm font-bold text-slate-300">비트코인 MVRV Z-Score</h2>
           <p class="mv-sub">비트코인이 역사적으로 비싼지 싼지 보는 온체인 지표</p>
         </div>
-        <span id="mvrv-live" class="text-[10px] text-slate-500 bg-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">불러오는 중…</span>
+        <span id="mvrv-live" class="card-live">불러오는 중…</span>
       </div>
 
       <div class="mv-head">
@@ -1277,14 +1612,14 @@
 
     </div><!-- /panel-metrics -->
 
-    <!-- 📰 자산군별 주요 뉴스 — 6대 자산군마다 판단의 근거가 되는 최근 7일 기사 3~5건 -->
+    <!-- 자산군별 주요 뉴스 — 6대 자산군마다 판단의 근거가 되는 최근 주요 기사 3~5건 -->
     <div id="panel-news" class="tab-panel" role="tabpanel" aria-labelledby="btab-news" tabindex="0" hidden>
 
       <section class="news-head" aria-labelledby="news-title">
         <div class="news-head-row">
           <div>
-            <h2 id="news-title" class="news-title">📰 자산군별 주요 뉴스</h2>
-            <p class="news-sub">시세·신호를 뒷받침하는 최근 7일 기사 — 자산군마다 큰 이슈 3~5건</p>
+            <h2 id="news-title" class="news-title">자산군별 주요 뉴스</h2>
+            <p class="news-sub">시세·신호를 뒷받침하는 최근 주요 기사 · 자산군마다 큰 이슈 3~5건</p>
           </div>
           <span id="news-updated" class="news-updated">불러오는 중…</span>
         </div>
@@ -1388,7 +1723,7 @@
 
       <!-- 가치함정 참고 라벨(§2) — 필터가 아니라 '신호 신뢰도 낮음' 안내입니다 -->
       <div id="modal-trap" class="hidden p-3 rounded-xl border border-dashed border-amber-500/50 bg-amber-500/15" role="note">
-        <div class="text-xs font-extrabold">⚠️ 추세 하락 중 — 신호 신뢰도 낮음</div>
+        <div class="text-xs font-extrabold">추세 하락 중 — 신호 신뢰도 낮음</div>
         <p id="modal-trap-basis" class="text-[10px] mt-1 leading-relaxed"></p>
         <p class="text-[10px] mt-1 leading-relaxed opacity-80">라벨은 매수 제외가 아니라 참고 표시입니다(20년 백테스트).</p>
       </div>
@@ -1401,14 +1736,14 @@
       <!-- 154 4축 다이아몬드 레이더: 4개 지표를 비율(%)로 한눈에 -->
       <div>
         <div class="flex items-center justify-between mb-1">
-          <span id="m-radar-title" class="text-xs font-bold text-slate-300">🎯 한눈에 보는 4개 지표</span>
+          <span id="m-radar-title" class="text-xs font-bold text-slate-300">한눈에 보는 4개 지표</span>
           <span class="text-[10px] text-slate-500"><svg width="14" height="4" viewBox="0 0 14 4" style="vertical-align:1px" aria-hidden="true"><line x1="0" y1="2" x2="14" y2="2" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 3" /></svg> 80% = 지금 사요 기준</span>
         </div>
         <svg id="m-radar" class="radar" viewBox="0 0 300 200" role="img" aria-label="4개 지표를 비율로 보여 주는 다이아몬드 레이더 차트"></svg>
       </div>
 
       <div class="space-y-2.5 text-xs">
-        <div class="font-bold text-slate-300">📊 100점 만점 팩트 채점표</div>
+        <div class="font-bold text-slate-300">100점 만점 팩트 채점표</div>
         <div id="m-row1">
           <div class="flex justify-between mb-1"><span id="m-s1-label">1. 200일 장기 평균선 위치</span><span id="m-s1" class="font-bold"></span></div>
           <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden"><div id="m-b1" class="m-bar bg-sky-400 h-full" style="width:0"></div></div>

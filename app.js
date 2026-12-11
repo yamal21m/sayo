@@ -19,6 +19,12 @@ function esc(v) {
   });
 }
 function escAttr(v) { return esc(v); }
+
+// 최상단 요약 — 이름은 크게, 점수는 숫자만 차분하게
+function topItemHtml(it) {
+  return '<span class="tv-item"><span class="tv-name">' + esc(it.name) + '</span>'
+    + '<span class="tv-score">' + esc(it.score) + '</span></span>';
+}
 function num(v, fallback) {
   const n = Number(v);
   return Number.isFinite(n) ? n : fallback;
@@ -120,16 +126,16 @@ function renderLoading() {
   dataState = 'loading';
   setText('update-time', '시세 스냅샷 불러오는 중…');
   const top = document.getElementById('top-summary');
-  if (top) top.innerHTML = '<span class="text-slate-400 font-semibold">오늘 가장 싼 자산을 계산하는 중입니다…</span>';
+  if (top) top.innerHTML = '<span class="tv-empty">계산 중…</span>';
   const pills = document.getElementById('mover-pills');
-  if (pills) pills.innerHTML = '<span class="text-slate-500 font-semibold">가격 데이터를 불러오는 중…</span>';
+  if (pills) pills.innerHTML = '<p class="mv-empty">가격 데이터를 불러오는 중…</p>';
   const grid = document.getElementById('category-grid');
   if (grid) {
     grid.innerHTML = CATEGORY_SHELL.map(c => `
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-left flex flex-col justify-between h-32 animate-pulse">
-        <div class="text-sm font-bold text-slate-300">${c.icon} ${c.name}</div>
-        <div class="h-7 w-16 bg-slate-800 rounded my-1"></div>
-        <div class="h-6 w-24 bg-slate-800 rounded-full"></div>
+      <div class="cat-card is-skeleton" aria-hidden="true">
+        <span class="cat-name">${c.name}</span>
+        <span class="cat-score-row"><span class="skel skel-score"></span></span>
+        <span class="skel skel-label"></span>
       </div>`).join('');
   }
   const ratios = document.getElementById('ratios-list');
@@ -154,16 +160,16 @@ function renderLoadError() {
   dataState = 'error';
   setText('update-time', '데이터 불러오기 실패');
   const top = document.getElementById('top-summary');
-  if (top) top.innerHTML = '<span class="text-rose-300 font-bold">시세 데이터를 불러오지 못했습니다.</span> <span class="text-slate-400">잠시 후 새로고침해 주세요.</span>';
+  if (top) top.innerHTML = '<span class="tv-empty is-bad">시세 데이터를 불러오지 못했습니다</span>';
   const pills = document.getElementById('mover-pills');
-  if (pills) pills.innerHTML = '<button type="button" data-retry="1" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1 rounded-full font-bold transition">🔄 다시 불러오기</button>';
+  if (pills) pills.innerHTML = '<button type="button" data-retry="1" class="link-quiet">다시 불러오기</button>';
   const grid = document.getElementById('category-grid');
   if (grid) {
     grid.innerHTML = `
-      <div class="col-span-2 sm:col-span-3 bg-slate-900 border border-rose-500/40 rounded-2xl p-6 text-center">
-        <div class="text-sm font-bold text-rose-300 mb-1">시세 데이터( data.json )를 받지 못했습니다</div>
-        <p class="text-xs text-slate-400">자동 갱신은 하루 3번(07·16·23시 KST) 돌고 있습니다. 잠시 뒤 다시 열어 주세요.</p>
-        <button type="button" data-retry="1" class="mt-3 text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg">다시 불러오기</button>
+      <div class="cat-empty">
+        <p class="cat-empty-title">시세 데이터(data.json)를 받지 못했습니다</p>
+        <p class="cat-empty-desc">자동 갱신은 하루 3번(07·16·23시 KST) 돌고 있습니다. 잠시 뒤 다시 열어 주세요.</p>
+        <button type="button" data-retry="1" class="link-quiet">다시 불러오기</button>
       </div>`;
   }
   const ratios = document.getElementById('ratios-list');
@@ -173,12 +179,12 @@ function renderLoadError() {
 }
 
 function getSignalInfo(score, it) {
-  if (score >= GREEN_MIN) return { label: "🟢 지금 사요!", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", textCls: "text-emerald-400" };
-  if (score >= 40) return { label: "🟡 나눠 사요", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", textCls: "text-amber-400" };
+  if (score >= GREEN_MIN) return { label: "지금 사요", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", textCls: "text-emerald-400" };
+  if (score >= 40) return { label: "나눠 사요", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", textCls: "text-amber-400" };
   // 같은 빨강이라도 크립토는 의미가 다릅니다(§3): 기존 역발상 산식에서 초록불이 더 위험했습니다.
   const cryptoRed = isRoundTheClock(it);
   return {
-    label: cryptoRed ? "🔴 고점권 · 신규 자제" : "🔴 적립은 계속",
+    label: cryptoRed ? "고점권 · 신규 자제" : "적립은 계속",
     cls: "bg-rose-500/20 text-rose-300 border-rose-500/40",
     textCls: "text-rose-400"
   };
@@ -339,13 +345,11 @@ function renderAll() {
   const topEl = document.getElementById('top-summary');
   if (topEl) {
     if (sortedByScore.length >= 2) {
-      topEl.innerHTML =
-        `오늘 가장 싼 자산: <span class="text-emerald-400 font-extrabold">${esc(sortedByScore[0].name)}(${esc(sortedByScore[0].score)}점)</span> · <span class="text-emerald-400 font-extrabold">${esc(sortedByScore[1].name)}(${esc(sortedByScore[1].score)}점)</span>`;
+      topEl.innerHTML = topItemHtml(sortedByScore[0]) + '<span class="tv-sep" aria-hidden="true">·</span>' + topItemHtml(sortedByScore[1]);
     } else if (sortedByScore.length === 1) {
-      topEl.innerHTML =
-        `오늘 가장 싼 자산: <span class="text-emerald-400 font-extrabold">${esc(sortedByScore[0].name)}(${esc(sortedByScore[0].score)}점)</span>`;
+      topEl.innerHTML = topItemHtml(sortedByScore[0]);
     } else {
-      topEl.innerHTML = '<span class="text-amber-300 font-bold">지금은 표시할 종목 데이터가 없습니다.</span>';
+      topEl.innerHTML = '<span class="tv-empty">지금은 표시할 종목 데이터가 없습니다.</span>';
     }
   }
 
@@ -393,16 +397,17 @@ function renderMovers() {
   const rises = [...all].sort((a, b) => b[key] - a[key]).slice(0, 2);
 
   function chip(it, tone) {
-    return '<button type="button" data-ticker="' + escAttr(it.ticker) + '" class="mv-chip ' + (tone === 'down' ? 'is-down' : 'is-up') + '">'
-      + esc(it.ticker) + ' ' + esc(pct1(it[key]))
-      + ' <span class="mv-score">· ' + esc(it.score) + '점</span></button>';
+    return '<button type="button" data-ticker="' + escAttr(it.ticker) + '" class="mv-chip is-' + tone + '">'
+      + '<span class="mv-sym">' + esc(it.ticker) + '</span>'
+      + '<span class="mv-pct">' + esc(pct1(it[key])) + '</span>'
+      + '<span class="mv-score">' + esc(it.score) + '점</span></button>';
   }
 
   // 모바일에서는 칩이 여러 줄로 쌓여 카드가 길어지던 문제 → 줄마다 가로 스크롤 한 줄로
   let html = '';
-  html += '<div class="mv-row"><span class="mv-label is-down">💧 ' + word + ' 세일 속보</span>'
+  html += '<div class="mv-row"><span class="mv-label">많이 빠진</span>'
     + '<div class="mv-scroll">' + drops.map(d => chip(d, 'down')).join('') + '</div></div>';
-  html += '<div class="mv-row"><span class="mv-label is-up">🔥 ' + word + ' 상승 상위</span>'
+  html += '<div class="mv-row"><span class="mv-label">많이 오른</span>'
     + '<div class="mv-scroll">' + rises.map(r => chip(r, 'up')).join('') + '</div></div>';
   html += '<p class="vh">등락률 순위는 점수와 별개입니다. 점수는 100점 만점 매수 매력도입니다.</p>';
   document.getElementById('mover-pills').innerHTML = html;
@@ -421,17 +426,17 @@ function renderCategories() {
       : 0;
     const sig = getSignalInfo(avgScore, { catId: cat.id });
     const greens = cat.items.filter(i => i.score >= GREEN_MIN).length;
-    const activeBorder = selectedCatId === cat.id ? 'border-sky-400 ring-2 ring-sky-400/30' : 'border-slate-800';
+    const tone = avgScore >= GREEN_MIN ? 'green' : (avgScore >= 40 ? 'amber' : 'rose');
     html += `
-      <button type="button" data-cat-id="${escAttr(cat.id)}" class="spot card-hover bg-slate-900 border ${activeBorder} rounded-2xl p-4 text-left flex flex-col justify-between h-32">
-        <div class="text-sm font-bold text-slate-200"><span aria-hidden="true">${esc(cat.icon)}</span> ${esc(cat.name)}${greensOnly ? ` <span class="text-[10px] font-bold text-emerald-400" title="이 카테고리의 ${GREEN_MIN}점 이상(지금 사요) 종목 ${greens}개">🟢 ${greens}종목</span>` : ''}</div>
-        <div class="text-3xl font-extrabold ${sig.textCls} my-1"><span class="cat-score" data-roll data-cat="${cat.id}" data-score="${avgScore}">0</span><span class="text-sm font-normal text-slate-400">점</span><span class="text-[10px] font-normal text-slate-500 ml-1">평균</span></div>
-        <div><span class="text-xs font-extrabold px-2.5 py-1 rounded-full border ${sig.cls}">${sig.label}</span></div>
+      <button type="button" data-cat-id="${escAttr(cat.id)}" class="cat-card${selectedCatId === cat.id ? ' is-open' : ''}">
+        <span class="cat-name">${esc(cat.name)}${greensOnly ? `<span class="cat-greens" title="이 카테고리의 ${GREEN_MIN}점 이상(지금 사요) 종목 ${greens}개">${greens}</span>` : ''}</span>
+        <span class="cat-score-row"><span class="cat-score" data-roll data-cat="${cat.id}" data-score="${avgScore}">0</span><span class="cat-unit">점</span></span>
+        <span class="cat-signal is-${tone}"><i class="dot" aria-hidden="true"></i>${sig.label}</span>
       </button>
     `;
   });
   if (!cats.length) {
-    html = `<div class="col-span-2 sm:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">지금은 ${GREEN_MIN}점 이상인 자산이 없습니다. 전체 보기로 돌아가 점수를 확인해 보세요.</div>`;
+    html = `<div class="cat-empty">지금은 ${GREEN_MIN}점 이상인 자산이 없습니다. 전체 보기로 돌아가 점수를 확인해 보세요.</div>`;
   }
   grid.innerHTML = html;
 
@@ -448,7 +453,7 @@ function renderCategories() {
   if (status) {
     if (greensOnly) {
       const greensCount = getAllItems().filter(i => i.score >= GREEN_MIN).length;
-      status.textContent = `필터 적용 중 — ${GREEN_MIN}점 이상 종목이 있는 카테고리 ${cats.length}개 (전체 ${appData.categories.length}개) · 해당 종목 ${greensCount}개 · 🟢 N = 해당 카테고리 ${GREEN_MIN}점↑ 종목 수`;
+      status.textContent = `${GREEN_MIN}점 이상 종목이 있는 자산군 ${cats.length}개 · 해당 종목 ${greensCount}개`;
       status.classList.remove('hidden');
     } else {
       status.classList.add('hidden');
@@ -531,11 +536,9 @@ function filterGreenOnly() {
   selectedCatId = null;
   const btn = document.getElementById('filter-btn');
   if (btn) {
-    btn.textContent = greensOnly ? "↩ 전체 자산 보기" : "🟢 '지금 사요!'만 모아보기";
+    btn.textContent = greensOnly ? '전체 자산 보기' : '지금 사요만 보기';
     btn.setAttribute('aria-pressed', greensOnly ? 'true' : 'false');
-    btn.className = greensOnly
-      ? "text-xs font-bold bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/60 px-3 py-1.5 rounded-lg transition self-start sm:self-auto"
-      : "text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg transition self-start sm:self-auto";
+    btn.classList.toggle('is-on', greensOnly);
   }
   renderCategories();
   if (greensOnly) {
@@ -2232,18 +2235,22 @@ const NEWS_META = {
   stock:     { icon: '📈', short: '주식',     acc: '52, 211, 153',  dataCat: 'stocks' },
   crypto:    { icon: '🪙', short: '크립토',   acc: '251, 191, 36',  dataCat: 'crypto' }
 };
+const NEWS_PREVIEW = 3;   // '전체' 보기에서 자산군마다 먼저 보여 주는 상위 기사 수
 let newsLoaded = false;
 let newsLoading = false;
 let newsFilter = 'all';
 let newsCats = [];
+let newsOpen = {};        // 자산군별 '더 보기' 펼침 상태
+
+// news.json 의 why 는 '정책 · …' 처럼 성격 키워드로 시작합니다 — 그 키워드만 화면에 남깁니다.
+const ANGLE_WORDS = ['정책', '수급', '사건'];
 
 function newsEl(id) { return document.getElementById(id); }
 function newsMeta(id) {
   return NEWS_META[id] || { icon: '📰', short: '기타', acc: '148, 163, 184', dataCat: '' };
 }
-function newsPad2(n) { return n < 10 ? '0' + n : String(n); }
 
-// '2026-12-02' → '12.02' (최근 7일 기사라 연도는 메타에서 생략, 전체 날짜는 aria-label·title 에)
+// '2026-12-02' → '12.02' (최근 기사라 연도는 메타에서 생략, 전체 날짜는 title 에)
 function newsShortDate(raw) {
   const m = String(raw || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m ? m[2] + '.' + m[3] : String(raw || '');
@@ -2259,13 +2266,14 @@ function newsShowEmpty(label) {
   const bar = newsEl('news-filter');
   if (bar) bar.hidden = true;
   newsCats = [];
+  newsOpen = {};
 }
 
-// 기사 한 건 — 위: 순번·매체 배지·날짜·외 N곳·↗ / 가운데: 제목 / 아래: 구분선 + 왜
-function newsCard(item, idx, acc) {
+// 기사 한 건 — 위: 제목 / 아래: 성격 태그(있을 때만) · 매체 · 날짜 · 외 N곳
+// 반복되는 [왜] 박스는 그리지 않고, 연결 문장은 성격 태그의 title(마우스 오버)로 남깁니다.
+function newsCard(item) {
   const a = document.createElement('a');
   a.className = 'news-item';
-  a.style.setProperty('--acc', acc);
   const url = String(item && item.url ? item.url : '');
   if (/^https?:\/\//i.test(url)) {
     a.href = url;
@@ -2275,63 +2283,52 @@ function newsCard(item, idx, acc) {
     a.setAttribute('aria-disabled', 'true');
   }
 
-  const top = document.createElement('div');
-  top.className = 'news-item-top';
+  const headline = String((item && item.title) || '');
+  const source = String((item && item.source) || '출처 미상');
+  const published = String((item && item.published) || '');
+  const why = String((item && item.why) || '');
 
-  const num = document.createElement('span');
-  num.className = 'ni-idx';
-  num.textContent = newsPad2(idx);
-  num.setAttribute('aria-hidden', 'true');
+  const title = document.createElement('p');
+  title.className = 'news-item-title';
+  title.textContent = headline;
+
+  const meta = document.createElement('div');
+  meta.className = 'news-item-meta';
+
+  // why 앞의 성격 키워드(정책 / 수급 / 사건)만 옅은 텍스트 태그로
+  const angle = why.split(' · ')[0].trim();
+  if (ANGLE_WORDS.indexOf(angle) >= 0) {
+    const tag = document.createElement('span');
+    tag.className = 'ni-angle';
+    tag.textContent = angle;
+    tag.title = why;
+    meta.appendChild(tag);
+  }
 
   const src = document.createElement('span');
   src.className = 'news-src';
-  const source = String((item && item.source) || '출처 미상');
   src.textContent = source;
   src.title = source;
 
   const date = document.createElement('time');
   date.className = 'news-date';
-  const published = String((item && item.published) || '');
   if (/^\d{4}-\d{2}-\d{2}/.test(published)) date.dateTime = published;
   date.textContent = newsShortDate(published);
 
-  top.appendChild(num);
-  top.appendChild(src);
-  top.appendChild(date);
+  meta.appendChild(src);
+  meta.appendChild(date);
 
   const also = Number(item && item.also);
   if (isFinite(also) && also > 0) {
-    const badge = document.createElement('span');
-    badge.className = 'news-also';
-    badge.textContent = '외 ' + also + '곳';
-    badge.title = '같은 사안을 함께 다룬 다른 매체 수';
-    top.appendChild(badge);
+    const more = document.createElement('span');
+    more.className = 'news-also';
+    more.textContent = '외 ' + also + '곳';
+    more.title = '같은 사안을 함께 다룬 다른 매체 수';
+    meta.appendChild(more);
   }
 
-  const go = document.createElement('span');
-  go.className = 'ni-go';
-  go.textContent = '↗';
-  go.setAttribute('aria-hidden', 'true');
-  top.appendChild(go);
-
-  const title = document.createElement('p');
-  title.className = 'news-item-title';
-  const headline = String((item && item.title) || '');
-  title.textContent = headline;
-
-  const why = document.createElement('div');
-  why.className = 'news-why';
-  const whyBadge = document.createElement('span');
-  whyBadge.className = 'news-why-badge';
-  whyBadge.textContent = '왜';
-  const whyText = document.createElement('span');
-  whyText.textContent = String((item && item.why) || '해당 자산군 신호의 배경 기사');
-  why.appendChild(whyBadge);
-  why.appendChild(whyText);
-
-  a.appendChild(top);
   a.appendChild(title);
-  a.appendChild(why);
+  a.appendChild(meta);
   a.setAttribute('aria-label', headline + ' — ' + source + ' ' + published + ' (원문 새 창)');
   return a;
 }
@@ -2380,7 +2377,25 @@ function renderNews(data, cats) {
 
     const cards = document.createElement('div');
     cards.className = 'news-cards';
-    cat.items.forEach(function (item, i) { cards.appendChild(newsCard(item, i + 1, meta.acc)); });
+    cards.id = 'ncl-' + cat.id;
+    cat.items.forEach(function (item, i) {
+      const el = newsCard(item);
+      // '전체' 보기에서는 상위 3건만 먼저 — 나머지는 '더 보기'로 펼칩니다
+      if (i >= NEWS_PREVIEW) { el.dataset.extra = '1'; el.hidden = true; }
+      cards.appendChild(el);
+    });
+
+    const rest = cat.items.length - NEWS_PREVIEW;
+    if (rest > 0) {
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'news-more';
+      more.setAttribute('aria-expanded', 'false');
+      more.setAttribute('data-rest', String(rest));
+      more.setAttribute('aria-controls', 'ncl-' + cat.id);
+      more.textContent = '나머지 ' + rest + '건 더 보기';
+      cards.appendChild(more);
+    }
 
     sec.appendChild(head);
     sec.appendChild(cards);
@@ -2490,12 +2505,52 @@ function applyNewsFilter(id, opts) {
       : newsMeta(newsFilter).short + ' ' + (cat ? cat.items.length : 0) + '건만 보는 중';
   }
 
+  applyNewsPreview();
+
   if (options.scroll !== false && secs.length) {
     const target = newsFilter === 'all'
       ? listEl
       : secs.find(function (s) { return s.dataset.nf === newsFilter; });
     newsScrollTo(target);
   }
+}
+
+// '전체' 보기 = 자산군마다 상위 3건 + '나머지 N건 더 보기', 자산군을 고르면 그 자산군 5건 전부
+function applyNewsPreview() {
+  const listEl = newsEl('news-list');
+  if (!listEl) return;
+  const allMode = newsFilter === 'all';
+  Array.prototype.forEach.call(listEl.querySelectorAll('.news-cat'), function (sec) {
+    const open = !!newsOpen[sec.dataset.nf];
+    Array.prototype.forEach.call(sec.querySelectorAll('.news-item'), function (item) {
+      item.hidden = !!(item.dataset.extra === '1' && allMode && !open);
+    });
+    const more = sec.querySelector('.news-more');
+    if (!more) return;
+    more.hidden = !allMode;
+    if (!allMode) {
+      more.setAttribute('aria-expanded', 'true');
+      return;
+    }
+    more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const rest = Number(more.getAttribute('data-rest')) || 0;
+    more.textContent = open ? '접기' : '나머지 ' + rest + '건 더 보기';
+  });
+}
+
+function bindNewsPreview() {
+  const listEl = newsEl('news-list');
+  if (!listEl) return;
+  listEl.addEventListener('click', function (e) {
+    const btn = e.target.closest ? e.target.closest('.news-more') : null;
+    if (!btn) return;
+    const sec = btn.closest('.news-cat');
+    if (!sec) return;
+    const id = sec.dataset.nf;
+    newsOpen[id] = !newsOpen[id];
+    applyNewsPreview();
+    if (!newsOpen[id]) newsScrollTo(sec);
+  });
 }
 
 function bindNewsFilter() {
@@ -2597,6 +2652,7 @@ function bindStaticHandlers() {
   on('tc-share', onTcShareClick);
   bindScreenTabs();
   bindNewsFilter();          // 📰 자산군 필터 칩 (전체 · 6대 자산군)
+  bindNewsPreview();         // 📰 자산군별 '나머지 N건 더 보기'
   syncHeaderHeight();        // Sticky 필터 바가 붙을 헤더 높이
   window.addEventListener('resize', syncHeaderHeight);
   try { new ResizeObserver(syncHeaderHeight).observe(document.querySelector('header')); } catch (e) { /* 구형 브라우저 */ }
