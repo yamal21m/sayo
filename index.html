@@ -1099,8 +1099,12 @@
     .etf-tab:hover { color: var(--tx-1); border-color: var(--sf-line-2); }
     .etf-tab.is-active { background: rgba(255, 255, 255, .07); border-color: var(--sf-line-2); color: #ffffff; }
     .etf-tab.is-active .etf-tab-ticker { color: var(--tx-2); }
-    .ratio-card { padding: 14px !important; border-radius: 14px !important;
-      background: rgba(255, 255, 255, .02) !important; border: 1px solid var(--sf-line) !important; }
+    /* 상대 가성비 — 카드 6개 대신 헤어라인 구분선의 비교 행으로 */
+    #ratios-list { display: flex !important; flex-direction: column !important;
+      gap: 0 !important; margin-top: 4px; }
+    .ratio-card { padding: 14px 0 !important; border-radius: 0 !important;
+      background: none !important; border: 0 !important; }
+    .ratio-card + .ratio-card { box-shadow: inset 0 1px 0 rgba(148, 163, 184, .1); }
     .ratio-name { font-size: 11px; font-weight: 500; color: var(--tx-3); }
     .ratio-name.is-win { color: var(--tx-1); }
     .ratio-badge { background: none !important; border: 0 !important; padding: 0 !important;
