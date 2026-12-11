@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026.12.11 09:14 KST 업데이트",
-  "updatedAtTs": 1796948071293,
-  "updatedAtISO": "2026-12-11T09:14:31+09:00",
+  "updatedAt": "2026.12.11 16:09 KST 업데이트",
+  "updatedAtTs": 1796972981196,
+  "updatedAtISO": "2026-12-11T16:09:41+09:00",
   "categories": [
     {
       "id": "bonds",
@@ -115,24 +115,24 @@
         {
           "ticker": "JPY/KRW",
           "name": "엔화 환율 (100엔)",
-          "price": "822원",
-          "chg1d": 0.5,
-          "chg1w": 0.5,
+          "price": "821원",
+          "chg1d": 0.4,
+          "chg1w": 0.3,
           "asof": "2026-12-11",
-          "maDiff": -8.52,
-          "mddPct": 15.22,
-          "rsi": 19.6,
-          "boxPos": 0.028,
-          "ret1y": -12.1,
-          "ret5y": -21.3,
-          "score": 71,
+          "maDiff": -8.65,
+          "mddPct": 15.34,
+          "rsi": 17.0,
+          "boxPos": 0.02,
+          "ret1y": -12.2,
+          "ret5y": -21.4,
+          "score": 72,
           "s1": 22,
           "s2": 23,
-          "s3": 19,
+          "s3": 20,
           "s4": 7,
           "s4Label": "환율 20일 변동성",
-          "s4Basis": "환율 20일 실현변동성 7.8%",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 20)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "환율 20일 실현변동성 7.7%",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 17)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -150,7 +150,7 @@
               "key": "s3",
               "name": "1년 박스",
               "max": 20,
-              "value": 19
+              "value": 20
             },
             {
               "key": "s4",
@@ -160,7 +160,7 @@
             }
           ],
           "trap": true,
-          "trapBasis": "5년 -21.3% · 200일선 -8.5% · 1년 -12.1%",
+          "trapBasis": "5년 -21.4% · 200일선 -8.7% · 1년 -12.2%",
           "halvingMonths": null,
           "mvrvFallback": false
         },
@@ -219,24 +219,24 @@
         {
           "ticker": "USD/KRW",
           "name": "달러 환율",
-          "price": "1,331원",
-          "chg1d": 1.1,
-          "chg1w": 1.1,
+          "price": "1,328원",
+          "chg1d": 0.8,
+          "chg1w": 0.9,
           "asof": "2026-12-11",
-          "maDiff": -6.93,
-          "mddPct": 14.38,
-          "rsi": 39.6,
-          "boxPos": 0.079,
-          "ret1y": -9.7,
-          "ret5y": 10.9,
-          "score": 61,
+          "maDiff": -7.16,
+          "mddPct": 14.59,
+          "rsi": 36.3,
+          "boxPos": 0.066,
+          "ret1y": -9.9,
+          "ret5y": 10.6,
+          "score": 63,
           "s1": 21,
-          "s2": 16,
-          "s3": 18,
+          "s2": 17,
+          "s3": 19,
           "s4": 6,
           "s4Label": "환율 20일 변동성",
-          "s4Basis": "환율 20일 실현변동성 7.2%",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 40)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "환율 20일 실현변동성 6.8%",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 36)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -248,13 +248,13 @@
               "key": "s2",
               "name": "고점할인·RSI",
               "max": 30,
-              "value": 16
+              "value": 17
             },
             {
               "key": "s3",
               "name": "1년 박스",
               "max": 20,
-              "value": 18
+              "value": 19
             },
             {
               "key": "s4",
@@ -493,24 +493,24 @@
         {
           "ticker": "TIGER리츠",
           "name": "한국 리츠 인프라",
-          "price": "3,795원",
+          "price": "3,790원",
           "chg1d": -0.1,
-          "chg1w": 1.1,
-          "asof": "2026-12-10",
-          "maDiff": -8.49,
-          "mddPct": 20.11,
-          "rsi": 46.8,
-          "boxPos": 0.068,
-          "ret1y": -13.2,
+          "chg1w": 1.7,
+          "asof": "2026-12-11",
+          "maDiff": -8.53,
+          "mddPct": 20.22,
+          "rsi": 58.1,
+          "boxPos": 0.063,
+          "ret1y": -13.6,
           "ret5y": null,
-          "score": 73,
+          "score": 70,
           "s1": 22,
-          "s2": 17,
+          "s2": 14,
           "s3": 19,
           "s4": 15,
           "s4Label": "국장 변동성",
-          "s4Basis": "코스피 20일 변동성 57.26% (공포)",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 47)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "코스피 20일 변동성 60.46% (공포)",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 58)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -522,7 +522,7 @@
               "key": "s2",
               "name": "고점할인·RSI",
               "max": 30,
-              "value": 17
+              "value": 14
             },
             {
               "key": "s3",
@@ -767,43 +767,42 @@
         {
           "ticker": "KOSPI",
           "name": "한국 코스피 지수",
-          "price": "5,351",
-          "chg1d": 1.7,
-          "chg1w": -3.0,
-          "asof": "2026-12-10",
-          "maDiff": -17.88,
-          "mddPct": 41.29,
-          "rsi": 61.2,
-          "boxPos": 0.265,
-          "ret1y": 36.3,
-          "ret5y": null,
-          "source": "naver",
-          "score": 75,
-          "s1": 27,
-          "s2": 18,
-          "s3": 15,
+          "price": "5,064",
+          "chg1d": -5.4,
+          "chg1w": -3.4,
+          "asof": "2026-12-11",
+          "maDiff": -22.25,
+          "mddPct": 44.44,
+          "rsi": 57.8,
+          "boxPos": 0.209,
+          "ret1y": 29.2,
+          "ret5y": 68.4,
+          "score": 79,
+          "s1": 29,
+          "s2": 19,
+          "s3": 16,
           "s4": 15,
           "s4Label": "국장 변동성",
-          "s4Basis": "코스피 20일 변동성 57.26% (공포)",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 61)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "코스피 20일 변동성 60.46% (공포)",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 58)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
               "name": "200일선",
               "max": 35,
-              "value": 27
+              "value": 29
             },
             {
               "key": "s2",
               "name": "고점할인·RSI",
               "max": 30,
-              "value": 18
+              "value": 19
             },
             {
               "key": "s3",
               "name": "1년 박스",
               "max": 20,
-              "value": 15
+              "value": 16
             },
             {
               "key": "s4",
@@ -931,7 +930,7 @@
         {
           "ticker": "ETH",
           "name": "이더리움 (Ethereum)",
-          "price": "$1,447",
+          "price": "$1,446",
           "chg1d": -4.2,
           "chg1w": 2.4,
           "asof": "2026-12-09",
@@ -943,7 +942,7 @@
           "ret5y": -61.4,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-11T09:14:15+09:00",
+          "priceAsOf": "2026-12-11T16:09:26+09:00",
           "halvingMonths": 31.6,
           "mvrvFallback": false,
           "s4Label": "1년 수익률",
@@ -986,9 +985,9 @@
         {
           "ticker": "BTC",
           "name": "비트코인 (Bitcoin)",
-          "price": "$46,817",
-          "chg1d": -7.1,
-          "chg1w": 3.2,
+          "price": "$46,780",
+          "chg1d": -7.2,
+          "chg1w": 3.1,
           "asof": "2026-12-09",
           "maDiff": -28.26,
           "mddPct": 47.98,
@@ -998,7 +997,7 @@
           "ret5y": 6.7,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-11T09:14:15+09:00",
+          "priceAsOf": "2026-12-11T16:09:26+09:00",
           "halvingMonths": 31.6,
           "mvrvFallback": false,
           "s4Basis": "가격 위치 — 고점 대비 -48.0% · 박스권 0.14",
@@ -1034,16 +1033,16 @@
               "value": 21
             }
           ],
-          "comment": "사이클 바닥권입니다. MVRV Z -0.03 · 반감기 32개월 경과 — 장기 적립을 시작할 자리로 봅니다.",
+          "comment": "사이클 바닥권입니다. MVRV Z -0.14 · 반감기 32개월 경과 — 장기 적립을 시작할 자리로 봅니다.",
           "trap": false,
           "trapBasis": null
         },
         {
           "ticker": "SOL",
           "name": "솔라나 (Solana)",
-          "price": "$57.8",
-          "chg1d": -7.3,
-          "chg1w": 0.5,
+          "price": "$57.6",
+          "chg1d": -7.7,
+          "chg1w": -0.0,
           "asof": "2026-12-09",
           "maDiff": -27.81,
           "mddPct": 57.49,
@@ -1053,7 +1052,7 @@
           "ret5y": -62.9,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-11T09:14:15+09:00",
+          "priceAsOf": "2026-12-11T16:09:26+09:00",
           "halvingMonths": 31.6,
           "mvrvFallback": false,
           "s4Label": "1년 수익률",
@@ -1114,7 +1113,7 @@
       "winnerSide": "left",
       "winner": "코스피 95% 우세",
       "pct": 95,
-      "desc": "코스피 쪽이 더 눌려 있어요 (1년 고점(6/22) 대비 -41.3% vs 나스닥 고점(10/6) 대비 -16.7%)"
+      "desc": "코스피 쪽이 더 눌려 있어요 (1년 고점(6/22) 대비 -44.4% vs 나스닥 고점(10/6) 대비 -16.7%)"
     },
     {
       "title": "이더 vs 비트",
@@ -1155,13 +1154,13 @@
   ],
   "market": {
     "kimchi": {
-      "premium": 2.54,
-      "upbitKrw": 63637000,
-      "overseasUsd": 46817.36,
+      "premium": 2.17,
+      "upbitKrw": 63356000,
+      "overseasUsd": 46779.9,
       "usdKrw": 1325.55,
       "usdSource": "Coinbase",
       "fxSource": "open.er-api.com",
-      "asof": "2026-12-11 09:14",
+      "asof": "2026-12-11 16:09",
       "stale": false,
       "staleReason": null
     },
@@ -1176,11 +1175,11 @@
       "value": 24.1,
       "label": "extreme fear",
       "labelKo": "극단적 공포",
-      "timestamp": "2026-12-10T23:56:34+00:00",
-      "previousClose": 28.8,
-      "previous1Week": 41.9,
-      "previous1Month": 37.4,
-      "previous1Year": 36.4,
+      "timestamp": "2026-12-11T01:00:00+00:00",
+      "previousClose": 24.1,
+      "previous1Week": 33.7,
+      "previous1Month": 35.9,
+      "previous1Year": 43.7,
       "components": [
         {
           "key": "market_momentum_sp500",
@@ -1220,7 +1219,7 @@
         {
           "key": "junk_bond_demand",
           "name": "정크본드 수요",
-          "score": 5.6,
+          "score": 5.4,
           "rating": "extreme fear",
           "labelKo": "극단적 공포"
         },
@@ -1273,22 +1272,21 @@
       "labelKo": "보통"
     },
     "kospiVol": {
-      "value": 57.26,
-      "chg1d": 1.71,
-      "kospi": 5351.09,
-      "asof": "2026-12-10",
-      "source": "naver",
+      "value": 60.46,
+      "chg1d": -5.36,
+      "kospi": 5064.32,
+      "asof": "2026-12-11",
       "labelKo": "공포"
     },
     "fxVol": {
       "USD/KRW": {
-        "value": 7.18,
-        "chg1d": 1.05,
+        "value": 6.77,
+        "chg1d": 0.82,
         "asof": "2026-12-11"
       },
       "JPY/KRW": {
-        "value": 7.85,
-        "chg1d": 0.52,
+        "value": 7.72,
+        "chg1d": 0.37,
         "asof": "2026-12-11"
       }
     }
@@ -1412,21 +1410,21 @@
       },
       {
         "date": "2026-12-10",
-        "total": -39.0,
+        "total": -86.3,
         "IBIT": null,
-        "FBTC": null,
-        "BITB": null,
+        "FBTC": -41.2,
+        "BITB": -8.7,
         "ARKB": 0.0,
         "GBTC": -31.3
       }
     ],
     "latest": {
       "date": "2026-12-10",
-      "total": -39.0,
+      "total": -86.3,
       "main": {
         "IBIT": null,
-        "FBTC": null,
-        "BITB": null,
+        "FBTC": -41.2,
+        "BITB": -8.7,
         "ARKB": 0.0,
         "GBTC": -31.3
       },
@@ -1436,20 +1434,14 @@
       "dir": "out",
       "days": 1
     },
-    "sum5": 234.6,
-    "sum7": -290.8,
+    "sum5": 187.3,
+    "sum7": -338.1,
     "partial": true,
     "partialTickers": [
       "IBIT",
-      "FBTC",
-      "BITB",
-      "BTCO",
-      "EZBC",
-      "BRRR",
-      "HODL",
-      "BTCW"
+      "BRRR"
     ],
-    "fetchedAt": "2026-12-11T09:14:22+09:00",
+    "fetchedAt": "2026-12-11T16:09:31+09:00",
     "stale": false,
     "staleReason": null
   },
@@ -1586,21 +1578,21 @@
           },
           {
             "date": "2026-12-10",
-            "total": -39.0,
+            "total": -86.3,
             "IBIT": null,
-            "FBTC": null,
-            "BITB": null,
+            "FBTC": -41.2,
+            "BITB": -8.7,
             "ARKB": 0.0,
             "GBTC": -31.3
           }
         ],
         "latest": {
           "date": "2026-12-10",
-          "total": -39.0,
+          "total": -86.3,
           "main": {
             "IBIT": null,
-            "FBTC": null,
-            "BITB": null,
+            "FBTC": -41.2,
+            "BITB": -8.7,
             "ARKB": 0.0,
             "GBTC": -31.3
           },
@@ -1610,20 +1602,14 @@
           "dir": "out",
           "days": 1
         },
-        "sum5": 234.6,
-        "sum7": -290.8,
+        "sum5": 187.3,
+        "sum7": -338.1,
         "partial": true,
         "partialTickers": [
           "IBIT",
-          "FBTC",
-          "BITB",
-          "BTCO",
-          "EZBC",
-          "BRRR",
-          "HODL",
-          "BTCW"
+          "BRRR"
         ],
-        "fetchedAt": "2026-12-11T09:14:22+09:00",
+        "fetchedAt": "2026-12-11T16:09:31+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1734,21 +1720,21 @@
           },
           {
             "date": "2026-12-10",
-            "total": -16.2,
+            "total": -67.3,
             "ETHA": null,
-            "FETH": null,
+            "FETH": -48.4,
             "ETHE": -12.6,
-            "ETHW": null
+            "ETHW": -2.7
           }
         ],
         "latest": {
           "date": "2026-12-10",
-          "total": -16.2,
+          "total": -67.3,
           "main": {
             "ETHA": null,
-            "FETH": null,
+            "FETH": -48.4,
             "ETHE": -12.6,
-            "ETHW": null
+            "ETHW": -2.7
           },
           "others": null
         },
@@ -1756,19 +1742,14 @@
           "dir": "out",
           "days": 1
         },
-        "sum5": -124.0,
-        "sum7": -287.5,
+        "sum5": -175.1,
+        "sum7": -338.6,
         "partial": true,
         "partialTickers": [
           "ETHA",
-          "ETHB",
-          "FETH",
-          "ETHW",
-          "ETHV",
-          "QETH",
-          "EZET"
+          "ETHB"
         ],
-        "fetchedAt": "2026-12-11T09:14:23+09:00",
+        "fetchedAt": "2026-12-11T16:09:32+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1867,36 +1848,31 @@
           },
           {
             "date": "2026-12-10",
-            "total": 3.3,
-            "BSOL": null,
-            "FSOL": null,
+            "total": 6.8,
+            "BSOL": 0.0,
+            "FSOL": 3.5,
             "GSOL": 3.3
           }
         ],
         "latest": {
           "date": "2026-12-10",
-          "total": 3.3,
+          "total": 6.8,
           "main": {
-            "BSOL": null,
-            "FSOL": null,
+            "BSOL": 0.0,
+            "FSOL": 3.5,
             "GSOL": 3.3
           },
-          "others": null
+          "others": 0.0
         },
         "streak": {
           "dir": "in",
           "days": 1
         },
-        "sum5": -18.1,
-        "sum7": -18.1,
-        "partial": true,
-        "partialTickers": [
-          "BSOL",
-          "VSOL",
-          "FSOL",
-          "SOEZ"
-        ],
-        "fetchedAt": "2026-12-11T09:14:23+09:00",
+        "sum5": -14.6,
+        "sum7": -14.6,
+        "partial": false,
+        "partialTickers": [],
+        "fetchedAt": "2026-12-11T16:09:33+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1906,16 +1882,12 @@
         "nameEn": "SPDR S&P 500 ETF Trust",
         "kind": "us",
         "unitLabel": "SPDR S&P 500(SPY) · 발행주식수 × NAV",
-        "asof": "2026-12-09",
+        "asof": "2026-12-10",
         "unit": "$M",
         "source": "State Street SPDR",
         "sourceUrl": "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-500-etf-trust-spy",
         "mainTickers": [],
         "days": [
-          {
-            "date": "2026-11-23",
-            "total": 10217.1
-          },
           {
             "date": "2026-11-24",
             "total": 1975.9
@@ -1959,28 +1931,32 @@
           {
             "date": "2026-12-09",
             "total": -1666.7
+          },
+          {
+            "date": "2026-12-10",
+            "total": -3342.2
           }
         ],
         "latest": {
-          "date": "2026-12-09",
-          "total": -1666.7,
+          "date": "2026-12-10",
+          "total": -3342.2,
           "main": {},
           "others": null
         },
         "streak": {
           "dir": "out",
-          "days": 2
+          "days": 3
         },
-        "sum5": -6798.7,
-        "sum7": -7428.1,
+        "sum5": -10917.0,
+        "sum7": -4822.5,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T09:14:24+09:00",
+        "fetchedAt": "2026-12-11T16:09:34+09:00",
         "stale": false,
         "staleReason": null,
-        "nav": 724.64,
-        "shares": 1059032116,
-        "aum": 767421.1,
+        "nav": 703.61,
+        "shares": 1054282116,
+        "aum": 741806.7,
         "splitGuard": false
       },
       "GLD": {
@@ -2058,7 +2034,7 @@
         "sum7": 348.9,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T09:14:26+09:00",
+        "fetchedAt": "2026-12-11T16:09:35+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 342.9,
@@ -2072,16 +2048,12 @@
         "nameEn": "SPDR Portfolio Long Term Treasury ETF",
         "kind": "bonds",
         "unitLabel": "SPDR 장기국채(SPTL) · 발행주식수 × NAV",
-        "asof": "2026-12-09",
+        "asof": "2026-12-10",
         "unit": "$M",
         "source": "State Street SPDR",
         "sourceUrl": "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-portfolio-long-term-treasury-index-etf-sptl",
         "mainTickers": [],
         "days": [
-          {
-            "date": "2026-11-23",
-            "total": 0.0
-          },
           {
             "date": "2026-11-24",
             "total": 19.9
@@ -2125,28 +2097,32 @@
           {
             "date": "2026-12-09",
             "total": -17.3
+          },
+          {
+            "date": "2026-12-10",
+            "total": -132.0
           }
         ],
         "latest": {
-          "date": "2026-12-09",
-          "total": -17.3,
+          "date": "2026-12-10",
+          "total": -132.0,
           "main": {},
           "others": null
         },
         "streak": {
           "dir": "out",
-          "days": 2
+          "days": 3
         },
-        "sum5": 56.4,
-        "sum7": 56.4,
+        "sum5": -109.8,
+        "sum7": -75.6,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T09:14:26+09:00",
+        "fetchedAt": "2026-12-11T16:09:36+09:00",
         "stale": false,
         "staleReason": null,
-        "nav": 24.77,
-        "shares": 485200000,
-        "aum": 12020.8,
+        "nav": 24.91,
+        "shares": 479900000,
+        "aum": 11953.6,
         "splitGuard": false
       },
       "XSD": {
@@ -2155,16 +2131,12 @@
         "nameEn": "SPDR S&P Semiconductor ETF",
         "kind": "us",
         "unitLabel": "SPDR 반도체(XSD) · 발행주식수 × NAV",
-        "asof": "2026-12-09",
+        "asof": "2026-12-10",
         "unit": "$M",
         "source": "State Street SPDR",
         "sourceUrl": "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-semiconductor-etf-xsd",
         "mainTickers": [],
         "days": [
-          {
-            "date": "2026-11-23",
-            "total": -20.6
-          },
           {
             "date": "2026-11-24",
             "total": 19.0
@@ -2208,28 +2180,32 @@
           {
             "date": "2026-12-09",
             "total": 10.2
+          },
+          {
+            "date": "2026-12-10",
+            "total": 0.0
           }
         ],
         "latest": {
-          "date": "2026-12-09",
-          "total": 10.2,
+          "date": "2026-12-10",
+          "total": 0.0,
           "main": {},
           "others": null
         },
         "streak": {
-          "dir": "in",
-          "days": 1
+          "dir": "flat",
+          "days": 0
         },
         "sum5": -10.0,
-        "sum7": -20.8,
+        "sum7": -10.0,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T09:14:28+09:00",
+        "fetchedAt": "2026-12-11T16:09:37+09:00",
         "stale": false,
         "staleReason": null,
-        "nav": 408.75,
+        "nav": 392.17,
         "shares": 5550000,
-        "aum": 2268.5,
+        "aum": 2176.6,
         "splitGuard": false
       },
       "SDY": {
@@ -2238,16 +2214,12 @@
         "nameEn": "SPDR S&P Dividend ETF",
         "kind": "us",
         "unitLabel": "SPDR 배당(SDY) · 발행주식수 × NAV",
-        "asof": "2026-12-09",
+        "asof": "2026-12-10",
         "unit": "$M",
         "source": "State Street SPDR",
         "sourceUrl": "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-dividend-etf-sdy",
         "mainTickers": [],
         "days": [
-          {
-            "date": "2026-11-23",
-            "total": 0.0
-          },
           {
             "date": "2026-11-24",
             "total": 0.0
@@ -2291,10 +2263,14 @@
           {
             "date": "2026-12-09",
             "total": 0.0
+          },
+          {
+            "date": "2026-12-10",
+            "total": 0.0
           }
         ],
         "latest": {
-          "date": "2026-12-09",
+          "date": "2026-12-10",
           "total": 0.0,
           "main": {},
           "others": null
@@ -2304,15 +2280,15 @@
           "days": 0
         },
         "sum5": 0.0,
-        "sum7": 24.5,
+        "sum7": 16.4,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T09:14:29+09:00",
+        "fetchedAt": "2026-12-11T16:09:39+09:00",
         "stale": false,
         "staleReason": null,
-        "nav": 162.67,
+        "nav": 159.15,
         "shares": 138653658,
-        "aum": 22554.8,
+        "aum": 22067.1,
         "splitGuard": false
       },
       "XME": {
@@ -2321,16 +2297,12 @@
         "nameEn": "SPDR S&P Metals & Mining ETF",
         "kind": "commodities",
         "unitLabel": "SPDR 금속·광업(XME) · 발행주식수 × NAV",
-        "asof": "2026-12-09",
+        "asof": "2026-12-10",
         "unit": "$M",
         "source": "State Street SPDR",
         "sourceUrl": "https://www.ssga.com/us/en/intermediary/etfs/state-street-spdr-sp-metals-mining-etf-xme",
         "mainTickers": [],
         "days": [
-          {
-            "date": "2026-11-23",
-            "total": 8.5
-          },
           {
             "date": "2026-11-24",
             "total": 0.0
@@ -2374,28 +2346,32 @@
           {
             "date": "2026-12-09",
             "total": -4.5
+          },
+          {
+            "date": "2026-12-10",
+            "total": 12.7
           }
         ],
         "latest": {
-          "date": "2026-12-09",
-          "total": -4.5,
+          "date": "2026-12-10",
+          "total": 12.7,
           "main": {},
           "others": null
         },
         "streak": {
-          "dir": "out",
-          "days": 2
+          "dir": "in",
+          "days": 1
         },
-        "sum5": -6.7,
-        "sum7": -47.6,
+        "sum5": -21.4,
+        "sum7": -16.7,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T09:14:30+09:00",
+        "fetchedAt": "2026-12-11T16:09:40+09:00",
         "stale": false,
         "staleReason": null,
-        "nav": 89.89,
-        "shares": 34750230,
-        "aum": 3123.8,
+        "nav": 84.58,
+        "shares": 34900230,
+        "aum": 2952.0,
         "splitGuard": false
       },
       "XLE": {
@@ -2404,16 +2380,12 @@
         "nameEn": "Energy Select Sector SPDR Fund",
         "kind": "commodities",
         "unitLabel": "SPDR 에너지(XLE) · 발행주식수 × NAV",
-        "asof": "2026-12-09",
+        "asof": "2026-12-10",
         "unit": "$M",
         "source": "State Street SPDR",
         "sourceUrl": "https://www.ssga.com/us/en/intermediary/etfs/state-street-energy-select-sector-spdr-etf-xle",
         "mainTickers": [],
         "days": [
-          {
-            "date": "2026-11-23",
-            "total": -445.8
-          },
           {
             "date": "2026-11-24",
             "total": 18.1
@@ -2457,42 +2429,46 @@
           {
             "date": "2026-12-09",
             "total": -18.8
+          },
+          {
+            "date": "2026-12-10",
+            "total": 271.9
           }
         ],
         "latest": {
-          "date": "2026-12-09",
-          "total": -18.8,
+          "date": "2026-12-10",
+          "total": 271.9,
           "main": {},
           "others": null
         },
         "streak": {
-          "dir": "out",
+          "dir": "in",
           "days": 1
         },
-        "sum5": 78.2,
-        "sum7": 174.2,
+        "sum5": 375.2,
+        "sum7": 512.3,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T09:14:31+09:00",
+        "fetchedAt": "2026-12-11T16:09:41+09:00",
         "stale": false,
         "staleReason": null,
-        "nav": 62.8,
-        "shares": 632798400,
-        "aum": 39742.1,
+        "nav": 61.79,
+        "shares": 637198400,
+        "aum": 39371.3,
         "splitGuard": false
       }
     }
   },
   "mvrvZScore": {
-    "date": "2026-12-09",
-    "value": -0.02959,
-    "btcCloseUsd": 50430.51,
-    "asOfBlock": 979564,
+    "date": "2026-12-10",
+    "value": -0.14094,
+    "btcCloseUsd": 46872.81,
+    "asOfBlock": 979655,
     "source": "Explore21",
     "chartUrl": "https://charts.explore21.com/bitcoin-mvrv-z-score",
     "license": "CC BY 4.0",
     "attribution": "Data: Explore21 (https://charts.explore21.com/bitcoin-mvrv-z-score), CC BY 4.0",
-    "fetchedAt": "2026-12-11T09:14:11+09:00",
+    "fetchedAt": "2026-12-11T16:09:24+09:00",
     "stale": false,
     "staleReason": null
   },
