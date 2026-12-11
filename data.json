@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026.12.11 23:59 KST 업데이트",
-  "updatedAtTs": 1797001189149,
-  "updatedAtISO": "2026-12-11T23:59:49+09:00",
+  "updatedAt": "2026.12.12 08:09 KST 업데이트",
+  "updatedAtTs": 1797030597948,
+  "updatedAtISO": "2026-12-12T08:09:57+09:00",
   "categories": [
     {
       "id": "bonds",
@@ -11,24 +11,24 @@
         {
           "ticker": "TLT",
           "name": "미국 20년+ 장기채",
-          "price": "$82.0",
-          "chg1d": 0.5,
-          "chg1w": 1.8,
+          "price": "$81.8",
+          "chg1d": 0.3,
+          "chg1w": 1.6,
           "asof": "2026-12-11",
-          "maDiff": 0.01,
-          "mddPct": 6.2,
-          "rsi": 56.5,
-          "boxPos": 0.502,
-          "ret1y": -2.8,
-          "ret5y": -36.1,
-          "score": 41,
+          "maDiff": -0.2,
+          "mddPct": 6.4,
+          "rsi": 55.2,
+          "boxPos": 0.486,
+          "ret1y": -3.0,
+          "ret5y": -36.3,
+          "score": 42,
           "s1": 17,
           "s2": 7,
           "s3": 10,
-          "s4": 7,
+          "s4": 8,
           "s4Label": "채권 MOVE 지수",
-          "s4Basis": "채권 변동성 MOVE 86.1",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 56)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "채권 변동성 MOVE 87.6",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 55)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -52,35 +52,35 @@
               "key": "s4",
               "name": "공포심리",
               "max": 15,
-              "value": 7
+              "value": 8
             }
           ],
-          "trap": false,
-          "trapBasis": null,
+          "trap": true,
+          "trapBasis": "5년 -36.3% · 200일선 -0.2% · 1년 -3.0%",
           "halvingMonths": null,
           "mvrvFallback": false
         },
         {
           "ticker": "IEF",
           "name": "미국 7-10년 중기채",
-          "price": "$91.9",
-          "chg1d": 0.4,
-          "chg1w": 1.1,
+          "price": "$91.7",
+          "chg1d": 0.2,
+          "chg1w": 0.9,
           "asof": "2026-12-11",
-          "maDiff": 0.36,
-          "mddPct": 3.03,
-          "rsi": 58.0,
-          "boxPos": 0.555,
-          "ret1y": -0.8,
-          "ret5y": -7.4,
-          "score": 39,
+          "maDiff": 0.17,
+          "mddPct": 3.21,
+          "rsi": 55.8,
+          "boxPos": 0.528,
+          "ret1y": -1.0,
+          "ret5y": -7.6,
+          "score": 40,
           "s1": 17,
           "s2": 6,
           "s3": 9,
-          "s4": 7,
+          "s4": 8,
           "s4Label": "채권 MOVE 지수",
-          "s4Basis": "채권 변동성 MOVE 86.1",
-          "comment": "200일 평균선 대비 +0.4% — 추세가 살아 있는 구간입니다. 정기 적립은 그대로 두고, 추가 매수만 나눠서 하세요.",
+          "s4Basis": "채권 변동성 MOVE 87.6",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 56)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -104,7 +104,7 @@
               "key": "s4",
               "name": "공포심리",
               "max": 15,
-              "value": 7
+              "value": 8
             }
           ],
           "trap": false,
@@ -115,24 +115,24 @@
         {
           "ticker": "JPY/KRW",
           "name": "엔화 환율 (100엔)",
-          "price": "820원",
-          "chg1d": 0.4,
-          "chg1w": 0.3,
+          "price": "819원",
+          "chg1d": 0.2,
+          "chg1w": 0.1,
           "asof": "2026-12-11",
-          "maDiff": -8.66,
-          "mddPct": 15.35,
-          "rsi": 16.8,
-          "boxPos": 0.019,
-          "ret1y": -12.2,
-          "ret5y": -21.4,
+          "maDiff": -8.85,
+          "mddPct": 15.53,
+          "rsi": 12.9,
+          "boxPos": 0.008,
+          "ret1y": -12.4,
+          "ret5y": -21.6,
           "score": 72,
           "s1": 22,
           "s2": 23,
           "s3": 20,
           "s4": 7,
           "s4Label": "환율 20일 변동성",
-          "s4Basis": "환율 20일 실현변동성 7.7%",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 17)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "환율 20일 실현변동성 7.6%",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 13)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -160,14 +160,14 @@
             }
           ],
           "trap": true,
-          "trapBasis": "5년 -21.4% · 200일선 -8.7% · 1년 -12.2%",
+          "trapBasis": "5년 -21.6% · 200일선 -8.8% · 1년 -12.4%",
           "halvingMonths": null,
           "mvrvFallback": false
         },
         {
           "ticker": "SGOV",
           "name": "미국 초단기채(파킹)",
-          "price": "$100.5",
+          "price": "$100.6",
           "chg1d": 0.0,
           "chg1w": 0.1,
           "asof": "2026-12-11",
@@ -177,13 +177,13 @@
           "boxPos": 1.0,
           "ret1y": 3.8,
           "ret5y": 21.4,
-          "score": 30,
+          "score": 31,
           "s1": 15,
           "s2": 4,
           "s3": 4,
-          "s4": 7,
+          "s4": 8,
           "s4Label": "채권 MOVE 지수",
-          "s4Basis": "채권 변동성 MOVE 86.1",
+          "s4Basis": "채권 변동성 MOVE 87.6",
           "comment": "미국 초단기 국채(0~3개월) 파킹 ETF입니다. 주가가 거의 움직이지 않아 급등·과열을 따질 자산이 아닙니다. 대기 자금을 잠시 넣어 두는 자리로 보고, 200일 평균선 대비 +1.5% 위치만 참고하세요.",
           "axes": [
             {
@@ -208,7 +208,7 @@
               "key": "s4",
               "name": "공포심리",
               "max": 15,
-              "value": 7
+              "value": 8
             }
           ],
           "trap": false,
@@ -219,24 +219,24 @@
         {
           "ticker": "USD/KRW",
           "name": "달러 환율",
-          "price": "1,327원",
-          "chg1d": 0.7,
-          "chg1w": 0.8,
+          "price": "1,325원",
+          "chg1d": 0.6,
+          "chg1w": 0.7,
           "asof": "2026-12-11",
-          "maDiff": -7.21,
-          "mddPct": 14.64,
-          "rsi": 35.6,
-          "boxPos": 0.063,
-          "ret1y": -10.0,
-          "ret5y": 10.5,
+          "maDiff": -7.35,
+          "mddPct": 14.76,
+          "rsi": 33.4,
+          "boxPos": 0.055,
+          "ret1y": -10.1,
+          "ret5y": 10.4,
           "score": 63,
           "s1": 21,
-          "s2": 17,
+          "s2": 18,
           "s3": 19,
-          "s4": 6,
+          "s4": 5,
           "s4Label": "환율 20일 변동성",
-          "s4Basis": "환율 20일 실현변동성 6.7%",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 36)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "환율 20일 실현변동성 6.4%",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 33)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -248,7 +248,7 @@
               "key": "s2",
               "name": "고점할인·RSI",
               "max": 30,
-              "value": 17
+              "value": 18
             },
             {
               "key": "s3",
@@ -260,7 +260,7 @@
               "key": "s4",
               "name": "공포심리",
               "max": 15,
-              "value": 6
+              "value": 5
             }
           ],
           "trap": false,
@@ -278,24 +278,24 @@
         {
           "ticker": "SLV",
           "name": "은 ETF (Silver)",
-          "price": "$38.6",
-          "chg1d": -1.6,
-          "chg1w": -7.4,
+          "price": "$39.3",
+          "chg1d": 0.1,
+          "chg1w": -5.8,
           "asof": "2026-12-11",
-          "maDiff": -34.14,
-          "mddPct": 63.41,
-          "rsi": 55.0,
-          "boxPos": 0.026,
-          "ret1y": -31.1,
-          "ret5y": 85.3,
-          "score": 85,
+          "maDiff": -32.98,
+          "mddPct": 62.77,
+          "rsi": 57.3,
+          "boxPos": 0.036,
+          "ret1y": -29.9,
+          "ret5y": 88.6,
+          "score": 84,
           "s1": 35,
           "s2": 19,
           "s3": 19,
-          "s4": 12,
+          "s4": 11,
           "s4Label": "금 변동성(GVZ)",
-          "s4Basis": "CBOE 금 변동성 GVZ 30.9",
-          "comment": "200일 평균선 대비 -34.1%, 1년 고점 대비 -63.4% — 위기 구간의 바닥권입니다. 장기 적립 비중을 늘릴 자리로 봅니다.",
+          "s4Basis": "CBOE 금 변동성 GVZ 29.5",
+          "comment": "200일 평균선 대비 -33.0%, 1년 고점 대비 -62.8% — 위기 구간의 바닥권입니다. 장기 적립 비중을 늘릴 자리로 봅니다.",
           "axes": [
             {
               "key": "s1",
@@ -319,7 +319,7 @@
               "key": "s4",
               "name": "공포심리",
               "max": 15,
-              "value": 12
+              "value": 11
             }
           ],
           "trap": false,
@@ -330,24 +330,24 @@
         {
           "ticker": "GLD",
           "name": "금 ETF (Gold)",
-          "price": "$338.0",
-          "chg1d": -0.0,
-          "chg1w": -2.6,
+          "price": "$340.8",
+          "chg1d": 0.8,
+          "chg1w": -1.8,
           "asof": "2026-12-11",
-          "maDiff": -14.84,
-          "mddPct": 31.84,
-          "rsi": 60.5,
-          "boxPos": 0.087,
-          "ret1y": -13.1,
-          "ret5y": 102.9,
-          "score": 73,
+          "maDiff": -14.15,
+          "mddPct": 31.28,
+          "rsi": 62.0,
+          "boxPos": 0.104,
+          "ret1y": -12.4,
+          "ret5y": 104.5,
+          "score": 71,
           "s1": 25,
-          "s2": 18,
+          "s2": 17,
           "s3": 18,
-          "s4": 12,
+          "s4": 11,
           "s4Label": "금 변동성(GVZ)",
-          "s4Basis": "CBOE 금 변동성 GVZ 30.9",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 60)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "CBOE 금 변동성 GVZ 29.5",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 62)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -359,7 +359,7 @@
               "key": "s2",
               "name": "고점할인·RSI",
               "max": 30,
-              "value": 18
+              "value": 17
             },
             {
               "key": "s3",
@@ -371,7 +371,7 @@
               "key": "s4",
               "name": "공포심리",
               "max": 15,
-              "value": 12
+              "value": 11
             }
           ],
           "trap": false,
@@ -389,42 +389,42 @@
         {
           "ticker": "O",
           "name": "리얼티 인컴 (월배당)",
-          "price": "$59.3",
-          "chg1d": 1.3,
-          "chg1w": -1.5,
+          "price": "$58.8",
+          "chg1d": 0.3,
+          "chg1w": -2.4,
           "asof": "2026-12-11",
-          "maDiff": -0.64,
-          "mddPct": 8.58,
-          "rsi": 59.9,
-          "boxPos": 0.537,
-          "ret1y": 10.4,
-          "ret5y": 14.6,
-          "score": 44,
-          "s1": 17,
-          "s2": 7,
-          "s3": 9,
+          "maDiff": -1.53,
+          "mddPct": 9.4,
+          "rsi": 57.0,
+          "boxPos": 0.493,
+          "ret1y": 9.4,
+          "ret5y": 13.6,
+          "score": 48,
+          "s1": 18,
+          "s2": 9,
+          "s3": 10,
           "s4": 11,
           "s4Label": "미장 CNN 공탐",
-          "s4Basis": "미장 CNN 공포탐욕 24.6 (극단적 공포)",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 60)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "미장 CNN 공포탐욕 24.5 (극단적 공포)",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 57)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
               "name": "200일선",
               "max": 35,
-              "value": 17
+              "value": 18
             },
             {
               "key": "s2",
               "name": "고점할인·RSI",
               "max": 30,
-              "value": 7
+              "value": 9
             },
             {
               "key": "s3",
               "name": "1년 박스",
               "max": 20,
-              "value": 9
+              "value": 10
             },
             {
               "key": "s4",
@@ -441,24 +441,24 @@
         {
           "ticker": "VNQ",
           "name": "미국 부동산 리츠",
-          "price": "$95.1",
-          "chg1d": 0.7,
-          "chg1w": -1.6,
+          "price": "$94.9",
+          "chg1d": 0.5,
+          "chg1w": -1.8,
           "asof": "2026-12-11",
-          "maDiff": 1.1,
-          "mddPct": 4.97,
-          "rsi": 62.5,
-          "boxPos": 0.662,
-          "ret1y": 10.7,
-          "ret5y": 7.2,
-          "score": 38,
+          "maDiff": 0.84,
+          "mddPct": 5.22,
+          "rsi": 61.6,
+          "boxPos": 0.645,
+          "ret1y": 10.4,
+          "ret5y": 6.9,
+          "score": 40,
           "s1": 16,
-          "s2": 4,
+          "s2": 6,
           "s3": 7,
           "s4": 11,
           "s4Label": "미장 CNN 공탐",
-          "s4Basis": "미장 CNN 공포탐욕 24.6 (극단적 공포)",
-          "comment": "200일 평균선 대비 +1.1% — 추세가 살아 있는 구간입니다. 정기 적립은 그대로 두고, 추가 매수만 나눠서 하세요.",
+          "s4Basis": "미장 CNN 공포탐욕 24.5 (극단적 공포)",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 62)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -470,7 +470,7 @@
               "key": "s2",
               "name": "고점할인·RSI",
               "max": 30,
-              "value": 4
+              "value": 6
             },
             {
               "key": "s3",
@@ -552,24 +552,24 @@
         {
           "ticker": "USO",
           "name": "WTI 원유 ETF",
-          "price": "$127.4",
-          "chg1d": -6.5,
-          "chg1w": -8.1,
+          "price": "$128.9",
+          "chg1d": -5.5,
+          "chg1w": -7.0,
           "asof": "2026-12-11",
-          "maDiff": -4.42,
-          "mddPct": 24.84,
-          "rsi": 36.4,
-          "boxPos": 0.593,
-          "ret1y": 80.6,
-          "ret5y": 165.4,
-          "score": 56,
+          "maDiff": -3.33,
+          "mddPct": 23.98,
+          "rsi": 37.6,
+          "boxPos": 0.607,
+          "ret1y": 82.7,
+          "ret5y": 168.5,
+          "score": 57,
           "s1": 19,
           "s2": 22,
           "s3": 8,
-          "s4": 7,
+          "s4": 8,
           "s4Label": "원유 변동성(OVX)",
-          "s4Basis": "CBOE 원유 변동성 OVX 36.7",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 36)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "CBOE 원유 변동성 OVX 40.0",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 38)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -593,7 +593,7 @@
               "key": "s4",
               "name": "공포심리",
               "max": 15,
-              "value": 7
+              "value": 8
             }
           ],
           "trap": false,
@@ -604,24 +604,24 @@
         {
           "ticker": "CPER",
           "name": "구리 ETF (닥터코퍼)",
-          "price": "$32.3",
-          "chg1d": -1.5,
-          "chg1w": -3.8,
+          "price": "$32.5",
+          "chg1d": -0.8,
+          "chg1w": -3.2,
           "asof": "2026-12-11",
-          "maDiff": -14.49,
-          "mddPct": 22.13,
-          "rsi": 45.2,
-          "boxPos": 0.0,
-          "ret1y": -2.4,
-          "ret5y": 23.7,
-          "score": 70,
+          "maDiff": -13.88,
+          "mddPct": 21.58,
+          "rsi": 46.8,
+          "boxPos": 0.015,
+          "ret1y": -1.8,
+          "ret5y": 24.6,
+          "score": 71,
           "s1": 25,
           "s2": 18,
           "s3": 20,
-          "s4": 7,
+          "s4": 8,
           "s4Label": "원유 변동성(OVX)",
-          "s4Basis": "CBOE 원유 변동성 OVX 36.7",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 45)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "CBOE 원유 변동성 OVX 40.0",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 47)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -645,7 +645,7 @@
               "key": "s4",
               "name": "공포심리",
               "max": 15,
-              "value": 7
+              "value": 8
             }
           ],
           "trap": false,
@@ -663,24 +663,24 @@
         {
           "ticker": "SCHD",
           "name": "미국 배당다우존스",
-          "price": "$34.2",
-          "chg1d": -0.6,
-          "chg1w": -3.6,
+          "price": "$34.0",
+          "chg1d": -1.0,
+          "chg1w": -4.0,
           "asof": "2026-12-11",
-          "maDiff": 5.13,
-          "mddPct": 4.93,
-          "rsi": 56.1,
-          "boxPos": 0.811,
-          "ret1y": 27.9,
-          "ret5y": 60.7,
-          "score": 32,
+          "maDiff": 4.71,
+          "mddPct": 5.3,
+          "rsi": 54.3,
+          "boxPos": 0.797,
+          "ret1y": 27.4,
+          "ret5y": 60.0,
+          "score": 34,
           "s1": 11,
-          "s2": 6,
+          "s2": 8,
           "s3": 4,
           "s4": 11,
           "s4Label": "미장 CNN 공탐",
-          "s4Basis": "미장 CNN 공포탐욕 24.6 (극단적 공포)",
-          "comment": "200일 평균선 대비 +5.1% — 추세가 살아 있는 구간입니다. 정기 적립은 그대로 두고, 추가 매수만 나눠서 하세요.",
+          "s4Basis": "미장 CNN 공포탐욕 24.5 (극단적 공포)",
+          "comment": "200일 평균선 대비 +4.7% — 추세가 살아 있는 구간입니다. 정기 적립은 그대로 두고, 추가 매수만 나눠서 하세요.",
           "axes": [
             {
               "key": "s1",
@@ -692,7 +692,7 @@
               "key": "s2",
               "name": "고점할인·RSI",
               "max": 30,
-              "value": 6
+              "value": 8
             },
             {
               "key": "s3",
@@ -715,36 +715,36 @@
         {
           "ticker": "SOXX",
           "name": "미국 반도체 ETF",
-          "price": "$128.9",
-          "chg1d": 0.1,
-          "chg1w": -6.3,
+          "price": "$133.8",
+          "chg1d": 3.9,
+          "chg1w": -2.8,
           "asof": "2026-12-11",
-          "maDiff": -20.44,
-          "mddPct": 40.91,
-          "rsi": 53.3,
-          "boxPos": 0.276,
-          "ret1y": 22.7,
-          "ret5y": 129.8,
-          "score": 73,
-          "s1": 28,
-          "s2": 20,
+          "maDiff": -17.47,
+          "mddPct": 38.7,
+          "rsi": 55.8,
+          "boxPos": 0.315,
+          "ret1y": 27.3,
+          "ret5y": 138.4,
+          "score": 71,
+          "s1": 27,
+          "s2": 19,
           "s3": 14,
           "s4": 11,
           "s4Label": "미장 CNN 공탐",
-          "s4Basis": "미장 CNN 공포탐욕 24.6 (극단적 공포)",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 53)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "미장 CNN 공포탐욕 24.5 (극단적 공포)",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 56)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
               "name": "200일선",
               "max": 35,
-              "value": 28
+              "value": 27
             },
             {
               "key": "s2",
               "name": "고점할인·RSI",
               "max": 30,
-              "value": 20
+              "value": 19
             },
             {
               "key": "s3",
@@ -776,7 +776,8 @@
           "rsi": 57.8,
           "boxPos": 0.209,
           "ret1y": 29.2,
-          "ret5y": 68.4,
+          "ret5y": null,
+          "source": "naver",
           "score": 79,
           "s1": 29,
           "s2": 19,
@@ -819,24 +820,24 @@
         {
           "ticker": "SPY",
           "name": "미국 S&P 500",
-          "price": "$702.2",
-          "chg1d": -0.2,
-          "chg1w": -3.6,
+          "price": "$705.3",
+          "chg1d": 0.3,
+          "chg1w": -3.1,
           "asof": "2026-12-11",
-          "maDiff": -4.24,
-          "mddPct": 9.87,
-          "rsi": 55.9,
-          "boxPos": 0.488,
-          "ret1y": 3.2,
-          "ret5y": 65.6,
+          "maDiff": -3.81,
+          "mddPct": 9.47,
+          "rsi": 57.3,
+          "boxPos": 0.509,
+          "ret1y": 3.7,
+          "ret5y": 66.3,
           "score": 49,
           "s1": 19,
           "s2": 9,
           "s3": 10,
           "s4": 11,
           "s4Label": "미장 CNN 공탐",
-          "s4Basis": "미장 CNN 공포탐욕 24.6 (극단적 공포)",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 56)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "미장 CNN 공포탐욕 24.5 (극단적 공포)",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 57)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -871,24 +872,24 @@
         {
           "ticker": "QQQ",
           "name": "미국 나스닥 100",
-          "price": "$632.2",
-          "chg1d": -0.1,
-          "chg1w": -3.4,
+          "price": "$640.6",
+          "chg1d": 1.3,
+          "chg1w": -2.1,
           "asof": "2026-12-11",
-          "maDiff": -7.74,
-          "mddPct": 16.78,
-          "rsi": 57.2,
-          "boxPos": 0.371,
-          "ret1y": 1.2,
-          "ret5y": 70.0,
-          "score": 57,
+          "maDiff": -6.52,
+          "mddPct": 15.68,
+          "rsi": 59.3,
+          "boxPos": 0.412,
+          "ret1y": 2.5,
+          "ret5y": 72.3,
+          "score": 55,
           "s1": 21,
-          "s2": 12,
-          "s3": 13,
+          "s2": 11,
+          "s3": 12,
           "s4": 11,
           "s4Label": "미장 CNN 공탐",
-          "s4Basis": "미장 CNN 공포탐욕 24.6 (극단적 공포)",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 57)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "미장 CNN 공포탐욕 24.5 (극단적 공포)",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 59)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -900,13 +901,13 @@
               "key": "s2",
               "name": "고점할인·RSI",
               "max": 30,
-              "value": 12
+              "value": 11
             },
             {
               "key": "s3",
               "name": "1년 박스",
               "max": 20,
-              "value": 13
+              "value": 12
             },
             {
               "key": "s4",
@@ -930,9 +931,9 @@
         {
           "ticker": "ETH",
           "name": "이더리움 (Ethereum)",
-          "price": "$1,414",
-          "chg1d": -2.3,
-          "chg1w": 6.5,
+          "price": "$1,445",
+          "chg1d": -0.2,
+          "chg1w": 8.8,
           "asof": "2026-12-10",
           "maDiff": -29.88,
           "mddPct": 56.84,
@@ -942,7 +943,7 @@
           "ret5y": -64.5,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-11T23:59:38+09:00",
+          "priceAsOf": "2026-12-12T08:09:48+09:00",
           "halvingMonths": 31.7,
           "mvrvFallback": false,
           "s4Label": "1년 수익률",
@@ -985,9 +986,9 @@
         {
           "ticker": "BTC",
           "name": "비트코인 (Bitcoin)",
-          "price": "$45,676",
-          "chg1d": -2.6,
-          "chg1w": 6.2,
+          "price": "$46,804",
+          "chg1d": -0.2,
+          "chg1w": 8.8,
           "asof": "2026-12-10",
           "maDiff": -33.16,
           "mddPct": 51.64,
@@ -997,7 +998,7 @@
           "ret5y": -5.0,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-11T23:59:38+09:00",
+          "priceAsOf": "2026-12-12T08:09:48+09:00",
           "halvingMonths": 31.7,
           "mvrvFallback": false,
           "s4Basis": "가격 위치 — 고점 대비 -51.6% · 박스권 0.07",
@@ -1040,9 +1041,9 @@
         {
           "ticker": "SOL",
           "name": "솔라나 (Solana)",
-          "price": "$56.0",
-          "chg1d": -3.2,
-          "chg1w": -0.9,
+          "price": "$57.2",
+          "chg1d": -1.3,
+          "chg1w": 1.1,
           "asof": "2026-12-10",
           "maDiff": -32.92,
           "mddPct": 60.56,
@@ -1052,7 +1053,7 @@
           "ret5y": -66.3,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-11T23:59:38+09:00",
+          "priceAsOf": "2026-12-12T08:09:48+09:00",
           "halvingMonths": 31.7,
           "mvrvFallback": false,
           "s4Label": "1년 수익률",
@@ -1102,9 +1103,9 @@
       "left": "금",
       "right": "은",
       "winnerSide": "right",
-      "winner": "은 89% 우세",
-      "pct": 89,
-      "desc": "은 쪽이 금보다 상대적으로 많이 눌려 있어요 (금/은 87.5배)"
+      "winner": "은 88% 우세",
+      "pct": 88,
+      "desc": "은 쪽이 금보다 상대적으로 많이 눌려 있어요 (금/은 86.7배)"
     },
     {
       "title": "국장 vs 미장",
@@ -1113,7 +1114,7 @@
       "winnerSide": "left",
       "winner": "코스피 95% 우세",
       "pct": 95,
-      "desc": "코스피 쪽이 더 눌려 있어요 (1년 고점(6/22) 대비 -44.4% vs 나스닥 고점(10/6) 대비 -16.8%)"
+      "desc": "코스피 쪽이 더 눌려 있어요 (1년 고점(6/22) 대비 -44.4% vs 나스닥 고점(10/6) 대비 -15.7%)"
     },
     {
       "title": "이더 vs 비트",
@@ -1122,25 +1123,25 @@
       "winnerSide": "left",
       "winner": "이더 84% 우세",
       "pct": 84,
-      "desc": "이더 쪽이 비트보다 상대적으로 싸요 (ETH/BTC 0.0310)"
+      "desc": "이더 쪽이 비트보다 상대적으로 싸요 (ETH/BTC 0.0309)"
     },
     {
       "title": "장기채 vs 단기채",
       "left": "장기채",
       "right": "단기채",
       "winnerSide": "left",
-      "winner": "장기채 70% 우세",
-      "pct": 70,
-      "desc": "장기채가 더 눌려 있어 반등 여지가 커요 (TLT/SGOV 0.82)"
+      "winner": "장기채 72% 우세",
+      "pct": 72,
+      "desc": "장기채가 더 눌려 있어 반등 여지가 커요 (TLT/SGOV 0.81)"
     },
     {
       "title": "성장주 vs 배당주",
       "left": "성장주",
       "right": "배당주",
       "winnerSide": "right",
-      "winner": "배당주 72% 우세",
-      "pct": 72,
-      "desc": "배당주 쪽이 성장주보다 상대적으로 싸요 (QQQ/SCHD 18.5)"
+      "winner": "배당주 75% 우세",
+      "pct": 75,
+      "desc": "배당주 쪽이 성장주보다 상대적으로 싸요 (QQQ/SCHD 18.8)"
     },
     {
       "title": "구리 vs 금",
@@ -1154,13 +1155,13 @@
   ],
   "market": {
     "kimchi": {
-      "premium": 2.39,
-      "upbitKrw": 62004000,
-      "overseasUsd": 45685.22,
+      "premium": 2.38,
+      "upbitKrw": 63501000,
+      "overseasUsd": 46790.96,
       "usdKrw": 1325.55,
       "usdSource": "Coinbase",
       "fxSource": "open.er-api.com",
-      "asof": "2026-12-11 23:59",
+      "asof": "2026-12-12 08:09",
       "stale": false,
       "staleReason": null
     },
@@ -1172,10 +1173,10 @@
       "stale": false
     },
     "usFng": {
-      "value": 24.6,
+      "value": 24.5,
       "label": "extreme fear",
       "labelKo": "극단적 공포",
-      "timestamp": "2026-12-11T14:56:17+00:00",
+      "timestamp": "2026-12-11T22:53:24+00:00",
       "previousClose": 24.1,
       "previous1Week": 33.7,
       "previous1Month": 35.9,
@@ -1184,28 +1185,28 @@
         {
           "key": "market_momentum_sp500",
           "name": "S&P500 모멘텀",
-          "score": 2.0,
+          "score": 2.4,
           "rating": "extreme fear",
           "labelKo": "극단적 공포"
         },
         {
           "key": "stock_price_strength",
           "name": "주가 강도(52주 신고가)",
-          "score": 33.2,
+          "score": 32.2,
           "rating": "fear",
           "labelKo": "공포"
         },
         {
           "key": "stock_price_breadth",
           "name": "시장 폭(상승 종목)",
-          "score": 54.8,
+          "score": 53.4,
           "rating": "neutral",
           "labelKo": "중립"
         },
         {
           "key": "put_call_options",
           "name": "풋/콜 옵션",
-          "score": 20.8,
+          "score": 17.4,
           "rating": "extreme fear",
           "labelKo": "극단적 공포"
         },
@@ -1219,74 +1220,75 @@
         {
           "key": "junk_bond_demand",
           "name": "정크본드 수요",
-          "score": 5.4,
+          "score": 9.6,
           "rating": "extreme fear",
           "labelKo": "극단적 공포"
         },
         {
           "key": "safe_haven_demand",
           "name": "안전자산 선호",
-          "score": 5.4,
+          "score": 6.2,
           "rating": "extreme fear",
           "labelKo": "극단적 공포"
         }
       ],
       "putCall": {
-        "value": 0.86,
-        "score": 20.8,
+        "value": 0.87,
+        "score": 17.4,
         "rating": "extreme fear",
         "labelKo": "극단적 공포"
       },
       "source": "CNN Fear & Greed"
     },
     "vix": {
-      "value": 26.23,
-      "chg1d": 26.53,
-      "chg1w": 42.09,
-      "asof": "2026-12-10",
+      "value": 23.25,
+      "chg1d": -11.36,
+      "chg1w": 7.29,
+      "asof": "2026-12-11",
       "closeConfirmed": true,
-      "labelKo": "공포"
+      "labelKo": "긴장"
     },
     "move": {
-      "value": 86.09,
-      "chg1d": -2.99,
-      "chg1w": -7.15,
-      "asof": "2026-12-10",
+      "value": 87.59,
+      "chg1d": 1.75,
+      "chg1w": -3.14,
+      "asof": "2026-12-11",
       "closeConfirmed": true,
       "labelKo": "보통"
     },
     "gvz": {
-      "value": 30.9,
-      "chg1d": 3.24,
-      "chg1w": 5.89,
-      "asof": "2026-12-10",
+      "value": 29.47,
+      "chg1d": -4.63,
+      "chg1w": -2.61,
+      "asof": "2026-12-11",
       "closeConfirmed": true,
       "labelKo": "공포"
     },
     "ovx": {
-      "value": 36.71,
-      "chg1d": -0.89,
-      "chg1w": -12.09,
-      "asof": "2026-12-10",
+      "value": 40.02,
+      "chg1d": 9.02,
+      "chg1w": -3.45,
+      "asof": "2026-12-11",
       "closeConfirmed": true,
-      "labelKo": "보통"
+      "labelKo": "긴장"
     },
     "kospiVol": {
       "value": 60.46,
       "chg1d": -5.36,
       "kospi": 5064.32,
       "asof": "2026-12-11",
+      "source": "naver",
       "labelKo": "공포"
     },
     "fxVol": {
       "USD/KRW": {
-        "value": 6.68,
-        "chg1d": 0.77,
+        "value": 6.44,
+        "chg1d": 0.6,
         "asof": "2026-12-11"
       },
       "JPY/KRW": {
-        "value": 7.71,
-        "chg1d": 0.36,
+        "value": 7.58,
+        "chg1d": 0.15,
         "asof": "2026-12-11"
       }
     }
@@ -1438,7 +1440,7 @@
     "sum7": -292.6,
     "partial": false,
     "partialTickers": [],
-    "fetchedAt": "2026-12-11T23:59:43+09:00",
+    "fetchedAt": "2026-12-12T08:09:52+09:00",
     "stale": false,
     "staleReason": null
   },
@@ -1603,7 +1605,7 @@
         "sum7": -292.6,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T23:59:43+09:00",
+        "fetchedAt": "2026-12-12T08:09:52+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1740,7 +1742,7 @@
         "sum7": -252.2,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T23:59:43+09:00",
+        "fetchedAt": "2026-12-12T08:09:53+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1863,7 +1865,7 @@
         "sum7": -14.6,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T23:59:44+09:00",
+        "fetchedAt": "2026-12-12T08:09:54+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1942,7 +1944,7 @@
         "sum7": -4822.5,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T23:59:45+09:00",
+        "fetchedAt": "2026-12-12T08:09:54+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 703.61,
@@ -1956,16 +1958,12 @@
         "nameEn": "SPDR Gold Shares",
         "kind": "metals",
         "unitLabel": "SPDR 금(GLD) · 발행주식수 × NAV",
-        "asof": "2026-12-10",
+        "asof": "2026-12-11",
         "unit": "$M",
         "source": "State Street SPDR",
         "sourceUrl": "https://www.ssga.com/us/en/intermediary/etfs/spdr-gold-shares-gld",
         "mainTickers": [],
         "days": [
-          {
-            "date": "2026-11-24",
-            "total": -464.8
-          },
           {
             "date": "2026-11-25",
             "total": 63.5
@@ -2009,28 +2007,32 @@
           {
             "date": "2026-12-10",
             "total": 0.0
+          },
+          {
+            "date": "2026-12-11",
+            "total": -67.6
           }
         ],
         "latest": {
-          "date": "2026-12-10",
-          "total": 0.0,
+          "date": "2026-12-11",
+          "total": -67.6,
           "main": {},
           "others": null
         },
         "streak": {
-          "dir": "flat",
-          "days": 0
+          "dir": "out",
+          "days": 1
         },
-        "sum5": 205.0,
-        "sum7": 348.9,
+        "sum5": -67.4,
+        "sum7": 482.3,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T23:59:45+09:00",
+        "fetchedAt": "2026-12-12T08:09:55+09:00",
         "stale": false,
         "staleReason": null,
-        "nav": 342.9,
-        "shares": 362900000,
-        "aum": 124437.7,
+        "nav": 338.15,
+        "shares": 362700000,
+        "aum": 122647.7,
         "splitGuard": false
       },
       "SPTL": {
@@ -2108,7 +2110,7 @@
         "sum7": -75.6,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T23:59:46+09:00",
+        "fetchedAt": "2026-12-12T08:09:55+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 24.91,
@@ -2191,7 +2193,7 @@
         "sum7": -10.0,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T23:59:47+09:00",
+        "fetchedAt": "2026-12-12T08:09:56+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 392.17,
@@ -2274,7 +2276,7 @@
         "sum7": 16.4,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T23:59:47+09:00",
+        "fetchedAt": "2026-12-12T08:09:56+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 159.15,
@@ -2357,7 +2359,7 @@
         "sum7": -16.7,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T23:59:48+09:00",
+        "fetchedAt": "2026-12-12T08:09:57+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 84.58,
@@ -2440,7 +2442,7 @@
         "sum7": 512.3,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T23:59:49+09:00",
+        "fetchedAt": "2026-12-12T08:09:57+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 61.79,
@@ -2454,12 +2456,12 @@
     "date": "2026-12-10",
     "value": -0.14094,
     "btcCloseUsd": 46872.81,
-    "asOfBlock": 979630,
+    "asOfBlock": 979681,
     "source": "Explore21",
     "chartUrl": "https://charts.explore21.com/bitcoin-mvrv-z-score",
     "license": "CC BY 4.0",
     "attribution": "Data: Explore21 (https://charts.explore21.com/bitcoin-mvrv-z-score), CC BY 4.0",
-    "fetchedAt": "2026-12-11T23:59:37+09:00",
+    "fetchedAt": "2026-12-12T08:09:45+09:00",
     "stale": false,
     "staleReason": null
   },
