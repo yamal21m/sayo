@@ -179,12 +179,14 @@ function renderLoadError() {
 }
 
 function getSignalInfo(score, it) {
-  if (score >= GREEN_MIN) return { label: "지금 사요", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", textCls: "text-emerald-400" };
-  if (score >= 40) return { label: "나눠 사요", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", textCls: "text-amber-400" };
+  // tone 은 신호등 색 이름입니다 — 카드 램프·액센트 바·서랍 행이 모두 이 값을 씁니다.
+  if (score >= GREEN_MIN) return { label: "지금 사요", tone: "green", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", textCls: "text-emerald-400" };
+  if (score >= 40) return { label: "나눠 사요", tone: "amber", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", textCls: "text-amber-400" };
   // 같은 빨강이라도 크립토는 의미가 다릅니다(§3): 기존 역발상 산식에서 초록불이 더 위험했습니다.
   const cryptoRed = isRoundTheClock(it);
   return {
     label: cryptoRed ? "고점권 · 신규 자제" : "적립은 계속",
+    tone: "rose",
     cls: "bg-rose-500/20 text-rose-300 border-rose-500/40",
     textCls: "text-rose-400"
   };
@@ -426,10 +428,13 @@ function renderCategories() {
       : 0;
     const sig = getSignalInfo(avgScore, { catId: cat.id });
     const greens = cat.items.filter(i => i.score >= GREEN_MIN).length;
-    const tone = avgScore >= GREEN_MIN ? 'green' : (avgScore >= 40 ? 'amber' : 'rose');
+    const tone = sig.tone;
     html += `
-      <button type="button" data-cat-id="${escAttr(cat.id)}" class="cat-card${selectedCatId === cat.id ? ' is-open' : ''}">
-        <span class="cat-name">${esc(cat.name)}${greensOnly ? `<span class="cat-greens" title="이 카테고리의 ${GREEN_MIN}점 이상(지금 사요) 종목 ${greens}개">${greens}</span>` : ''}</span>
+      <button type="button" data-cat-id="${escAttr(cat.id)}" data-tone="${tone}" class="cat-card is-${tone}${selectedCatId === cat.id ? ' is-open' : ''}" aria-label="${escAttr(cat.name)} 평균 ${avgScore}점 · ${escAttr(sig.label)}">
+        <span class="cat-top">
+          <span class="cat-name">${esc(cat.name)}${greensOnly ? `<span class="cat-greens" title="이 카테고리의 ${GREEN_MIN}점 이상(지금 사요) 종목 ${greens}개">${greens}</span>` : ''}</span>
+          <span class="cat-lamp" data-tone="${tone}" aria-hidden="true"><i></i><i></i><i></i></span>
+        </span>
         <span class="cat-score-row"><span class="cat-score" data-roll data-cat="${cat.id}" data-score="${avgScore}">0</span><span class="cat-unit">점</span></span>
         <span class="cat-signal is-${tone}"><i class="dot" aria-hidden="true"></i>${sig.label}</span>
       </button>
@@ -597,7 +602,7 @@ function drawerItemsHtml(items, withRank) {
     const chgColor = chg < 0 ? 'text-sky-400' : (chg > 0 ? 'text-rose-400' : 'text-slate-400');
     const rank = withRank ? `<span class="text-[10px] font-bold text-slate-500 mr-1">${idx + 1}.</span>` : '';
     html += `
-      <button type="button" data-ticker="${escAttr(it.ticker)}" class="w-full text-left cursor-pointer bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 transition">
+      <button type="button" data-ticker="${escAttr(it.ticker)}" data-tone="${sig.tone}" class="w-full text-left cursor-pointer bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 transition">
         <div class="min-w-0 sm:flex-1">
           <div class="flex flex-wrap items-center" style="gap:4px 6px">${rank}<span class="font-extrabold text-white text-sm">${esc(it.ticker)}</span><span class="text-xs text-slate-400">${esc(it.name)}</span>${it.trap ? '<span class="trap-chip text-[10px] font-bold text-amber-300 bg-amber-500/15 rounded-full px-1.5 py-0.5 whitespace-nowrap" title="장기 추세가 아래로 향하는 자산입니다. 과거 이 자산의 초록불은 다음 해 손실이었습니다(20년 백테스트).">⚠️ 추세 하락 · 신뢰도 낮음</span>' : ''}</div>
           <div class="text-[10px] text-slate-500 mt-0.5">${priceBasisLabel(it)}<span class="text-slate-600"> · </span>등락 ${currentPeriod}</div>
@@ -606,7 +611,7 @@ function drawerItemsHtml(items, withRank) {
           <span class="text-xs text-slate-300 whitespace-nowrap">${esc(it.price)}</span>
           <span class="text-xs font-bold ${chgColor} whitespace-nowrap">${esc(pct1(chg))}<span class="ml-1 text-[9px] font-extrabold px-1 py-0.5 rounded bg-slate-800 text-slate-400 align-middle">${currentPeriod}</span></span>
           <span class="text-sm font-extrabold ${sig.textCls} whitespace-nowrap">${esc(it.score)}점</span>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full border whitespace-nowrap ${sig.cls}">${sig.label}</span>
+          <span class="sig-label text-xs font-bold px-2.5 py-1 rounded-full border whitespace-nowrap ${sig.cls}">${sig.label}</span>
         </div>
       </button>
     `;
@@ -1170,8 +1175,10 @@ function renderModal(ticker) {
     + `\n<span class="block text-slate-500">${esc(priceBasisLabel(it))} · 점수는 100점 만점 매수 매력도</span>`;
   document.getElementById('modal-score').className = `text-2xl font-extrabold ${sig.textCls}`;
   rollNumber(document.getElementById('modal-score'), it.score, { format: v => Math.round(v) + '점' });
-  document.getElementById('modal-signal').textContent = sig.label;
-  document.getElementById('modal-signal').className = `text-xs font-extrabold px-3 py-1 rounded-full border ${sig.cls}`;
+  const modalSig = document.getElementById('modal-signal');
+  modalSig.textContent = sig.label;
+  modalSig.dataset.tone = sig.tone;
+  modalSig.className = `text-xs font-extrabold px-3 py-1 rounded-full border ${sig.cls}`;
   document.getElementById('modal-badge-box').className = `p-3 rounded-xl border flex items-center justify-between bg-slate-950 border-slate-800`;
   document.getElementById('modal-comment').textContent = it.comment;
 

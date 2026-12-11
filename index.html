@@ -948,32 +948,66 @@
     .legend-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
       margin-bottom: 14px; font-size: 10.5px; font-weight: 500; color: var(--tx-3); }
     .legend-line .lg { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-line .dot { width: 6px; height: 6px; }
     .dot { width: 5px; height: 5px; border-radius: 999px; display: inline-block; flex: none; }
-    .dot.is-green, .dot.is-buy { background: var(--g); }
-    .dot.is-amber, .dot.is-hold { background: var(--a); }
-    .dot.is-rose, .dot.is-sell { background: var(--r); }
+    .dot.is-green, .dot.is-buy { background: var(--g); box-shadow: 0 0 6px rgba(52, 211, 153, .6); }
+    .dot.is-amber, .dot.is-hold { background: var(--a); box-shadow: 0 0 6px rgba(231, 180, 80, .55); }
+    .dot.is-rose, .dot.is-sell { background: var(--r); box-shadow: 0 0 6px rgba(242, 112, 138, .55); }
 
-    /* ── 6대 자산 카드: 제목 · 숫자 · 상태 한 줄씩 ── */
+    /* ── 6대 자산 카드: 신호등 램프 · 액센트 바가 한눈에 읽히게 (표면은 모던 미니멀 다크 그대로) ── */
     .cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (min-width: 640px) { .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
-    .cat-card { display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    .cat-card { --tone-rgb: 148, 163, 184; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
       min-height: 120px; padding: 16px; text-align: left; border-radius: 16px;
-      background: var(--sf-1); border: 1px solid var(--sf-line); color: inherit;
+      background-color: var(--sf-1);
+      background-image: radial-gradient(122% 88% at 50% -14%, rgba(var(--tone-rgb), .085), transparent 58%);
+      border: 1px solid rgba(var(--tone-rgb), .2); color: inherit;
       transition: background-color .16s ease, border-color .16s ease; }
-    .cat-card:hover { background: var(--sf-2); border-color: var(--sf-line-2); }
-    .cat-card.is-open { border-color: rgba(126, 147, 255, .5); }
+    /* 신호등 컬러 액센트 바 (카드 상단 3px, 양끝은 부드럽게) */
+    .cat-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg,
+        rgba(var(--tone-rgb), 0) 0%,
+        rgba(var(--tone-rgb), .95) 16%,
+        rgba(var(--tone-rgb), .95) 84%,
+        rgba(var(--tone-rgb), 0) 100%);
+      box-shadow: 0 1px 14px rgba(var(--tone-rgb), .55); pointer-events: none; }
+    .cat-card.is-green { --tone-rgb: 52, 211, 153;
+      background-image: radial-gradient(125% 95% at 50% -14%, rgba(52, 211, 153, .16), transparent 62%);
+      border-color: rgba(52, 211, 153, .26); }
+    .cat-card.is-amber { --tone-rgb: 231, 180, 80; }
+    .cat-card.is-rose  { --tone-rgb: 242, 112, 138; }
+    .cat-card:hover { background-color: var(--sf-2); border-color: rgba(var(--tone-rgb), .4); }
+    .cat-card.is-open { border-color: rgba(126, 147, 255, .55); }
     .cat-card:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
-    .cat-name { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--tx-2); }
-    .cat-greens { font-size: 10px; font-weight: 600; color: var(--g); }
+    .cat-card.is-skeleton { background-image: none; border-color: var(--sf-line); }
+    .cat-card.is-skeleton::before { display: none; }
+    .cat-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .cat-name { display: flex; align-items: center; gap: 6px; min-width: 0;
+      padding-top: 1px; font-size: 12px; font-weight: 500; color: var(--tx-2); }
+    .cat-greens { font-size: 10px; font-weight: 700; color: var(--g); }
+    /* 3구 미니 신호등 — 켜진 불만 색·글로우, 나머지 두 구는 딤 */
+    .cat-lamp { flex: none; display: inline-flex; align-items: center; gap: 3px;
+      padding: 3px 4px; border-radius: 999px;
+      background: rgba(4, 6, 10, .72); border: 1px solid rgba(255, 255, 255, .07);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, .7); }
+    .cat-lamp i { display: block; width: 5px; height: 5px; border-radius: 999px;
+      background: #343b46; opacity: .6; }
+    .cat-card.is-rose  .cat-lamp i:nth-child(1),
+    .cat-card.is-amber .cat-lamp i:nth-child(2),
+    .cat-card.is-green .cat-lamp i:nth-child(3) {
+      background: rgb(var(--tone-rgb)); opacity: 1;
+      box-shadow: 0 0 5px rgba(var(--tone-rgb), .95), 0 0 11px rgba(var(--tone-rgb), .5); }
     .cat-score-row { display: flex; align-items: baseline; gap: 3px; }
     .cat-score { font-size: 30px; font-weight: 700; line-height: 1; color: #f4f7fc;
       letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
     .cat-unit { font-size: 11px; font-weight: 500; color: var(--tx-3); }
-    .cat-signal { display: inline-flex; align-items: center; gap: 5px;
-      font-size: 11px; font-weight: 500; color: var(--tx-3); }
-    .cat-signal.is-green { color: var(--g); }
-    .cat-signal.is-amber { color: var(--a); }
-    .cat-signal.is-rose { color: var(--r); }
+    .cat-signal { display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 700; letter-spacing: -.01em; color: var(--tx-3); }
+    .cat-signal .dot { width: 6px; height: 6px; box-shadow: 0 0 7px currentColor; }
+    .cat-signal.is-green { color: #4ade80; }
+    .cat-signal.is-amber { color: #fbbf24; }
+    .cat-signal.is-rose { color: #fb7185; }
     .cat-empty { grid-column: 1 / -1; padding: 28px 20px; text-align: center;
       border: 1px dashed var(--sf-line-2); border-radius: 16px; font-size: 12px; color: var(--tx-3); }
     .cat-empty-title { font-size: 12.5px; font-weight: 600; color: var(--tx-2); }
@@ -997,15 +1031,26 @@
     #drawer-title { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
     #drawer-note { font-size: 11px; color: var(--tx-3); }
     #drawer-section .bg-slate-900, #drawer-section .bg-slate-950\/60 { background: var(--sf-2) !important; }
-    /* 서랍 종목 행도 카드 대신 헤어라인 행으로 */
+    /* 서랍 종목 행도 카드 대신 헤어라인 행으로 — 왼쪽에 신호등 램프 레일 */
     #drawer-list { display: flex; flex-direction: column; gap: 0 !important; }
-    #drawer-list > button { background: none !important; border: 0 !important;
-      border-radius: 0 !important; padding: 14px 2px !important; box-shadow: none !important; }
+    #drawer-list > button { position: relative; --tone-rgb: 148, 163, 184;
+      background: none !important; border: 0 !important;
+      border-radius: 0 !important; padding: 14px 2px 14px 12px !important; box-shadow: none !important; }
+    #drawer-list > button[data-tone="green"] { --tone-rgb: 52, 211, 153; }
+    #drawer-list > button[data-tone="amber"] { --tone-rgb: 231, 180, 80; }
+    #drawer-list > button[data-tone="rose"]  { --tone-rgb: 242, 112, 138; }
+    #drawer-list > button::before { content: ""; position: absolute; left: 0; top: 15px; bottom: 15px;
+      width: 2px; border-radius: 2px; background: rgba(var(--tone-rgb), .85);
+      box-shadow: 0 0 9px rgba(var(--tone-rgb), .55); pointer-events: none; }
     #drawer-list > button + button { box-shadow: inset 0 1px 0 rgba(148, 163, 184, .1) !important; }
     #drawer-list > button:hover { background: rgba(255, 255, 255, .03) !important; }
     #drawer-list span[class*="rounded-full"]:not(.trap-chip) {
       background: none !important; border: 0 !important; padding: 0 !important;
       font-size: 11px !important; font-weight: 600 !important; }
+    /* 세부 종목 상태 라벨 앞의 작은 신호등 불빛 */
+    #drawer-list .sig-label::before { content: ""; display: inline-block; width: 5px; height: 5px;
+      border-radius: 999px; margin-right: 5px; vertical-align: 1px;
+      background: currentColor; box-shadow: 0 0 6px currentColor; }
     #drawer-list .trap-chip { font-size: 10px !important; padding: 2px 6px !important; }
 
     /* ── 매매 체크 ── */
@@ -1034,6 +1079,17 @@
     .tc-input:focus, .tc-select:focus { border-color: rgba(126, 147, 255, .6); box-shadow: 0 0 0 3px rgba(126, 147, 255, .14); }
     .tc-action { border: 1px solid var(--sf-line-2); background: transparent;
       color: var(--tx-2); font-weight: 600; }
+    /* 매수·관망·매도 앞에 신호등 불빛 — 고르면 켜지고, 안 고르면 딤 */
+    .tc-action::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 999px;
+      background: currentColor; opacity: .45; box-shadow: none;
+      transition: opacity .16s ease, box-shadow .16s ease; }
+    .tc-action.is-buy::before { background: var(--g); }
+    .tc-action.is-hold::before { background: var(--a); }
+    .tc-action.is-sell::before { background: var(--r); }
+    .tc-action[aria-pressed="true"]::before { opacity: 1; }
+    .tc-action[aria-pressed="true"].is-buy::before { box-shadow: 0 0 9px rgba(52, 211, 153, .85); }
+    .tc-action[aria-pressed="true"].is-hold::before { box-shadow: 0 0 9px rgba(231, 180, 80, .85); }
+    .tc-action[aria-pressed="true"].is-sell::before { box-shadow: 0 0 9px rgba(242, 112, 138, .85); }
     .tc-action:hover { border-color: rgba(255, 255, 255, .2); color: #ffffff; background: rgba(255, 255, 255, .03); }
     .tc-action[aria-pressed="true"].is-buy { color: var(--g); background: rgba(52, 211, 153, .1);
       border-color: rgba(52, 211, 153, .45); box-shadow: none; }
@@ -1054,6 +1110,10 @@
     .tc-badge.is-buy { color: var(--g); }
     .tc-badge.is-hold { color: var(--a); }
     .tc-badge.is-sell { color: var(--r); }
+    .tc-badge.is-buy::before, .tc-badge.is-hold::before, .tc-badge.is-sell::before {
+      content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 999px;
+      margin-right: 5px; vertical-align: 1px; background: currentColor;
+      box-shadow: 0 0 6px currentColor; }
     .tc-time { font-size: 10.5px; font-weight: 500; color: var(--tx-3); }
     .tc-msg { font-size: 12.5px; line-height: 1.6; color: var(--tx-2); }
     .tc-refresh { border: 1px solid var(--sf-line-2); background: transparent; color: var(--tx-2); font-weight: 500; }
@@ -1199,6 +1259,9 @@
     #modal-badge-box { background: rgba(255, 255, 255, .02) !important; border: 1px solid var(--sf-line) !important; }
     #modal-signal { background: none !important; border: 0 !important; padding: 0 !important;
       font-size: 11.5px !important; font-weight: 600 !important; }
+    #modal-signal::before { content: ""; display: inline-block; width: 6px; height: 6px;
+      border-radius: 999px; margin-right: 6px; vertical-align: 1px;
+      background: currentColor; box-shadow: 0 0 7px currentColor; }
   </style>
 </head>
 <body class="min-h-screen">
