@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026.12.11 07:58 KST 업데이트",
-  "updatedAtTs": 1796943554493,
-  "updatedAtISO": "2026-12-11T07:59:14+09:00",
+  "updatedAt": "2026.12.11 09:14 KST 업데이트",
+  "updatedAtTs": 1796948071293,
+  "updatedAtISO": "2026-12-11T09:14:31+09:00",
   "categories": [
     {
       "id": "bonds",
@@ -115,24 +115,24 @@
         {
           "ticker": "JPY/KRW",
           "name": "엔화 환율 (100엔)",
-          "price": "821원",
-          "chg1d": 0.2,
-          "chg1w": -0.5,
-          "asof": "2026-12-10",
-          "maDiff": -8.65,
-          "mddPct": 15.29,
-          "rsi": 33.7,
-          "boxPos": 0.02,
-          "ret1y": -13.3,
-          "ret5y": -21.7,
-          "score": 68,
+          "price": "822원",
+          "chg1d": 0.5,
+          "chg1w": 0.5,
+          "asof": "2026-12-11",
+          "maDiff": -8.52,
+          "mddPct": 15.22,
+          "rsi": 19.6,
+          "boxPos": 0.028,
+          "ret1y": -12.1,
+          "ret5y": -21.3,
+          "score": 71,
           "s1": 22,
-          "s2": 19,
-          "s3": 20,
+          "s2": 23,
+          "s3": 19,
           "s4": 7,
           "s4Label": "환율 20일 변동성",
-          "s4Basis": "환율 20일 실현변동성 7.6%",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 34)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "환율 20일 실현변동성 7.8%",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 20)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -144,13 +144,13 @@
               "key": "s2",
               "name": "고점할인·RSI",
               "max": 30,
-              "value": 19
+              "value": 23
             },
             {
               "key": "s3",
               "name": "1년 박스",
               "max": 20,
-              "value": 20
+              "value": 19
             },
             {
               "key": "s4",
@@ -160,7 +160,7 @@
             }
           ],
           "trap": true,
-          "trapBasis": "5년 -21.7% · 200일선 -8.7% · 1년 -13.3%",
+          "trapBasis": "5년 -21.3% · 200일선 -8.5% · 1년 -12.1%",
           "halvingMonths": null,
           "mvrvFallback": false
         },
@@ -219,24 +219,24 @@
         {
           "ticker": "USD/KRW",
           "name": "달러 환율",
-          "price": "1,330원",
-          "chg1d": 1.0,
-          "chg1w": 0.4,
-          "asof": "2026-12-10",
-          "maDiff": -7.04,
-          "mddPct": 14.43,
-          "rsi": 46.9,
-          "boxPos": 0.076,
-          "ret1y": -9.8,
+          "price": "1,331원",
+          "chg1d": 1.1,
+          "chg1w": 1.1,
+          "asof": "2026-12-11",
+          "maDiff": -6.93,
+          "mddPct": 14.38,
+          "rsi": 39.6,
+          "boxPos": 0.079,
+          "ret1y": -9.7,
           "ret5y": 10.9,
-          "score": 59,
+          "score": 61,
           "s1": 21,
-          "s2": 14,
+          "s2": 16,
           "s3": 18,
           "s4": 6,
           "s4Label": "환율 20일 변동성",
-          "s4Basis": "환율 20일 실현변동성 7.1%",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 47)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "s4Basis": "환율 20일 실현변동성 7.2%",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 40)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -248,7 +248,7 @@
               "key": "s2",
               "name": "고점할인·RSI",
               "max": 30,
-              "value": 14
+              "value": 16
             },
             {
               "key": "s3",
@@ -931,9 +931,9 @@
         {
           "ticker": "ETH",
           "name": "이더리움 (Ethereum)",
-          "price": "$1,449",
-          "chg1d": -4.0,
-          "chg1w": 2.6,
+          "price": "$1,447",
+          "chg1d": -4.2,
+          "chg1w": 2.4,
           "asof": "2026-12-09",
           "maDiff": -27.01,
           "mddPct": 55.0,
@@ -943,7 +943,7 @@
           "ret5y": -61.4,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-11T07:59:01+09:00",
+          "priceAsOf": "2026-12-11T09:14:15+09:00",
           "halvingMonths": 31.6,
           "mvrvFallback": false,
           "s4Label": "1년 수익률",
@@ -986,9 +986,9 @@
         {
           "ticker": "BTC",
           "name": "비트코인 (Bitcoin)",
-          "price": "$46,973",
-          "chg1d": -6.8,
-          "chg1w": 3.6,
+          "price": "$46,817",
+          "chg1d": -7.1,
+          "chg1w": 3.2,
           "asof": "2026-12-09",
           "maDiff": -28.26,
           "mddPct": 47.98,
@@ -998,7 +998,7 @@
           "ret5y": 6.7,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-11T07:59:01+09:00",
+          "priceAsOf": "2026-12-11T09:14:15+09:00",
           "halvingMonths": 31.6,
           "mvrvFallback": false,
           "s4Basis": "가격 위치 — 고점 대비 -48.0% · 박스권 0.14",
@@ -1041,9 +1041,9 @@
         {
           "ticker": "SOL",
           "name": "솔라나 (Solana)",
-          "price": "$58.2",
-          "chg1d": -6.8,
-          "chg1w": 1.0,
+          "price": "$57.8",
+          "chg1d": -7.3,
+          "chg1w": 0.5,
           "asof": "2026-12-09",
           "maDiff": -27.81,
           "mddPct": 57.49,
@@ -1053,7 +1053,7 @@
           "ret5y": -62.9,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-11T07:59:01+09:00",
+          "priceAsOf": "2026-12-11T09:14:15+09:00",
           "halvingMonths": 31.6,
           "mvrvFallback": false,
           "s4Label": "1년 수익률",
@@ -1155,13 +1155,13 @@
   ],
   "market": {
     "kimchi": {
-      "premium": 3.13,
-      "upbitKrw": 63907000,
-      "overseasUsd": 46973.36,
-      "usdKrw": 1319.26,
+      "premium": 2.54,
+      "upbitKrw": 63637000,
+      "overseasUsd": 46817.36,
+      "usdKrw": 1325.55,
       "usdSource": "Coinbase",
       "fxSource": "open.er-api.com",
-      "asof": "2026-12-11 07:58",
+      "asof": "2026-12-11 09:14",
       "stale": false,
       "staleReason": null
     },
@@ -1169,14 +1169,14 @@
       "value": 5,
       "label": "Extreme Fear",
       "labelKo": "극단적 공포",
-      "asof": "2026-12-10",
+      "asof": "2026-12-11",
       "stale": false
     },
     "usFng": {
       "value": 24.1,
       "label": "extreme fear",
       "labelKo": "극단적 공포",
-      "timestamp": "2026-12-10T22:41:27+00:00",
+      "timestamp": "2026-12-10T23:56:34+00:00",
       "previousClose": 28.8,
       "previous1Week": 41.9,
       "previous1Month": 37.4,
@@ -1282,14 +1282,14 @@
     },
     "fxVol": {
       "USD/KRW": {
-        "value": 7.08,
-        "chg1d": 0.99,
-        "asof": "2026-12-10"
+        "value": 7.18,
+        "chg1d": 1.05,
+        "asof": "2026-12-11"
       },
       "JPY/KRW": {
-        "value": 7.61,
-        "chg1d": 0.2,
-        "asof": "2026-12-10"
+        "value": 7.85,
+        "chg1d": 0.52,
+        "asof": "2026-12-11"
       }
     }
   },
@@ -1299,7 +1299,7 @@
     "nameEn": "Bitcoin spot ETF",
     "kind": "crypto",
     "unitLabel": "현물 ETF 12종 합계 · 발행사별",
-    "asof": "2026-12-09",
+    "asof": "2026-12-10",
     "unit": "$M",
     "source": "Farside Investors",
     "sourceUrl": "https://farside.co.uk/btc/",
@@ -1311,15 +1311,6 @@
       "GBTC"
     ],
     "days": [
-      {
-        "date": "2026-11-23",
-        "total": -569.7,
-        "IBIT": -509.3,
-        "FBTC": 13.3,
-        "BITB": -12.6,
-        "ARKB": 0.0,
-        "GBTC": 0.0
-      },
       {
         "date": "2026-11-24",
         "total": -231.4,
@@ -1418,29 +1409,47 @@
         "BITB": -6.2,
         "ARKB": 0.0,
         "GBTC": 0.0
+      },
+      {
+        "date": "2026-12-10",
+        "total": -39.0,
+        "IBIT": null,
+        "FBTC": null,
+        "BITB": null,
+        "ARKB": 0.0,
+        "GBTC": -31.3
       }
     ],
     "latest": {
-      "date": "2026-12-09",
-      "total": 177.1,
+      "date": "2026-12-10",
+      "total": -39.0,
       "main": {
-        "IBIT": 60.9,
-        "FBTC": 130.1,
-        "BITB": -6.2,
+        "IBIT": null,
+        "FBTC": null,
+        "BITB": null,
         "ARKB": 0.0,
-        "GBTC": 0.0
+        "GBTC": -31.3
       },
-      "others": -7.7
+      "others": null
     },
     "streak": {
-      "dir": "in",
-      "days": 3
+      "dir": "out",
+      "days": 1
     },
-    "sum5": -442.0,
-    "sum7": -566.2,
-    "partial": false,
-    "partialTickers": [],
-    "fetchedAt": "2026-12-11T07:59:06+09:00",
+    "sum5": 234.6,
+    "sum7": -290.8,
+    "partial": true,
+    "partialTickers": [
+      "IBIT",
+      "FBTC",
+      "BITB",
+      "BTCO",
+      "EZBC",
+      "BRRR",
+      "HODL",
+      "BTCW"
+    ],
+    "fetchedAt": "2026-12-11T09:14:22+09:00",
     "stale": false,
     "staleReason": null
   },
@@ -1464,7 +1473,7 @@
         "nameEn": "Bitcoin spot ETF",
         "kind": "crypto",
         "unitLabel": "현물 ETF 12종 합계 · 발행사별",
-        "asof": "2026-12-09",
+        "asof": "2026-12-10",
         "unit": "$M",
         "source": "Farside Investors",
         "sourceUrl": "https://farside.co.uk/btc/",
@@ -1476,15 +1485,6 @@
           "GBTC"
         ],
         "days": [
-          {
-            "date": "2026-11-23",
-            "total": -569.7,
-            "IBIT": -509.3,
-            "FBTC": 13.3,
-            "BITB": -12.6,
-            "ARKB": 0.0,
-            "GBTC": 0.0
-          },
           {
             "date": "2026-11-24",
             "total": -231.4,
@@ -1583,29 +1583,47 @@
             "BITB": -6.2,
             "ARKB": 0.0,
             "GBTC": 0.0
+          },
+          {
+            "date": "2026-12-10",
+            "total": -39.0,
+            "IBIT": null,
+            "FBTC": null,
+            "BITB": null,
+            "ARKB": 0.0,
+            "GBTC": -31.3
           }
         ],
         "latest": {
-          "date": "2026-12-09",
-          "total": 177.1,
+          "date": "2026-12-10",
+          "total": -39.0,
           "main": {
-            "IBIT": 60.9,
-            "FBTC": 130.1,
-            "BITB": -6.2,
+            "IBIT": null,
+            "FBTC": null,
+            "BITB": null,
             "ARKB": 0.0,
-            "GBTC": 0.0
+            "GBTC": -31.3
           },
-          "others": -7.7
+          "others": null
         },
         "streak": {
-          "dir": "in",
-          "days": 3
+          "dir": "out",
+          "days": 1
         },
-        "sum5": -442.0,
-        "sum7": -566.2,
-        "partial": false,
-        "partialTickers": [],
-        "fetchedAt": "2026-12-11T07:59:06+09:00",
+        "sum5": 234.6,
+        "sum7": -290.8,
+        "partial": true,
+        "partialTickers": [
+          "IBIT",
+          "FBTC",
+          "BITB",
+          "BTCO",
+          "EZBC",
+          "BRRR",
+          "HODL",
+          "BTCW"
+        ],
+        "fetchedAt": "2026-12-11T09:14:22+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1615,7 +1633,7 @@
         "nameEn": "Ethereum spot ETF",
         "kind": "crypto",
         "unitLabel": "현물 ETF 11종 합계 · 발행사별",
-        "asof": "2026-12-09",
+        "asof": "2026-12-10",
         "unit": "$M",
         "source": "Farside Investors",
         "sourceUrl": "https://farside.co.uk/eth/",
@@ -1626,14 +1644,6 @@
           "ETHW"
         ],
         "days": [
-          {
-            "date": "2026-11-23",
-            "total": -84.9,
-            "ETHA": -90.5,
-            "FETH": 5.6,
-            "ETHE": 0.0,
-            "ETHW": 0.0
-          },
           {
             "date": "2026-11-24",
             "total": -64.1,
@@ -1721,28 +1731,44 @@
             "FETH": -13.8,
             "ETHE": 0.0,
             "ETHW": 0.0
+          },
+          {
+            "date": "2026-12-10",
+            "total": -16.2,
+            "ETHA": null,
+            "FETH": null,
+            "ETHE": -12.6,
+            "ETHW": null
           }
         ],
         "latest": {
-          "date": "2026-12-09",
-          "total": 6.1,
+          "date": "2026-12-10",
+          "total": -16.2,
           "main": {
-            "ETHA": 33.7,
-            "FETH": -13.8,
-            "ETHE": 0.0,
-            "ETHW": 0.0
+            "ETHA": null,
+            "FETH": null,
+            "ETHE": -12.6,
+            "ETHW": null
           },
-          "others": -13.8
+          "others": null
         },
         "streak": {
-          "dir": "in",
+          "dir": "out",
           "days": 1
         },
-        "sum5": -263.1,
-        "sum7": -271.8,
-        "partial": false,
-        "partialTickers": [],
-        "fetchedAt": "2026-12-11T07:59:07+09:00",
+        "sum5": -124.0,
+        "sum7": -287.5,
+        "partial": true,
+        "partialTickers": [
+          "ETHA",
+          "ETHB",
+          "FETH",
+          "ETHW",
+          "ETHV",
+          "QETH",
+          "EZET"
+        ],
+        "fetchedAt": "2026-12-11T09:14:23+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1752,7 +1778,7 @@
         "nameEn": "Solana spot ETF",
         "kind": "crypto",
         "unitLabel": "현물 ETF 7종 합계 · 발행사별",
-        "asof": "2026-12-09",
+        "asof": "2026-12-10",
         "unit": "$M",
         "source": "Farside Investors",
         "sourceUrl": "https://farside.co.uk/sol/",
@@ -1762,13 +1788,6 @@
           "GSOL"
         ],
         "days": [
-          {
-            "date": "2026-11-23",
-            "total": -3.8,
-            "BSOL": 0.0,
-            "FSOL": 0.0,
-            "GSOL": -1.9
-          },
           {
             "date": "2026-11-24",
             "total": 0.7,
@@ -1845,27 +1864,39 @@
             "BSOL": -9.4,
             "FSOL": 0.0,
             "GSOL": 0.0
+          },
+          {
+            "date": "2026-12-10",
+            "total": 3.3,
+            "BSOL": null,
+            "FSOL": null,
+            "GSOL": 3.3
           }
         ],
         "latest": {
-          "date": "2026-12-09",
-          "total": -9.4,
+          "date": "2026-12-10",
+          "total": 3.3,
           "main": {
-            "BSOL": -9.4,
-            "FSOL": 0.0,
-            "GSOL": 0.0
+            "BSOL": null,
+            "FSOL": null,
+            "GSOL": 3.3
           },
-          "others": 0.0
+          "others": null
         },
         "streak": {
-          "dir": "out",
-          "days": 2
+          "dir": "in",
+          "days": 1
         },
-        "sum5": -21.4,
-        "sum7": -19.9,
-        "partial": false,
-        "partialTickers": [],
-        "fetchedAt": "2026-12-11T07:59:07+09:00",
+        "sum5": -18.1,
+        "sum7": -18.1,
+        "partial": true,
+        "partialTickers": [
+          "BSOL",
+          "VSOL",
+          "FSOL",
+          "SOEZ"
+        ],
+        "fetchedAt": "2026-12-11T09:14:23+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1944,7 +1975,7 @@
         "sum7": -7428.1,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T07:59:08+09:00",
+        "fetchedAt": "2026-12-11T09:14:24+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 724.64,
@@ -1958,16 +1989,12 @@
         "nameEn": "SPDR Gold Shares",
         "kind": "metals",
         "unitLabel": "SPDR 금(GLD) · 발행주식수 × NAV",
-        "asof": "2026-12-09",
+        "asof": "2026-12-10",
         "unit": "$M",
         "source": "State Street SPDR",
         "sourceUrl": "https://www.ssga.com/us/en/intermediary/etfs/spdr-gold-shares-gld",
         "mainTickers": [],
         "days": [
-          {
-            "date": "2026-11-23",
-            "total": -369.6
-          },
           {
             "date": "2026-11-24",
             "total": -464.8
@@ -2011,28 +2038,32 @@
           {
             "date": "2026-12-09",
             "total": 173.7
+          },
+          {
+            "date": "2026-12-10",
+            "total": 0.0
           }
         ],
         "latest": {
-          "date": "2026-12-09",
-          "total": 173.7,
+          "date": "2026-12-10",
+          "total": 0.0,
           "main": {},
           "others": null
         },
         "streak": {
-          "dir": "in",
-          "days": 1
+          "dir": "flat",
+          "days": 0
         },
-        "sum5": 549.9,
-        "sum7": 249.1,
+        "sum5": 205.0,
+        "sum7": 348.9,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T07:59:09+09:00",
+        "fetchedAt": "2026-12-11T09:14:26+09:00",
         "stale": false,
         "staleReason": null,
-        "nav": 347.31,
+        "nav": 342.9,
         "shares": 362900000,
-        "aum": 126040.5,
+        "aum": 124437.7,
         "splitGuard": false
       },
       "SPTL": {
@@ -2110,7 +2141,7 @@
         "sum7": 56.4,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T07:59:10+09:00",
+        "fetchedAt": "2026-12-11T09:14:26+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 24.77,
@@ -2193,7 +2224,7 @@
         "sum7": -20.8,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T07:59:11+09:00",
+        "fetchedAt": "2026-12-11T09:14:28+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 408.75,
@@ -2276,7 +2307,7 @@
         "sum7": 24.5,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T07:59:12+09:00",
+        "fetchedAt": "2026-12-11T09:14:29+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 162.67,
@@ -2359,7 +2390,7 @@
         "sum7": -47.6,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T07:59:13+09:00",
+        "fetchedAt": "2026-12-11T09:14:30+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 89.89,
@@ -2442,7 +2473,7 @@
         "sum7": 174.2,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-11T07:59:14+09:00",
+        "fetchedAt": "2026-12-11T09:14:31+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 62.8,
@@ -2456,12 +2487,12 @@
     "date": "2026-12-09",
     "value": -0.02959,
     "btcCloseUsd": 50430.51,
-    "asOfBlock": 979546,
+    "asOfBlock": 979564,
     "source": "Explore21",
     "chartUrl": "https://charts.explore21.com/bitcoin-mvrv-z-score",
     "license": "CC BY 4.0",
     "attribution": "Data: Explore21 (https://charts.explore21.com/bitcoin-mvrv-z-score), CC BY 4.0",
-    "fetchedAt": "2026-12-11T07:58:58+09:00",
+    "fetchedAt": "2026-12-11T09:14:11+09:00",
     "stale": false,
     "staleReason": null
   },
