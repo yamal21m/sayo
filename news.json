@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.13 07:57 KST",
+  "updatedAt": "2026.12.13 08:08 KST",
   "partial": false,
   "categories": [
     {
@@ -23,6 +23,14 @@
           "also": 0
         },
         {
+          "title": "한국은행 기준금리 3.25% 인상…반도체 호황 뒤에 가려진 민생경제의 위기",
+          "source": "진주인터넷뉴스",
+          "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFB3LUVJWjlQeUlvM1A3WXB0SmhGZ2Q1SGlpMnJ2UXFlVTYtemxYbzhlWVJnV244d052RUVJUHFORzdxVlNZV2tHaXZTeENpYm5WMzV2N3hqbm94SEVQV09ZZlRXYTdTcnZPOFU1ckFmV18tUkgzZDlZ?oc=5",
+          "published": "2026-12-12",
+          "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
+          "also": 0
+        },
+        {
           "title": "\"연준이 강세장 죽인다\"…매파적 금리 인상 후폭풍, 국채시장의 경고[오미주]",
           "source": "머니투데이",
           "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE82dnhsemU1Q0E5M213ZW5wYWNhbFNIclAzd1BkUGtYb1dvbmg5X2RvWkY2Zk1idFQ3NS1ZTzJjSnpUc1Q4SktTbmM0VElQMXRZZkJHQUNnRDM1cHlYaTBEREdFcmlRamQ30gFuQVVfeXFMUERVc3ZyZlBiUTNFN0lNdGs2cUk5RXpmZWlOWnJnR3dPb0RVUThzRmt0Ym5TMldxUzdyS2xzcFlBejNQeHh3WmlBN1JzMHA0RW1Ia1JWck1EUXlQa2k2SHBBZTcwS0RwWmkycVpBaXc?oc=5",
@@ -36,14 +44,6 @@
           "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9ST0liVUg2VUFLbGpkR0Vnd3MzSzhMVUNweFRVYXBOQUtqQk9tRk1QMVVFUjhBVGpEekVpZkJGOHZXYzdaalhfSUpn?oc=5",
           "published": "2026-12-11",
           "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
-          "also": 4
-        },
-        {
-          "title": "연준 금리 인상에 원/달러 환율은",
-          "source": "연합뉴스",
-          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE8wX25yZUNBMlJKVzlZdXV0T3VGTXJvQ0stX0FDNkZsdVpFSG84OWpBbF9iRWY0dklGbXdJUUxiV0IxS2l5bENkSVhwYjNWX1pFd0lpS1JNcmJPM2fSAWBBVV95cUxQZUF3czFuZXp2ZmJicTNQQ213amdVRlhLeFEyVHgydGh5QlFzZk1uVjlFcjl4bkRrWVRtZnkyU3hza0Y5cFE1ZlBwY0ZjVVRxaUFWZ1A2VjFiSzRkRnBWUm4?oc=5",
-          "published": "2026-12-10",
-          "why": "정책 · 원달러 환율은 환율 자산 신호의 직접 입력값",
           "also": 4
         }
       ]
@@ -199,12 +199,20 @@
           "also": 10
         },
         {
+          "title": "[위클리 재테크 레터] 금리 올린 연준에 AI 자금난까지…코스피 급락·서울 집값은 2주째 하락",
+          "source": "https://www.theconnectmoney.com/",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFA1LTdSVXRUZWk5Tl8xUWZ4dzAwY2ZIWTQ1N3VpODExR1JVNk92bG5Cd2tvQVNwUHhnbEN5S3Q0MTdYRjNzNUFqZmQ2UXBTcXRWeFJPT0phNmxRQktBRDdCVA?oc=5",
+          "published": "2026-12-13",
+          "why": "정책 · 코스피는 국내 주식 신호의 직접 입력값",
+          "also": 1
+        },
+        {
           "title": "뉴욕증시, 유가급락 속 기술주 반발매수 유입…나스닥 1.1%↑(종합)",
           "source": "연합뉴스",
           "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBfVjNxUy01UXM4N3ZseG1uZl9rU2UxaTFJTXNLNjZxbmNKMXBQYVdyOWtpMkw5ZmNpaUxrWVJMQ293THVXM1JZMWdnX1NaYzBYRkxnbjl6a2ZiN1XSAWBBVV95cUxQQTF5Z19oOWlneGd5Skg3cXF5T3lmWVlzSDAzRmc3d2RFOU44SkstWkNRU2Q5OFlwVGROX3pUWTBfRVUwc1FHal8tMXl1VFZ3OUpHQS00YTZCblRidS1ZQXc?oc=5",
           "published": "2026-12-12",
           "why": "사건 · 나스닥은 미장 성장주 신호의 입력값",
-          "also": 11
+          "also": 12
         },
         {
           "title": "웰스파고 “S&P500 7400선 돌파 전까지 매도세 지속”",
@@ -221,14 +229,6 @@
           "published": "2026-12-11",
           "why": "정책 · 코스피는 국내 주식 신호의 직접 입력값",
           "also": 6
-        },
-        {
-          "title": "[속보] 뉴욕증시 급락…AI 투자·추가 긴축 우려에 나스닥 3.03%↓",
-          "source": "뉴스1",
-          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE8xRlc4Q2FaYUk0U0VtYVJoMTN5a2wwdmRQYTNSWE56TWxtVlNNRkdKQmtSa1R2RE1PNEFhSUlDdElSQ3BWU2JiYmpWQ3hTOFN2cEhKeHdoXzM4Y3VVNmVhd24tSHBTTjg?oc=5",
-          "published": "2026-12-11",
-          "why": "정책 · 나스닥은 미장 성장주 신호의 입력값",
-          "also": 3
         }
       ]
     },
