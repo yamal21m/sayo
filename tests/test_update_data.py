@@ -250,6 +250,26 @@ def test_us_close_guard():
     check(f"확정 종가 판정 — {name}", got is want, f"{got} != {want}")
 
 
+def test_news_topic_filter():
+  """뉴스 주제어 오매칭 — 주제어가 다른 낱말 안에 들어간 기사는 버립니다(네트워크 불필요)."""
+  import news_fetch as nf
+  cases = [
+      ("생모리츠 호텔 기사 → 리츠 아님",
+       "Wes Anderson, Kulm Hotel 생모리츠에 기발한 영화 속 세계를 구현하다", [["리츠", "REIT"]], False),
+      ("구리시 지자체 기사 → 구리 아님",
+       "구리시, 2027년 1월 1일부터 종량제 봉투 등 판매가격 인상", [["구리", "전기동", "LME"]], False),
+      ("한화리츠 금리 기사 → 리츠 맞음",
+       "美 금리인상에 부동산株 뒷걸음…한화리츠 5%↓", [["리츠", "REIT"]], True),
+      ("구리 가격 기사 → 구리 맞음",
+       "구리 가격 사상 최고…LME 재고 급감", [["구리", "전기동", "LME"]], True),
+      ("유가증권 → 유가 아님",
+       "유가증권시장 상장 규정 개정", [["유가", "원유", "WTI", "브렌트"]], False),
+  ]
+  for name, title, must, want in cases:
+    got = nf.matches_must(title, must)
+    check(f"뉴스 주제어 필터 — {name}", got is want, f"{got} != {want}")
+
+
 def test_etf_flow_parser():
   """Farside 표 파싱 — 괄호 음수·'-' 미집계·열 순서 검증(네트워크 불필요)."""
   names = [name for name, _ in u.ETF_FLOW_ISSUERS]
@@ -478,7 +498,10 @@ def test_trend_trap():
 
 def test_crypto_score():
   """크립토 새 산식 — BTC 96점·ETH 89·SOL 95(2026-12-08 값), 4축 배점 확인."""
-  ctx = {"mvrv_z": {"date": "2026-12-07", "value": -0.13474, "stale": False}}
+  # '오늘'을 고정합니다 — 실제 날짜로 두면 MVRV 3일 신선도(MVRV_STALE_DAYS)를 넘겨
+  # 다음 주부터 이 테스트가 시간이 지나며 깨집니다(12-14 확인: 4건 실패).
+  ctx = {"mvrv_z": {"date": "2026-12-07", "value": -0.13474, "stale": False},
+         "today": datetime(2026, 12, 8).date()}
   btc = {"ticker": "BTC", "asof": "2026-12-08", "maDiff": -32.01, "mddPct": 50.61,
          "rsi": 25.0, "boxPos": 0.09, "ret1y": -47.2, "ret5y": None}
   it = u.apply_score(dict(btc), "crypto", ctx)
@@ -695,6 +718,8 @@ if __name__ == "__main__":
   test_farside_multi_asset_parser()
   test_ssga_parser()
   test_flow_keep_previous()
+  print("── 2-1-1. 뉴스 주제어 오매칭 필터 ──")
+  test_news_topic_filter()
   print("── 2-2. MVRV Z-Score 응답 파싱 ──")
   test_mvrv_parser()
   print("── 2-3. 가치함정 라벨·크립토 산식 ──")

@@ -117,6 +117,11 @@ RECAP_WORDS = ("마감", "개장", "출발", "리캡", "시황", "오전장", "�
 JUNK_WORDS = ("연예", "아이돌", "드라마", "예능", "광고", "프로모션", "부고", "인사", "운세",
               "날씨", "맛집", "여행", "이벤트", "경품", "추첨")
 
+# 주제어가 다른 낱말 안에 들어가 오매칭되는 경우 — must 검사 전에 지웁니다.
+#   모리츠 → 생모리츠(스위스 휴양지·호텔 기사)가 '리츠'로 잡혔음 (12-13 뉴스)
+#   구리시 → 구리시(경기 지자체)가 '구리'(전기동)로 잡혔음 (12-13 뉴스)
+NOISE_COMPOUNDS = ("모리츠", "구리시")
+
 # why 한 줄 앞에 붙일 각도(제목에 드러난 성격만)
 ANGLE_POLICY = "정책"
 ANGLE_SUPPLY = "수급"
@@ -175,6 +180,8 @@ def matches_must(title, must):
         return True
     # '유가증권'이 '유가(원유)'에 오매칭되지 않도록 치환 후 검사
     check_title = title.replace("유가증권", "")
+    for word in NOISE_COMPOUNDS:
+        check_title = check_title.replace(word, "")
     for group in must:
         if not any(word in check_title for word in group):
             return False
