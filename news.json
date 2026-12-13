@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.13 18:41 KST",
+  "updatedAt": "2026.12.13 23:57 KST",
   "partial": false,
   "categories": [
     {
@@ -58,7 +58,15 @@
           "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1NT1R5N3lJYmhHRlRLWi1xQlpsVjhWd0NROEhzNFdnUG5Sd0Y4UUVXWEF3dGxlcEVTUlY5XzJEMTVqc1Z4SWUtZFpyYw?oc=5",
           "published": "2026-12-13",
           "why": "사건 · 국제 금값은 GLD 가성비 신호의 직접 입력값",
-          "also": 5
+          "also": 3
+        },
+        {
+          "title": "금값 올들어 20%대↓…金현물시장 출범이래 연간 최대폭 하락",
+          "source": "연합뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBFclRyeldrQ3g5ZlBkdGZtMkpfcjZkaVY0V1UyZ0ZOQ1NPckExQWx1OHh0STNzVmNaQ1lRQnlxWklXQkFsbmJmdm9WMGJrVG9yckVkdE9nWDA1Z2PSAWBBVV95cUxQVU1qRFVkUWhWNFZRbzA3TmNVM1dRdWVsUTlsaXo2SkZYQTBvdzdRY1ZVLU9ScVpEOXU2alh3X2paX2U5REZ2QWxKZkxsLUtJNGhUZjRkNmdLZDZ6bnJsWGo?oc=5",
+          "published": "2026-12-13",
+          "why": "사건 · 국제 금값은 GLD 가성비 신호의 직접 입력값",
+          "also": 1
         },
         {
           "title": "“금값이 무너졌는데, 지금 사도 될까?”…고점대비 42% 급락[머니뭐니]",
@@ -69,20 +77,12 @@
           "also": 0
         },
         {
-          "title": "금값 올들어 20%대↓…金현물시장 출범이래 연간 최대폭 하락",
-          "source": "연합뉴스",
-          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBFclRyeldrQ3g5ZlBkdGZtMkpfcjZkaVY0V1UyZ0ZOQ1NPckExQWx1OHh0STNzVmNaQ1lRQnlxWklXQkFsbmJmdm9WMGJrVG9yckVkdE9nWDA1Z2PSAWBBVV95cUxQVU1qRFVkUWhWNFZRbzA3TmNVM1dRdWVsUTlsaXo2SkZYQTBvdzdRY1ZVLU9ScVpEOXU2alh3X2paX2U5REZ2QWxKZkxsLUtJNGhUZjRkNmdLZDZ6bnJsWGo?oc=5",
+          "title": "금값 고공행진 끝났나…국내 금값 올해 24% 하락, 역대 최대 낙폭 우려",
+          "source": "전남일보|진일보",
+          "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9hTnQ4QWo5MkthbHJiU205V1JPUFhTZWZKVHB2Z3dwcmo2NEJkSkhWVFZJMGtIR3JvUHVkMGVaTW5QTktBMTdBZ0gxaTJ1blA5Mmk2ekdLa0JBR3V3TjZ6cEZvSW1fcGNwTkNTS09Tbw?oc=5",
           "published": "2026-12-13",
           "why": "사건 · 국제 금값은 GLD 가성비 신호의 직접 입력값",
-          "also": 0
-        },
-        {
-          "title": "[오늘의금시세] 전쟁 완화·금리 인상…금값 고점 회복할까",
-          "source": "톱스타뉴스",
-          "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFA4U0F4SHM3bUhCM1ljWDdjUVE2N0dUay1Zczl2aFlSdF9zVUNDSlVoOWVTNWFsVFAtTWlfMVladnc4YUxoS09LSGFaN1RIVGNKQnJSelV5TDAwMUlyNHBkOVU0YUd3UWtpZXl5QlFNdGNkZw?oc=5",
-          "published": "2026-12-12",
-          "why": "정책 · 국제 금값은 GLD 가성비 신호의 직접 입력값",
-          "also": 0
+          "also": 2
         },
         {
           "title": "[오늘의 금시세] 12월 11일, 순금 구매가 2만1000원 하락 은값도 약세",
@@ -145,6 +145,14 @@
       "name": "원자재 (유가·구리)",
       "items": [
         {
+          "title": "국제유가 4개월 만에 최저…주식시장 반전 트리거 될까",
+          "source": "한겨레",
+          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5tWlNhc3lqWkZpN2lBcUZCTTJRS01QODVjTHZjZGdReHIwcERYejJXVzNQbENOWE9PZGVTOXBpa1dfVjhHdUxfM2g5cWdVNXNVdURfeEktb1pjckczYXVKY1NXbVhNX2M?oc=5",
+          "published": "2026-12-13",
+          "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
+          "also": 1
+        },
+        {
           "title": "구리시, 2027년 1월 1일부터 종량제 봉투 등 판매가격 인상",
           "source": "경기신문",
           "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5aTUZLWF85TENiXzhndVp4eXpZSllmRW5vVnV6cG5xLW54RjhDcXRHdWFVYmdkNnBHYUhLRF9vV3VEU2lOaWtPWEhoelhKQ2NoV0VBOEk4Nlk4Zl85NDNCdDRR?oc=5",
@@ -175,14 +183,6 @@
           "published": "2026-12-12",
           "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
           "also": 4
-        },
-        {
-          "title": "[뉴욕유가] 네타냐후 실각에 WTI 5.8% 급락…4개월來 최저",
-          "source": "연합인포맥스",
-          "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1Ya0lieXBCMlVrYlgyTTFUNVRHenJNNG9PY3R5TTZ6M1BhSHVGQ29FUXplQklqRS1Jb0NGYW0wQTJzQWwtSFRNWmJ1T3RSemYtVmRSS3NtNGJHMHlVZGVLa3hIMnMwcVpBcllXb2NsMlY?oc=5",
-          "published": "2026-12-12",
-          "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 2
         }
       ]
     },
@@ -212,7 +212,7 @@
           "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE4waXRYQ2tOZTVERy1YM1NsU2dNUmNpZ2xaTWI5Z1hRWDJZSGREMmliMVJrV1Z3WEp0LTZhal9VbUJjT0xOTGZlYWNmOWVTVmh0SEcxWUNJVVgyOW50N0l2eVhla3B1QW0w?oc=5",
           "published": "2026-12-13",
           "why": "코스피는 국내 주식 신호의 직접 입력값",
-          "also": 5
+          "also": 4
         },
         {
           "title": "뉴욕증시, 유가급락 속 기술주 반발매수 유입…나스닥 1.1%↑(종합)",
@@ -242,30 +242,22 @@
           "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1Ma3g4R3YyMDhnZUVtRndsOThJQUk5ODJOSzZ4WWh3X1p2WEhEMS1BRzBqU2Z1anZfOXZSby1tbS1NTHZ0UDFBZ01jaXFJdW0xczZTWVlOSGJVM1HSAWBBVV95cUxNdHBmUEhQeHFtNExvTjJ3RXF4MHM0TzNJaFp5TU1EQ3FwZjJ6TVhUNlN6by1uRWlKWmQyRThqTHg5Zm10N094cHBxWmZ0RS1oVXlqV3RzZTFteW15cko2aVg?oc=5",
           "published": "2026-12-13",
           "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
-          "also": 1
-        },
-        {
-          "title": "코인개미 눈물 난다...\"비트코인, 3만달러대까지 밀릴수도\"",
-          "source": "머니투데이",
-          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE8yY25UYWE5NVFWclpSVGJudm90Vk9iNWp3aTZ2MG9CaWtwTGduRWI3ci0ycGFXMVVtNW1lMHljVkU4a04zdU9YQ1EzNkZiMEdVM215Rk0xYUhzcWc4eUViUmRKWmY0Mk1u0gFuQVVfeXFMTWZNNTdsSC1yQXFNd0pjZktMN1NaeEdHYlMwSnNZclRVbVh1WG84NWhpR3NseWp0UTJWbThPcTlHWHRwM195LWJvOHBidGJ0UUpUcGhDT05ReHhEMElRTzg2Y21zQWJaM2FOSkd4U3c?oc=5",
-          "published": "2026-12-13",
-          "why": "비트코인은 크립토 신호의 직접 입력값",
-          "also": 3
-        },
-        {
-          "title": "투자자, 피델리티 비트코인 ETF에 7.69억 달러 유입…연준 금리 인상",
-          "source": "BeInCrypto",
-          "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBUOHRfSmRsRG1uRkp6T1QxRUJPbnRoNHk1cUJOOEEwMzJZdk5hdE5zRHJIS3lnUjVJeFp1UkI0REdhMHQ1UmQ3X2tWU3hyOXlncmYzTTN4Vlp6MXF1WWRqdFJsMnE2RHlhUld2TnltTnBBa0E?oc=5",
-          "published": "2026-12-13",
-          "why": "정책 · 비트코인은 크립토 신호의 직접 입력값",
           "also": 0
         },
         {
-          "title": "AI 암호 경고에 더 흔들린 비트코인…서명 교체 시한, 이더리움은 2029년 비트코인은 '미정' | 엠블록",
-          "source": "매일경제",
-          "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE43aF9OelpWNkl2NWx4TlRvbVdoYzFfOEdDcHdKRDI0WXZFUHZla0pmV1dBNWRWaC0tZXJGRHJVck5RX3F5ekJmWjA4VGh0RWxmZ09z?oc=5",
+          "title": "비트코인·이더리움 ETF, 월말 24억8420만달러 순유출",
+          "source": "토큰포스트",
+          "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9XWUtsN2N2ZkpwTUQzbG1PUTRCa1RTSnBzQS1kMm0tRENscl8tNjVTeUxDVXM5RzJhNmpUNk9rRFo0dU9TRmdCdkZGdVRKMThhMnc1Vjc2MnNUN2U3UGZRR09SMDNaQdIBZkFVX3lxTE9XWUtsN2N2ZkpwTUQzbG1PUTRCa1RTSnBzQS1kMm0tRENscl8tNjVTeUxDVXM5RzJhNmpUNk9rRFo0dU9TRmdCdkZGdVRKMThhMnc1Vjc2MnNUN2U3UGZRR09SMDNaQQ?oc=5",
           "published": "2026-12-13",
-          "why": "사건 · 이더리움은 크립토 신호의 입력값",
+          "why": "수급 · 이더리움은 크립토 신호의 입력값",
+          "also": 7
+        },
+        {
+          "title": "\"63% 급락했는데 더?\" 월가 자금도 싹 빠진다...비트코인 하락 공포",
+          "source": "머니투데이",
+          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5XZUhVUURJUEs3ZkZROFRmNzBkRFJLNGFwYV92N3JYVHFTbkdLWlN0RHItc1pEa0JQMkhsY1ZlZXUxa1dZUXlYV3pfUjBrVG5hSzZaSXNtSThEeEZSdnA2VWZDNU4zOVk30gFuQVVfeXFMUGFELXByalFkZGFTaURDZHVZQnpkMmQtRTliWEpyY0JtU19GWVY3MURrMWFQLUU5UkFOUVhoTXZUMl9RZ3hOaFdqQmhCT0NWVV82TjFnQUs4OGN1V0JKQ2ZqQVo1dTQxb0p3ZHFYRVE?oc=5",
+          "published": "2026-12-13",
+          "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
           "also": 0
         },
         {
@@ -275,6 +267,14 @@
           "published": "2026-12-13",
           "why": "정책 · 가상자산 규제는 크립토 수급·변동성의 배경",
           "also": 0
+        },
+        {
+          "title": "\"비트코인 3만달러 초반 하락도 가능\"",
+          "source": "연합뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9fRzVEbVdobEFkaFZoLWs4LWFDSGNsMW9TSGc4UEc0SnRjYW5JeThYUERqb3dqNzk3QkVwWHJTSUItdjJnUmhQRG9yT3FhZWVQVzdxblNDYWVUYjTSAWBBVV95cUxQNTZ3X2hUYVpQYWoxdHZLbzkyY2g0MUpPMUk0bGN0WmNSOG1IY0M1YjF1eUhFeHFqdmhrMTR2OUEtbS15ZzRpV2dFSGxONnBjS2F5d1QzcW10YkFvRlQyZGk?oc=5",
+          "published": "2026-12-12",
+          "why": "비트코인은 크립토 신호의 직접 입력값",
+          "also": 6
         }
       ]
     }
