@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.13 16:57 KST",
+  "updatedAt": "2026.12.13 18:41 KST",
   "partial": false,
   "categories": [
     {
@@ -61,7 +61,7 @@
           "also": 5
         },
         {
-          "title": "“금값 12년만에 최악이라는데, 지금 사도 될까?”…금값 42% 급락에 金통장 1조 줄었다[머니뭐니]",
+          "title": "“금값이 무너졌는데, 지금 사도 될까?”…고점대비 42% 급락[머니뭐니]",
           "source": "헤럴드경제",
           "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBnRzZldXFxN3o2bFNpTGcwODl4NElXckUxWUpOa2x0SXNYc296SkQzRmtTVTBTQWN5WGw4TmhXWXVlLTgzMVZHcllaQ3RTRjBBMlVCNEZ3?oc=5",
           "published": "2026-12-13",
@@ -145,12 +145,12 @@
       "name": "원자재 (유가·구리)",
       "items": [
         {
-          "title": "글로벌 구리 가격, 2주 내 최저 수준 기록",
-          "source": "IDNFinancials",
-          "url": "https://news.google.com/rss/articles/CBMilgJBVV95cUxQMldnSXZVbkR4UE1VNWYtZUFVSTNpRVZTeEhZa0R1SHZJLXVKbUhQdjhJTEhDdGV0cTdLM1FWTkpUazBUaGRfMEJRSjNBRVZrVldUZ2h6akJoNTZEOHVnMWNMbUNSUzB5LXNVVEQ0SXc2Uldhb2YtWnoxVzc4WVRiZWN5Z3hQODlGUVBodW1YMmsycTRiS1NLdzFZX1htM193dmlkYzhtNmlCRU15SHpkUWNCYWVvOENaMTZWbmtrbDc4ek1JX3BKaEtGbWtKZG5tbGRTTl80clNFajgwZDZwUkhib3B1Y2dHZTdLWkpGNDhjdjFHeXlaa21jWHBtX0NQN2Z4M2xNcmpJMG9qR1FFMWdHdlFZQQ?oc=5",
+          "title": "구리시, 2027년 1월 1일부터 종량제 봉투 등 판매가격 인상",
+          "source": "경기신문",
+          "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5aTUZLWF85TENiXzhndVp4eXpZSllmRW5vVnV6cG5xLW54RjhDcXRHdWFVYmdkNnBHYUhLRF9vV3VEU2lOaWtPWEhoelhKQ2NoV0VBOEk4Nlk4Zl85NDNCdDRR?oc=5",
           "published": "2026-12-13",
-          "why": "사건 · 구리 가격은 경기 민감 원자재 신호의 입력값",
-          "also": 0
+          "why": "구리 가격은 경기 민감 원자재 신호의 입력값",
+          "also": 6
         },
         {
           "title": "미 달러화 하락…美·이란 전쟁 완화 기대감에 유가 급락",
@@ -191,6 +191,22 @@
       "name": "주식 (미·한)",
       "items": [
         {
+          "title": "삼전닉스 시총, 코스피 절반 이하로‥7개월 만에 최저",
+          "source": "MBC 뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFAyNXE0TU1OTXlETHFSNmo1REF0U05UVGtfX002Rl9mV05wNWVFSFkwaDVmdFl5aWZmckl0MTZsdW5ZbWVrZEExQ1JEY2pkRFVoRTB6R2ZxTDlKSHk1d2t5R1REUk15enNLOUJ5dmZOVXdZSUxvdjJFU0ln0gF6QVVfeXFMTVc3UHRDR05uM21FbHdTR3hWb2gzQTV1QkZ2Q0twcWtlRF9la253ZHZzLWdpTFR1OExlZTExd25veFRrZW00TTFlNnc2UGp6RkdMLVVpSm95eXFzaEUwalY4WW03WkZMUWUzQ2RleWVOLUpsaTJGa0p4eGc?oc=5",
+          "published": "2026-12-13",
+          "why": "사건 · 코스피는 국내 주식 신호의 직접 입력값",
+          "also": 2
+        },
+        {
+          "title": "코스피 5000선 붕괴 위기…금융위기 때보다 2.4배 잦은 사이드카, 정부 정책 논란",
+          "source": "데일리25",
+          "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1LbklzcHZ2WFRhenpNd0RwbGZGQllGNHl4TEhBb0Y2eU1uX2JwUG5LMlljbzI4Qm9zbHAyRF9oUFBrcGRYekZfR1FhMzYwVERrcnFYaHN1a2VLaUIyYlpCUGRqM2w1Y2ZOUl9qUHZn?oc=5",
+          "published": "2026-12-13",
+          "why": "정책 · 코스피는 국내 주식 신호의 직접 입력값",
+          "also": 0
+        },
+        {
           "title": "2주 연속 ‘검은 금요일’…코스피 반등 열쇠는",
           "source": "JTBC",
           "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE4waXRYQ2tOZTVERy1YM1NsU2dNUmNpZ2xaTWI5Z1hRWDJZSGREMmliMVJrV1Z3WEp0LTZhal9VbUJjT0xOTGZlYWNmOWVTVmh0SEcxWUNJVVgyOW50N0l2eVhla3B1QW0w?oc=5",
@@ -213,22 +229,6 @@
           "published": "2026-12-12",
           "why": "사건 · S&P500은 미장 주식 신호의 직접 입력값",
           "also": 2
-        },
-        {
-          "title": "AI 자금난 · 미 긴축 우려에 코스피 급락...매도 사이드카 발동",
-          "source": "YTN",
-          "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBGbGVMOEI2aEt5SVhGTlg5bkUtSlZDTDg1SjNEQ25lX2JMTV9sMy1YaXFJVmxidDRLR3FSLVdlU2RTd1dfUC0wN1NIbEsxdGhKem5xeDBOQXNUWmdmR1E?oc=5",
-          "published": "2026-12-11",
-          "why": "정책 · 코스피는 국내 주식 신호의 직접 입력값",
-          "also": 4
-        },
-        {
-          "title": "[속보] 뉴욕증시 급락…AI 투자·추가 긴축 우려에 나스닥 3.03%↓",
-          "source": "뉴스1",
-          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE8xRlc4Q2FaYUk0U0VtYVJoMTN5a2wwdmRQYTNSWE56TWxtVlNNRkdKQmtSa1R2RE1PNEFhSUlDdElSQ3BWU2JiYmpWQ3hTOFN2cEhKeHdoXzM4Y3VVNmVhd24tSHBTTjg?oc=5",
-          "published": "2026-12-11",
-          "why": "정책 · 나스닥은 미장 성장주 신호의 입력값",
-          "also": 4
         }
       ]
     },
@@ -245,19 +245,19 @@
           "also": 1
         },
         {
+          "title": "코인개미 눈물 난다...\"비트코인, 3만달러대까지 밀릴수도\"",
+          "source": "머니투데이",
+          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE8yY25UYWE5NVFWclpSVGJudm90Vk9iNWp3aTZ2MG9CaWtwTGduRWI3ci0ycGFXMVVtNW1lMHljVkU4a04zdU9YQ1EzNkZiMEdVM215Rk0xYUhzcWc4eUViUmRKWmY0Mk1u0gFuQVVfeXFMTWZNNTdsSC1yQXFNd0pjZktMN1NaeEdHYlMwSnNZclRVbVh1WG84NWhpR3NseWp0UTJWbThPcTlHWHRwM195LWJvOHBidGJ0UUpUcGhDT05ReHhEMElRTzg2Y21zQWJaM2FOSkd4U3c?oc=5",
+          "published": "2026-12-13",
+          "why": "비트코인은 크립토 신호의 직접 입력값",
+          "also": 3
+        },
+        {
           "title": "투자자, 피델리티 비트코인 ETF에 7.69억 달러 유입…연준 금리 인상",
           "source": "BeInCrypto",
           "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBUOHRfSmRsRG1uRkp6T1QxRUJPbnRoNHk1cUJOOEEwMzJZdk5hdE5zRHJIS3lnUjVJeFp1UkI0REdhMHQ1UmQ3X2tWU3hyOXlncmYzTTN4Vlp6MXF1WWRqdFJsMnE2RHlhUld2TnltTnBBa0E?oc=5",
           "published": "2026-12-13",
           "why": "정책 · 비트코인은 크립토 신호의 직접 입력값",
-          "also": 0
-        },
-        {
-          "title": "\"63% 급락했는데 더?\" 월가 자금도 싹 빠진다...비트코인 하락 공포",
-          "source": "머니투데이",
-          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5XZUhVUURJUEs3ZkZROFRmNzBkRFJLNGFwYV92N3JYVHFTbkdLWlN0RHItc1pEa0JQMkhsY1ZlZXUxa1dZUXlYV3pfUjBrVG5hSzZaSXNtSThEeEZSdnA2VWZDNU4zOVk30gFuQVVfeXFMUGFELXByalFkZGFTaURDZHVZQnpkMmQtRTliWEpyY0JtU19GWVY3MURrMWFQLUU5UkFOUVhoTXZUMl9RZ3hOaFdqQmhCT0NWVV82TjFnQUs4OGN1V0JKQ2ZqQVo1dTQxb0p3ZHFYRVE?oc=5",
-          "published": "2026-12-13",
-          "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
           "also": 0
         },
         {
@@ -269,12 +269,12 @@
           "also": 0
         },
         {
-          "title": "SEC, 가상자산 브로커-딜러에 자본 헤어컷 적용…스테이블코인 규제 준수 여부가 기관 채택 갈라",
-          "source": "얼리어답터뉴스",
-          "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE10T3pUUzJWVVdRX2xOYUtLOHlNWmNUUkI3TmFpaHd1SnZGYm8zTHp6bUVoUjJtZUZMRTNLRk5RcF9aRVRfaGp0aTFB?oc=5",
-          "published": "2026-12-11",
+          "title": "“책임 주체만 흐리는 지분 규제”…디지털자산법 ‘20% 상한’ 반발 거세져",
+          "source": "www.dt.co.kr",
+          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFAydDUyMWt5d2pCRlQtQ0dXWUQ4N2c5akZFMkltRndmbXN6bGlPTnJmcGd2N1NaV0huMWdsbUVXTXZKMzhBZHJZSk9UZWpLUQ?oc=5",
+          "published": "2026-12-13",
           "why": "정책 · 가상자산 규제는 크립토 수급·변동성의 배경",
-          "also": 2
+          "also": 0
         }
       ]
     }
