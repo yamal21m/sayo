@@ -664,6 +664,18 @@ def us_daily_bar_confirmed(bar_date, now_et=None):
   return us_session_closed(now_et)
 
 
+def _is_us_listed(yf_ticker):
+  """미국 정규장 상장 자산인지 판정합니다(한국·환율·지수·크립토는 제외).
+
+  마감 시각이 자산군마다 달라(한국 15:30 KST · FX 17:00 ET · 크립토 UTC 00:00)
+  미국장 16:00 ET 가드는 미국 상장 ETF·주식에만 적용합니다.
+  """
+  t = str(yf_ticker)
+  if t.startswith("^") or "=" in t or t.endswith(("-USD", ".KS", ".KQ")):
+    return False
+  return True
+
+
 def _asof_regressed(new_asof, prev):
   """새 응답 날짜가 직전 스냅샷 날짜보다 과거면 True(역행 응답 방어).
 
@@ -1765,6 +1777,26 @@ def analyze_ticker(
         raise ValueError("Data insufficient or empty history")
 
       closes_series = _last_close(hist)
+      # 미국 상장 ETF·주식도 장 마감(16:00 ET) 전 당일 일봉은 확정 종가가 아니므로
+      # 그 bar 를 빼고 직전 확정 일봉으로 계산합니다(지수·크립토와 같은 원칙).
+      # 이 가드가 없으면 23:55 KST 복구 실행처럼 미국장 중간에 도는 회차가 장중
+      # 가격을 그날 종가로 표기해 신호등 색이 하루 안에 뒤집혔습니다
+      # (2026-12-16 01:02 KST 회차: TLT 라이브 42/yellow vs 확정 종가 39/red).
+      dropped_asofs = []
+      if _is_us_listed(yf_ticker) and display_ticker not in CRYPTO_TICKERS:
+        now_et = datetime.now(US_EASTERN)
+        while len(closes_series) > 1 and not us_daily_bar_confirmed(
+            _us_bar_date(closes_series.index[-1]), now_et
+        ):
+          dropped_asofs.append(str(_us_bar_date(closes_series.index[-1])))
+          closes_series = closes_series.iloc[:-1]
+        if dropped_asofs:
+          print(
+              f"Warning: {display_ticker} 당일 일봉 {dropped_asofs[0]} 은 미국장 마감"
+              "(16:00 ET) 전이라 확정 종가에서 제외합니다."
+          )
+        if len(closes_series) < 30:
+          raise ValueError("confirmed daily bars insufficient")
       if display_ticker in CRYPTO_TICKERS:
         # 24시간 시장의 진행 중 봉은 종가가 아니므로 마지막 완료 봉만 씁니다.
         closes_series = _drop_unclosed_crypto_bars(closes_series, display_ticker)
