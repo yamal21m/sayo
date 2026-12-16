@@ -676,6 +676,17 @@ def _is_us_listed(yf_ticker):
   return True
 
 
+def _is_kr_listed(yf_ticker):
+  """한국 정규장(09:00~15:30 KST) 상장 자산인지 판정합니다."""
+  t = str(yf_ticker)
+  return t == "^KS11" or t.endswith((".KS", ".KQ"))
+
+
+def _is_fx_ticker(yf_ticker):
+  """환율(=X) 시리즈인지 판정합니다."""
+  return "=" in str(yf_ticker)
+
+
 def _asof_regressed(new_asof, prev):
   """새 응답 날짜가 직전 스냅샷 날짜보다 과거면 True(역행 응답 방어).
 
@@ -751,6 +762,48 @@ def _drop_unclosed_crypto_bars(closes_series, display_ticker="", now_utc=None):
   return closes_series
 
 
+# ── 환율 일봉 확정 가드 (UTC 00:00 마감) ─────────────────────────────
+# 야후 환율(=X) 일봉은 UTC 날짜로 묶여 00:00 UTC 에 마감됩니다. 2026-12-16
+# 06:30 KST 회차는 12-15 봉이 아직 진행 중이었는데 그 값을 종가로 읽어
+# USD/KRW 1,339.84원(점수 59)으로 계산했고, 마감 후 1,323.24원(점수 64)으로
+# 수정됐습니다. 그날 11:57·15:59·18:51 KST 회차의 USD/KRW 도 장중 값에 따라
+# 56→58→56 으로 흔들렸습니다(크립토와 같은 원인). 크립토와 같이 아직
+# 마감되지 않은 UTC 일봉을 빼고 직전 확정 종가로 계산합니다.
+def _fx_bar_date(ts):
+  """환율 일봉 라벨 날짜(야후 인덱스의 표기 날짜)를 그대로 돌려줍니다."""
+  try:
+    if getattr(ts, "tzinfo", None) is not None:
+      ts = ts.tz_localize(None)
+  except Exception:
+    pass
+  return ts.date()
+
+
+def fx_daily_bar_complete(bar_date, now_utc=None):
+  """환율 일봉(UTC 00:00 마감)이 확정 종가인지 판정합니다."""
+  now_utc = now_utc or datetime.now(timezone.utc)
+  if getattr(now_utc, "tzinfo", None) is None:
+    now_utc = now_utc.replace(tzinfo=timezone.utc)
+  return bar_date < (now_utc - CRYPTO_BAR_CLOSE_CONFIRM).date()
+
+
+def _drop_unclosed_fx_bars(closes_series, display_ticker="", now_utc=None):
+  """환율 일봉에서 아직 마감되지 않은 UTC 당일 봉을 잘라냅니다."""
+  now_utc = now_utc or datetime.now(timezone.utc)
+  dropped = []
+  while len(closes_series) > 1 and not fx_daily_bar_complete(
+      _fx_bar_date(closes_series.index[-1]), now_utc
+  ):
+    dropped.append(str(_fx_bar_date(closes_series.index[-1])))
+    closes_series = closes_series.iloc[:-1]
+  if dropped and display_ticker:
+    print(
+        f"Warning: {display_ticker} 당일 일봉 {dropped[0]} 은 UTC 00:00 마감 전"
+        " 진행 중인 봉이라 확정 종가에서 제외합니다."
+    )
+  return closes_series
+
+
 # ── 코스피 보조 소스 (네이버 금융 지수 일봉) ─────────────────────────
 # 2026-12-02 00:57·08:38 KST 실행에서 야후 ^KS11 이 직전 스냅샷(12-01)보다 과거인
 # 11-30 일봉을 돌려줘 코스피 지수·변동성이 하루 종일 12-01 값으로 고정됐습니다.
@@ -783,6 +836,40 @@ def kr_daily_bar_confirmed(bar_date, now_kst=None):
   if bar_date > now_kst.date():
     return False
   return kr_session_closed(now_kst)
+
+
+def _kr_bar_date(ts):
+  """한국 일봉 인덱스를 KST 기준 날짜로 바꿉니다."""
+  try:
+    if getattr(ts, "tzinfo", None) is not None:
+      ts = ts.tz_convert(KST)
+    else:
+      ts = ts.tz_localize(KST)
+  except Exception:
+    pass
+  return ts.date()
+
+
+def _drop_unclosed_kr_bars(closes_series, display_ticker="", now_kst=None):
+  """한국 정규장(15:30 KST) 전 당일 일봉(^KS11·.KS·.KQ)을 잘라냅니다.
+
+  네이버 폴백만 이 가드를 쓰고 야후 ^KS11·.KS 경로에는 없어서, 2026-12-16
+  11:57 KST 회차가 코스피 장중 값 5,001(80점/green)을 종가로 올렸고
+  15:59 KST 확정 5,040(78점/yellow)으로 색이 하루 안에 뒤집혔습니다.
+  """
+  now_kst = now_kst or datetime.now(KST)
+  dropped = []
+  while len(closes_series) > 1 and not kr_daily_bar_confirmed(
+      _kr_bar_date(closes_series.index[-1]), now_kst
+  ):
+    dropped.append(str(_kr_bar_date(closes_series.index[-1])))
+    closes_series = closes_series.iloc[:-1]
+  if dropped and display_ticker:
+    print(
+        f"Warning: {display_ticker} 당일 일봉 {dropped[0]} 은 한국장 마감"
+        "(15:30 KST) 전이라 확정 종가에서 제외합니다."
+    )
+  return closes_series
 
 
 def naver_kospi_daily(days=420):
@@ -912,6 +999,7 @@ def get_fx_realized_vol(yf_ticker, label, prev=None, max_retries=2):
     try:
       hist = yf.Ticker(yf_ticker).history(period="3mo")
       closes_series = _last_close(hist)
+      closes_series = _drop_unclosed_fx_bars(closes_series, label)
       closes = [float(c) for c in closes_series.tolist()]
       if len(closes) < 22:
         raise ValueError("history too short")
@@ -1014,7 +1102,8 @@ def get_kospi_realized_vol(prev=None, min_asof=None, max_retries=2):
     try:
       hist = yf.Ticker("^KS11").history(period="3mo")
       closes_series = _last_close(hist)
-      asof = str(closes_series.index[-1].date())
+      closes_series = _drop_unclosed_kr_bars(closes_series, "KOSPI 변동성")
+      asof = str(_kr_bar_date(closes_series.index[-1]))
       # 역행 가드: 이미 반영된 날짜보다 과거 응답이면 최신 스냅샷을 유지합니다.
       if _asof_regressed(asof, {"asof": floor_asof}):
         print(
@@ -1795,6 +1884,16 @@ def analyze_ticker(
               f"Warning: {display_ticker} 당일 일봉 {dropped_asofs[0]} 은 미국장 마감"
               "(16:00 ET) 전이라 확정 종가에서 제외합니다."
           )
+        if len(closes_series) < 30:
+          raise ValueError("confirmed daily bars insufficient")
+      if _is_kr_listed(yf_ticker) and display_ticker not in CRYPTO_TICKERS:
+        # 한국 정규장(15:30 KST) 전 당일 봉은 장중 값이라 확정 종가에서 제외합니다.
+        closes_series = _drop_unclosed_kr_bars(closes_series, display_ticker)
+        if len(closes_series) < 30:
+          raise ValueError("confirmed daily bars insufficient")
+      if _is_fx_ticker(yf_ticker) and display_ticker not in CRYPTO_TICKERS:
+        # 환율(=X) 일봉은 UTC 00:00 에 마감 — 진행 중 봉을 빼고 직전 확정 봉을 씁니다.
+        closes_series = _drop_unclosed_fx_bars(closes_series, display_ticker)
         if len(closes_series) < 30:
           raise ValueError("confirmed daily bars insufficient")
       if display_ticker in CRYPTO_TICKERS:

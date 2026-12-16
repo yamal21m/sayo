@@ -597,6 +597,59 @@ def test_crypto_unclosed_bar_guard():
   )
 
 
+def test_kr_fx_close_guard():
+  """한국장(15:30 KST)·환율(UTC 00:00) 미마감 일봉 제외 — 가짜 시계 검증."""
+  kst = u.KST
+  # 1) 한국장 확정 판정 (12-16 11:57 KST 장중 5,001 → 확정 5,040 사례)
+  cases = [
+      ("11:57 KST 당일 — 장중", datetime(2026, 12, 16, 11, 57, tzinfo=kst), (2026, 12, 16), False),
+      ("15:34 KST 당일 — 확정 여유 전", datetime(2026, 12, 16, 15, 34, tzinfo=kst), (2026, 12, 16), False),
+      ("15:36 KST 당일 — 확정", datetime(2026, 12, 16, 15, 36, tzinfo=kst), (2026, 12, 16), True),
+      ("전일 봉", datetime(2026, 12, 16, 9, 0, tzinfo=kst), (2026, 12, 15), True),
+      ("미래 봉", datetime(2026, 12, 16, 9, 0, tzinfo=kst), (2026, 12, 17), False),
+  ]
+  for name, now_kst, date_parts, want in cases:
+    got = u.kr_daily_bar_confirmed(datetime(*date_parts).date(), now_kst)
+    check(f"한국장 확정 판정 — {name}", got is want, f"{got} != {want}")
+
+  idx = pd.DatetimeIndex(["2026-12-14", "2026-12-15", "2026-12-16"], tz="Asia/Seoul")
+  series = pd.Series([4900.0, 5010.0, 5001.0], index=idx)
+  now_kst = datetime(2026, 12, 16, 11, 57, tzinfo=kst)
+  kept = u._drop_unclosed_kr_bars(series, "KOSPI", now_kst)
+  check("한국장 — 장중 당일 봉 1개 제외", len(kept) == 2, len(kept))
+  check(
+      "한국장 — 마지막 종가가 직전 확정 봉(12-15) 종가",
+      kept.index[-1].date().isoformat() == "2026-12-15" and float(kept.iloc[-1]) == 5010.0,
+      (str(kept.index[-1]), float(kept.iloc[-1])),
+  )
+
+  # 2) 환율 확정 판정 (12-15 봉이 06:30 KST 에는 진행 중, 09:00 KST 뒤 확정)
+  utc = timezone.utc
+  fxcases = [
+      ("UTC 21:20 당일 봉 — 진행 중", datetime(2026, 12, 16, 21, 20, tzinfo=utc), (2026, 12, 16), False),
+      ("UTC 21:20 전일 봉 — 완료", datetime(2026, 12, 16, 21, 20, tzinfo=utc), (2026, 12, 15), True),
+      ("UTC 00:04 — 확정 여유 전", datetime(2026, 12, 17, 0, 4, tzinfo=utc), (2026, 12, 16), False),
+      ("UTC 00:06 — 확정", datetime(2026, 12, 17, 0, 6, tzinfo=utc), (2026, 12, 16), True),
+  ]
+  for name, now_utc, date_parts, want in fxcases:
+    got = u.fx_daily_bar_complete(datetime(*date_parts).date(), now_utc)
+    check(f"환율 확정 판정 — {name}", got is want, f"{got} != {want}")
+
+  idx_fx = pd.DatetimeIndex(["2026-12-14", "2026-12-15", "2026-12-16"], tz="Europe/London")
+  series_fx = pd.Series([1323.32, 1323.24, 1355.19], index=idx_fx)
+  now_utc = datetime(2026, 12, 16, 21, 20, tzinfo=utc)
+  kept_fx = u._drop_unclosed_fx_bars(series_fx, "USD/KRW", now_utc)
+  check("환율 — 진행 중 당일 봉 1개 제외", len(kept_fx) == 2, len(kept_fx))
+  check(
+      "환율 — 마지막 종가가 직전 완료 봉(12-15) 종가",
+      kept_fx.index[-1].date().isoformat() == "2026-12-15" and float(kept_fx.iloc[-1]) == 1323.24,
+      (str(kept_fx.index[-1]), float(kept_fx.iloc[-1])),
+  )
+  # 여름 런던 표기(00:00+01:00)도 라벨 날짜를 그대로 써야 한다(UTC 변환 시 하루 밀림)
+  got = u._fx_bar_date(pd.Timestamp("2026-06-01 00:00", tz="Europe/London")).isoformat()
+  check("환율 — 여름 인덱스 라벨 날짜 유지", got == "2026-06-01", got)
+
+
 def test_crypto_spot_price():
   """크립토 카드 현재가(스팟) 교체 — 점수·지표는 완료 봉 그대로(네트워크 불필요)."""
   idx = pd.DatetimeIndex(
@@ -713,6 +766,8 @@ if __name__ == "__main__":
   test_crypto_unclosed_bar_guard()
   print("── 2-0-1. 크립토 현재가(스팟) 교체·폴백 ──")
   test_crypto_spot_price()
+  print("── 2-0-2. 한국장·환율 미마감 일봉 제외 ──")
+  test_kr_fx_close_guard()
   print("── 2-1. ETF 자금 흐름 표 파싱 ──")
   test_etf_flow_parser()
   test_farside_multi_asset_parser()
