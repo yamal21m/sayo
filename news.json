@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.17 06:32 KST",
+  "updatedAt": "2026.12.17 07:13 KST",
   "partial": false,
   "categories": [
     {
@@ -12,7 +12,7 @@
           "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9IbndOS3VlbExqQWtiamkyY0xnbmNIVm1adVRMRWVPV2ZpSjBYVVRKX1NRc3I2V0pKQ3lBb0ktOFo0eTRZdjMyU3ZoWXpIR1U?oc=5",
           "published": "2026-12-17",
           "why": "사건 · 원달러 환율은 환율 자산 신호의 직접 입력값",
-          "also": 6
+          "also": 7
         },
         {
           "title": "중국 10년물 국채금리 1.5% 사상 최저…'다우 이론' 매도 신호까지 겹쳐 비트코인 숨고르기",
@@ -31,20 +31,20 @@
           "also": 0
         },
         {
-          "title": "[GAM] 미 국채 일드커브가 가리키는 것은...연준 긴축 통례? 경기 질식 위험?",
-          "source": "뉴스핌",
-          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBMUmxjN040MzNSamhIQmkxSldUYU9mYjBWaV9ta2NsbjlPTHhVYmkxZ0VGSG5wVHhfQUZ1VjBITV9zb2xOMXY4MFdXSU92QVdJVnU5SnBWQTZYU3FC?oc=5",
-          "published": "2026-12-16",
-          "why": "정책 · 국채 금리는 채권 가격의 직접 입력값",
-          "also": 1
-        },
-        {
           "title": "기준금리 인상에도 은행 주가 하락…긴축 우려 반영",
           "source": "재경일보",
           "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE84MVBDX240VnZxS2g1ckdlZzlVOXUtNHc2SGR4MGp6dmFtWDhSVWpCT3BuUEg0aU1qRDd5SXAwOU1JZnJ3ZHR4c2hjNA?oc=5",
           "published": "2026-12-16",
           "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
           "also": 3
+        },
+        {
+          "title": "日국채 사들이는 외국인…장기금리 7개월 만에 최저",
+          "source": "한국경제",
+          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE0yaHhQTnBFR3RVMjFNWGNSXzBKbDM2RWVCTGFoTW9rODRBYWtMUGJTcEkxaHE5eHNkSnhEcGJ6UkR3RW9KSkVmQzNDcGZNRzBINkM5WXd0WU5HUQ?oc=5",
+          "published": "2026-12-16",
+          "why": "사건 · 국채 금리는 채권 가격의 직접 입력값",
+          "also": 1
         }
       ]
     },
@@ -150,7 +150,7 @@
           "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9xUXBpZnNUaGFYTkJmcHVERG1jS2tUR05FcnIxcVRnSTQ2UmNKeFVUOERqUlpEYTctYWgwOHlvckxHQ00xdDNJRGpGT0h2VmpkQ0dBcjVuUk1maC0w?oc=5",
           "published": "2026-12-17",
           "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 0
+          "also": 1
         },
         {
           "title": "경기 둔화 전망‥국제유가 4개월 만에 최저",
@@ -158,7 +158,7 @@
           "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9RWk5YOHlpcXJLbHQ1ZEtVM0YwaU1zWEZaaFZpT3dxMEtQXzJ5RzloWktkX09VaGkxVEFGVHhjVl9WY1BHN3FCdnVfelRsTGZ1RDNNVzY4NTg1aEZVT1BSYW9iQ0FzLWVqTEQzUV9EY1JLeGNwQl9yb9IBeEFVX3lxTE9lVUNvcUVPcV9WZkYxdzF6Q01uNklEZkFuejJiWE1oMnJJTE9VLWhDdDNjVEZLMWFFb041VmMtWTNvbGtzdEtzMWZ1VFdEZGFiWmZScWpiUlBQbktEVklPTkYxTEN2MndCbEtmbTZtSUR6dTJVMm13MQ?oc=5",
           "published": "2026-12-16",
           "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 7
+          "also": 6
         },
         {
           "title": "구리값 1년 만에 최저인데…中선 웃돈 하루 새 두 배 ‘쑥’",
@@ -174,7 +174,7 @@
           "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5JLVB4NHJHNVpocm9vdXBPdG8wOVAyczNlY0xpNGtJWnYtaDRkYU1JbGFtQ0VnMmFCOEtJNFlaMGZIRHNTOEFtV1ZWWXZXaEtYRkcza0RKNTl1a19YS29Bb0dkZDBHcTk3dG9j0gFwQVVfeXFMTzlaYXFTMVZVdTdQWnkyMzVvZ001UEFqY1UxOERieUlSeWhHcUdkd3ZLZ3hCQ0lGMWZDOXVQdGtkQlBfUTJxVUpEdERYTi1GVHJBZEdBd2NDQmJ2LXdwV2NNMXI1WWlKMmVLWTBndEtnXw?oc=5",
           "published": "2026-12-15",
           "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 8
+          "also": 7
         },
         {
           "title": "국제유가 급락에 11월 수입물가 4.1%↓…수출물량 역대 최대 증가",
@@ -191,12 +191,12 @@
       "name": "주식 (미·한)",
       "items": [
         {
-          "title": "뉴욕증시, 반도체주 반등에 일제히 상승…나스닥 1.48%↑",
-          "source": "뉴스핌",
-          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5TenZJR0VrcUlObW0waHBRWUtvdzJUMmUwMDFnQjJEYUxfMHFFcnVfVWo5OFl6OWpmNDc0YjlaWDBTejdtT1BURVBSSjJ5Q2VsekRnMUJMVE92VG9v?oc=5",
+          "title": "뉴욕증시, AI 반도체주 강세에 일제히 상승…나스닥 1.5%↑(종합)",
+          "source": "연합뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE11Rjgtd1dYWVdXTW9DOXRmOEx4U3NoNVpmQUNfYXFUTDJtTTJqLVpmcFcydXlVM3NoQXVCRktkTlpfR1pmSlBjdkZUUHJ0cVRVN2ZUdGZEYU5qMlk?oc=5",
           "published": "2026-12-17",
           "why": "나스닥은 미장 성장주 신호의 입력값",
-          "also": 4
+          "also": 7
         },
         {
           "title": "[코스피·코스닥 전 거래일(16일) 주요공시]",
@@ -274,7 +274,7 @@
           "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5OeUN0NWJ4UUdMeWJSTV9PWS0tUWRHVTZ6RFVkNEpLU3daWkpqbXEyVUhTaUJDSTk1WGVUSWl6VzVRU2FEY2dfbHQ0UHRNZFczb1B1VzMtQ3NPdmRnMjJ3eGhtejhiMFF3VEd2ZA?oc=5",
           "published": "2026-12-16",
           "why": "수급 · 이더리움은 크립토 신호의 입력값",
-          "also": 5
+          "also": 3
         }
       ]
     }
