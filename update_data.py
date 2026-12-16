@@ -999,12 +999,17 @@ def get_fx_realized_vol(yf_ticker, label, prev=None, max_retries=2):
     try:
       hist = yf.Ticker(yf_ticker).history(period="3mo")
       closes_series = _last_close(hist)
+      raw_asof = str(_fx_bar_date(closes_series.index[-1]))
       closes_series = _drop_unclosed_fx_bars(closes_series, label)
       closes = [float(c) for c in closes_series.tolist()]
       if len(closes) < 22:
         raise ValueError("history too short")
-      asof = str(closes_series.index[-1].date())
-      if _asof_regressed(asof, prev):
+      asof = str(_fx_bar_date(closes_series.index[-1]))
+      # 직전 스냅샷이 그 진행 중이던 UTC 당일 봉(예: 12-16)을 썼다면, 가드로
+      # 하루 앞선 확정 봉(12-15)으로 돌아가는 것은 정상적인 교정이므로 역행
+      # 방어에서 예외로 둡니다(미국 지수 스냅샷과 같은 규칙).
+      prev_asof = (prev or {}).get("asof") if isinstance(prev, dict) else None
+      if _asof_regressed(asof, prev) and str(prev_asof) != raw_asof:
         print(
             f"Warning: {label} 응답 날짜 {asof} 가 직전"
             f" {prev.get('asof')} 보다 과거라 갱신을 건너뜁니다."
