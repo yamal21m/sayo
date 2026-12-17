@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.17 07:13 KST",
+  "updatedAt": "2026.12.17 11:29 KST",
   "partial": false,
   "categories": [
     {
@@ -7,20 +7,28 @@
       "name": "채권 · 환율",
       "items": [
         {
+          "title": "[채권/외환] 달러 21개월래 최고·美 국채 수익률 상승…연준 추가 긴축 전망",
+          "source": "뉴스핌",
+          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5uTEtzTUhOR0NvcUpvdWpLdFhpSFUzbEtfSzNwZmVRb0hvME5QaFM5bHpVV09VM21DWWVUSW9yTk12WDhMZGhRYnMtR3M1cGNib1Z4UDBqQzhaaFMy?oc=5",
+          "published": "2026-12-17",
+          "why": "정책 · 국채 금리는 채권 가격의 직접 입력값",
+          "also": 0
+        },
+        {
           "title": "원·달러 환율 1,350원 돌파… 이틀 새 27.7원 급등, 한 달여 만 최고",
           "source": "이뉴스코리아",
           "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9IbndOS3VlbExqQWtiamkyY0xnbmNIVm1adVRMRWVPV2ZpSjBYVVRKX1NRc3I2V0pKQ3lBb0ktOFo0eTRZdjMyU3ZoWXpIR1U?oc=5",
           "published": "2026-12-17",
           "why": "사건 · 원달러 환율은 환율 자산 신호의 직접 입력값",
-          "also": 7
+          "also": 4
         },
         {
-          "title": "중국 10년물 국채금리 1.5% 사상 최저…'다우 이론' 매도 신호까지 겹쳐 비트코인 숨고르기",
-          "source": "제민일보",
-          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE54Q1Q5a0tyZDlmR1F2QVJJREg2MFNEOUd2Tk5PeXVxODZaVUlqVUtZQzZ0cVBkRDA3ekNaTERUZFRHOFNSY1VTUFR5UUsydm9YQlhIRzZpRlQwRlNna054bjktM0FtTzQ?oc=5",
+          "title": "기준금리 올랐는데 연금보험 이자는 제자리, 왜?…“공시이율 인상 하한 없어” [머니뭐니]",
+          "source": "헤럴드경제",
+          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBZWEJUSXNLc3EyUDZiZW1FRE5PNlNhbWs2RjNxS1FUamExUG1oVzhBQVBTdGs2WGZaSGRCZFB6OHZVTERfY3hiLUVsS29icWpxTE1XRTNR?oc=5",
           "published": "2026-12-17",
-          "why": "사건 · 국채 금리는 채권 가격의 직접 입력값",
-          "also": 2
+          "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
+          "also": 1
         },
         {
           "title": "월가 전문가 \"美 국채금리 역전, 침체 경고…연준 금리 인상은 실수\"",
@@ -31,19 +39,11 @@
           "also": 0
         },
         {
-          "title": "기준금리 인상에도 은행 주가 하락…긴축 우려 반영",
-          "source": "재경일보",
-          "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE84MVBDX240VnZxS2g1ckdlZzlVOXUtNHc2SGR4MGp6dmFtWDhSVWpCT3BuUEg0aU1qRDd5SXAwOU1JZnJ3ZHR4c2hjNA?oc=5",
+          "title": "[GAM] 미 국채 일드커브가 가리키는 것...연준 긴축 통례? 오버킬?",
+          "source": "뉴스핌",
+          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBMUmxjN040MzNSamhIQmkxSldUYU9mYjBWaV9ta2NsbjlPTHhVYmkxZ0VGSG5wVHhfQUZ1VjBITV9zb2xOMXY4MFdXSU92QVdJVnU5SnBWQTZYU3FC?oc=5",
           "published": "2026-12-16",
-          "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
-          "also": 3
-        },
-        {
-          "title": "日국채 사들이는 외국인…장기금리 7개월 만에 최저",
-          "source": "한국경제",
-          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE0yaHhQTnBFR3RVMjFNWGNSXzBKbDM2RWVCTGFoTW9rODRBYWtMUGJTcEkxaHE5eHNkSnhEcGJ6UkR3RW9KSkVmQzNDcGZNRzBINkM5WXd0WU5HUQ?oc=5",
-          "published": "2026-12-16",
-          "why": "사건 · 국채 금리는 채권 가격의 직접 입력값",
+          "why": "정책 · 국채 금리는 채권 가격의 직접 입력값",
           "also": 1
         }
       ]
@@ -52,6 +52,22 @@
       "id": "metal",
       "name": "귀금속 (금·은)",
       "items": [
+        {
+          "title": "[오늘 금 시세] 국내 금값 하락세, 미 금리 인상 우려에 국제 시세 3700달러 하회",
+          "source": "데이터투자",
+          "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE92Z0pRNU0zaU1LOW85OVo1T0dYNXF2aXdraVZyMHlmazFsWURVMWVXQ3g1SWFCMXo0dzM2clRzb1QyaHNialN4TEliM2g4akhnb0FhVE45azNGTEdZbTJuazlyUEdxZ01SdU1POE1wYlNFQkU?oc=5",
+          "published": "2026-12-17",
+          "why": "정책 · 국제 금값은 GLD 가성비 신호의 직접 입력값",
+          "also": 1
+        },
+        {
+          "title": "국제 금값, 美 금리 인상 전망에 급락⋯금 선물 2.7%↓",
+          "source": "이투데이",
+          "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1xZ3VsNzNPVnZNRWIxaWdMUE9BZ3pTUDdxbWhPZGpQNlZTNTZabjZFNWZiTnRBRjdZaGVEalJERHZnYWhxS29lX2Fqc1hXeFRCaGFxYw?oc=5",
+          "published": "2026-12-17",
+          "why": "정책 · 국제 금값은 GLD 가성비 신호의 직접 입력값",
+          "also": 0
+        },
         {
           "title": "고점 대비 31% 빠진 금값…지금이 기회일까",
           "source": "뉴시스",
@@ -75,22 +91,6 @@
           "published": "2026-12-16",
           "why": "은값은 SLV 가성비 신호의 직접 입력값",
           "also": 1
-        },
-        {
-          "title": "국제유가, 내년 글로벌 원유공급 과잉 전망 등 영향 하락반전-WTI 배럴당 76달러대…국제금값, 저가매수세 유입 등에 4거래일만 반등",
-          "source": "이코노뉴스",
-          "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBNR2VUOC05QmdKc0lyVTlaZGZCc1ptanZqUmFkVnZJbmY2Y3dJamZSUmVCVDZyWEN4czVQdlpjSndzV1ZKU2ZvUkhzdzUzanhDLTZDa2JuUDViNkdIcXg4eW1iMm9FcUlmX0dqajRn?oc=5",
-          "published": "2026-12-16",
-          "why": "수급 · 국제 금값은 GLD 가성비 신호의 직접 입력값",
-          "also": 1
-        },
-        {
-          "title": "[금/유가] 달러 강세·금리 인상 전망에 금값 2% 급락…유가 소폭 반등",
-          "source": "뉴스핌",
-          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5MWU1PSEVoSUNBUkRiMzl6c1poZ0pweUd6d3ZDVzhWNXBJbEgtT0RMYkRwcFhNeE5jM0hyRElnVGt6cExXNnRYZ3htOFVtSXBLS0dNQktzZW8wUHdJ?oc=5",
-          "published": "2026-12-15",
-          "why": "정책 · 국제 금값은 GLD 가성비 신호의 직접 입력값",
-          "also": 0
         }
       ]
     },
@@ -109,7 +109,7 @@
         {
           "title": "이지스는 팔고 신한은 산다…엇갈린 상장리츠 생존 전략",
           "source": "한스경제",
-          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFA2cFpTOFZOZ3ZzNjBhenZnVjNaTTd1QTVqRm5PV0g4QmxoblNfc1NkRUI0SDQ3N3pZUy1Ib2loRU9aR2QzdG5UZnROVTloblZlY1d2V2RwVFdJT3ZmMlZKWndBV0RlQWw0TmpGSdIBb0FVX3lxTFA0UTZvRklzMzdpbGVMbVNqS1M2NGxKU084cGlOZGpGM3hPeER0MF9ybmFUb2ZvbEo3eTlQZHpTVXpBYkpWVUFoeFhLQ2gxNVl6MnExSjJjTFhocjBURG05enh0Nk41MVFKSnhyam9pRQ?oc=5",
+          "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE10by1neGo1WjdWaTJDZTZ1OTFLdnA0SXJxSzRTa3ZaYWdPbHRHeXdGOWpQcS1wcnUwQzlLTFhtSEp5OHR5NXJETlVjWGhZYTloVmJsdmQwa01yOG1QRWFzdEViTTZfclM2YlNz0gFvQVVfeXFMUDRRNm9GSXMzN2lsZUxtU2pLUzY0bEpTTzhwaU5kakYzeE94RHQwX3JuYVRvZm9sSjd5OVBkelNVekFiSlZVQWh4WEtDaDE1WXoycTFKMmNMWGhyMFREbTl6eHQ2TjUxUUpKeHJqb2lF?oc=5",
           "published": "2026-12-16",
           "why": "정책 · 리츠는 금리·배당에 민감해 리츠 신호의 근거",
           "also": 0
@@ -145,12 +145,28 @@
       "name": "원자재 (유가·구리)",
       "items": [
         {
-          "title": "[금/유가] 중동 유조선 피격에 유가 3% 급등…금리 우려 속 금값 2주래 최저",
-          "source": "뉴스핌",
-          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9xUXBpZnNUaGFYTkJmcHVERG1jS2tUR05FcnIxcVRnSTQ2UmNKeFVUOERqUlpEYTctYWgwOHlvckxHQ00xdDNJRGpGT0h2VmpkQ0dBcjVuUk1maC0w?oc=5",
+          "title": "국제유가, 중동 유조선 피격에 3% 안팎 급등",
+          "source": "헤럴드경제",
+          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1EY0ZYWWF3X3h2T2FqcEx6NDdKMk1vV0R4d0xyTkw1STZzQnpnbGl0Q1p5S29sQzBaa2hQN0tkSE1PM01jYjRqV3pwQmdraUsweHQyVFRB?oc=5",
           "published": "2026-12-17",
           "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 1
+          "also": 5
+        },
+        {
+          "title": "\"제주항공, 목표가 1.3만↑…유가 급락\"-하나",
+          "source": "머니투데이",
+          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBncVYwbjMwQXhyUVRzUHBFRHJscUVjM3VvTlhSSVRvYm1VX2p3S0tkNmYxZF9WU0lLa3QzOFlYcjNkUTBscjF2RWFxSWpXX25NWHlYaGVQVUZ6VkdqRlYwRVRmN1d3ZF930gFuQVVfeXFMUDdXM3pxdFFIUXpyUW1Ub0d2NnFYZWoxMlZWV1R2Um5MLTIzeFo5VW5hRFRLay1qNXpzN3plY2wtc2NmdFN3VGtqaDZBZGZYOGlZeHphdzh6cXlCRGt2cGQxNFFsdEI1RjZXNGZCZnc?oc=5",
+          "published": "2026-12-17",
+          "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
+          "also": 2
+        },
+        {
+          "title": "\"제주항공, 유가 하락에 2027년 영업익 상향…목표가↑\"-하나",
+          "source": "한국경제",
+          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE4wMlM0aElYNC12R0JWdERQSGVUdVp6eFFkWll6TzBZXzRqSFZKYVJBWW5YNHo5ZTRoX0JoNlJjdjJORXYxVG9vdDNYSVZYejdmZThFb0dydUVJdw?oc=5",
+          "published": "2026-12-17",
+          "why": "유가는 원자재(원유) 신호의 직접 입력값",
+          "also": 3
         },
         {
           "title": "경기 둔화 전망‥국제유가 4개월 만에 최저",
@@ -158,7 +174,7 @@
           "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9RWk5YOHlpcXJLbHQ1ZEtVM0YwaU1zWEZaaFZpT3dxMEtQXzJ5RzloWktkX09VaGkxVEFGVHhjVl9WY1BHN3FCdnVfelRsTGZ1RDNNVzY4NTg1aEZVT1BSYW9iQ0FzLWVqTEQzUV9EY1JLeGNwQl9yb9IBeEFVX3lxTE9lVUNvcUVPcV9WZkYxdzF6Q01uNklEZkFuejJiWE1oMnJJTE9VLWhDdDNjVEZLMWFFb041VmMtWTNvbGtzdEtzMWZ1VFdEZGFiWmZScWpiUlBQbktEVklPTkYxTEN2MndCbEtmbTZtSUR6dTJVMm13MQ?oc=5",
           "published": "2026-12-16",
           "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 6
+          "also": 4
         },
         {
           "title": "구리값 1년 만에 최저인데…中선 웃돈 하루 새 두 배 ‘쑥’",
@@ -167,22 +183,6 @@
           "published": "2026-12-16",
           "why": "사건 · 구리 가격은 경기 민감 원자재 신호의 입력값",
           "also": 2
-        },
-        {
-          "title": "유가 급락에 수입물가 뚝…수출물량은 역대 최대폭 증가",
-          "source": "머니투데이",
-          "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5JLVB4NHJHNVpocm9vdXBPdG8wOVAyczNlY0xpNGtJWnYtaDRkYU1JbGFtQ0VnMmFCOEtJNFlaMGZIRHNTOEFtV1ZWWXZXaEtYRkcza0RKNTl1a19YS29Bb0dkZDBHcTk3dG9j0gFwQVVfeXFMTzlaYXFTMVZVdTdQWnkyMzVvZ001UEFqY1UxOERieUlSeWhHcUdkd3ZLZ3hCQ0lGMWZDOXVQdGtkQlBfUTJxVUpEdERYTi1GVHJBZEdBd2NDQmJ2LXdwV2NNMXI1WWlKMmVLWTBndEtnXw?oc=5",
-          "published": "2026-12-15",
-          "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 7
-        },
-        {
-          "title": "국제유가 급락에 11월 수입물가 4.1%↓…수출물량 역대 최대 증가",
-          "source": "연합인포맥스",
-          "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE82RlM4cDRmM1M2eV94VVNDZGh5RFhIN1VoOXNXUjRzWFdrOGhTdnQxRUdGTUlZQVNvSVRPamdXVjlqMDQxOURUbjk1RXBHNVVINXdtT0lid2pnaVZIWGVSWXJncGRFeU5KVE9SUUk5b2w?oc=5",
-          "published": "2026-12-15",
-          "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 4
         }
       ]
     },
@@ -191,36 +191,36 @@
       "name": "주식 (미·한)",
       "items": [
         {
-          "title": "뉴욕증시, AI 반도체주 강세에 일제히 상승…나스닥 1.5%↑(종합)",
-          "source": "연합뉴스",
-          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE11Rjgtd1dYWVdXTW9DOXRmOEx4U3NoNVpmQUNfYXFUTDJtTTJqLVpmcFcydXlVM3NoQXVCRktkTlpfR1pmSlBjdkZUUHJ0cVRVN2ZUdGZEYU5qMlk?oc=5",
+          "title": "[AI MY 증시전망] 美 반도체주 급등에 코스피 5200선 회복 시도",
+          "source": "뉴스핌",
+          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5NcEEyQjlJTS1HREpzSlVtQllYQ0V2NHlxTld6M3dCTzdSRW1EdmtYRlRXTXJJMk9oVEJlcEJKOHZfZGszd1NBRDA0d1VLMXdURnJETXU4Skl5ZVFR?oc=5",
+          "published": "2026-12-17",
+          "why": "사건 · 코스피는 국내 주식 신호의 직접 입력값",
+          "also": 2
+        },
+        {
+          "title": "애플·트럼프發 훈풍에 반도체주 급등…나스닥 1.44%↑",
+          "source": "파이낸셜뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE01bHU5MWtBZkxoLU5ManY0OVhDa3BqVUJSRnRLdWthZy1idWRMalVPcGZ0b2tHazJ2WnotTU9lRVkzakxNSmhVZFBoZ1dlVkdRUzZmaWVDa2VvQQ?oc=5",
+          "published": "2026-12-17",
+          "why": "사건 · 나스닥은 미장 성장주 신호의 입력값",
+          "also": 2
+        },
+        {
+          "title": "애플·마이크론 85억달러 계약에 반도체주 반등… 나스닥 1.5% 올라",
+          "source": "조선일보",
+          "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPTmFnNGg3Q2FvbUZha2tyTmlIWEczSGVCeFBvUkFEUFRFUVVkV29uQ2l2OWZYUHNBMmRHODdmaExCcnJTdGpxNTg0eGhneC1BR2o2TDdPd3VOUk5TUFNpVkVILWhwdVMwbWYwTnYtV1VNNkxYamo0aldRdURHdG9lV0dQNGlUMWxn?oc=5",
           "published": "2026-12-17",
           "why": "나스닥은 미장 성장주 신호의 입력값",
-          "also": 7
-        },
-        {
-          "title": "[코스피·코스닥 전 거래일(16일) 주요공시]",
-          "source": "연합뉴스",
-          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5TbFhERTNKT1BDcHlBQ2UtaHIxeHFLZGtuTWZCTHkwSERQTmNIUGtfbkRCUzMzUWNPN05feENOOEIwWkVheW5CeVdISkdWZk16SjY2aDVadzBPSkHSAWBBVV95cUxNM2tRM2ZJTWpjOGltNVYyZDNVT1BNWDlUUWFBSTZyOTFsVFZ1bmwwMGdRVmMzbXc3b0dwUjVzcGFXWnJRazRucFVZRWZGMHZoVjJhS1VSelhKRGoxYnJEMzc?oc=5",
-          "published": "2026-12-17",
-          "why": "코스피는 국내 주식 신호의 직접 입력값",
-          "also": 1
-        },
-        {
-          "title": "美나스닥100 '데드크로스'…기술주 추가 하락 경고등",
-          "source": "뉴시스",
-          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1jbGsyVXExbTlrRm5rNFN0cm51OTNpX2V3SExTbWYyd0JON2NZVmdCNzUzVW9WU0c0dW1mSURNUnNSaWRxV0pXU1ZKRDFLZ3g4ZGdlMHZBcDFBeGp0RFpRR9IBeEFVX3lxTFBZeF94cHRnV05sUlpES0lBM010SGNwR2I1LURDS1dlX3N1NFJxeXRGQW9ObjJhWEItd2NZWWZZWFk0NXZwamU3VWlqcGN4WGlTMG1maXo4MkFXbnd3R3paUTlHWnY4VENmR1A3UFJWbDBIbmtDOVc3ZA?oc=5",
-          "published": "2026-12-16",
-          "why": "사건 · 나스닥은 미장 성장주 신호의 입력값",
-          "also": 3
-        },
-        {
-          "title": "다우·나스닥, 올해 상승분 다 날렸다…엔비디아는 연중 최저가[월가 업&다운]",
-          "source": "한국경제",
-          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1IZEkzT3RLZnpfNk5TLXBkN0MzUFNuMldoV1RDOFFWS2R0SWdxeVhYRlRMWlg0QllBZzhGMjlJZTJwQVlpT1lodmg1NzFKd2M0Tl9DVnpadEFuZw?oc=5",
-          "published": "2026-12-16",
-          "why": "사건 · 나스닥은 미장 성장주 신호의 입력값",
           "also": 4
+        },
+        {
+          "title": "뉴욕증시, AI 반도체주 강세에 일제히 상승…나스닥 1.5%↑(종합)",
+          "source": "연합뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE11Rjgtd1dYWVdXTW9DOXRmOEx4U3NoNVpmQUNfYXFUTDJtTTJqLVpmcFcydXlVM3NoQXVCRktkTlpfR1pmSlBjdkZUUHJ0cVRVN2ZUdGZEYU5qMlnSAWBBVV95cUxPRHhKdk5nWG9fMjdnbUNWQkRUMTAzVjl4aEhPa1VySG1KTXRrQmQ1cTcybVRYMjZRNjYwekI1b3p2b2lFaTBQMU8zLWh3MzNJTDl3eGZ0Sk9MTV9SbExINVo?oc=5",
+          "published": "2026-12-17",
+          "why": "나스닥은 미장 성장주 신호의 입력값",
+          "also": 10
         },
         {
           "title": "[미국 특징주] JP모간·제프리스, S&P500 목표치 줄하향… \"연준·AI 리스크 경계\"",
@@ -237,20 +237,20 @@
       "name": "크립토 (코인)",
       "items": [
         {
+          "title": "이더리움 인스티튜셔널, 이더리움 코리아 주관사 논스클래식과 협약",
+          "source": "뉴스1",
+          "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE15eVhKQ1FlTU5BUVNQdHJtNFBSVFNIQ2dEMW11RTd3YjNmYlVna3pjVVFNM1FZT3Z5WWJYUHZpQUFNUkNmYTVpdFFscHJNNG9Wel9zRzVXWGgyLXgydVFBWmhIalF3UQ?oc=5",
+          "published": "2026-12-17",
+          "why": "이더리움은 크립토 신호의 입력값",
+          "also": 1
+        },
+        {
           "title": "[코인 시황] 비트코인, 4만3000달러선으로 후퇴…美 추가 긴축·ETF 자금 이탈에 '휘청'",
           "source": "뉴스핌",
           "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5aMjBJaDYzaVEzTlN5TDVHLTVMa1dZYkVIcnU0QVR1M0hNTlF1T2E2YmNyMnJNY2xGNkE0d29feEsxeXpPRk9fb3JCS1lScXN5WHhmdnN0Qnkxb29B?oc=5",
           "published": "2026-12-16",
           "why": "정책 · 비트코인은 크립토 신호의 직접 입력값",
           "also": 3
-        },
-        {
-          "title": "美 긴축·보안 우려 겹친 비트코인…3만6000弗대 추락 경고",
-          "source": "매일경제",
-          "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9zWXRvaXBBQ25ZR2lQeElzeGtpbFhoeHQ5eTk1VkdwSzRDcTE2N012Rm55c2xDZjNUU09yajVUb1JkTHlXUjNHUnVsSVhVMEZEQS1kRw?oc=5",
-          "published": "2026-12-16",
-          "why": "정책 · 비트코인은 크립토 신호의 직접 입력값",
-          "also": 0
         },
         {
           "title": "디지털자산 제도화 앞서가는 주요국…\"韓도 규제 개선해야\"",
@@ -269,12 +269,12 @@
           "also": 0
         },
         {
-          "title": "윈터뮤트 \"비트코인·이더리움 ETF 자금 흐름 개선…지속 여부가 관건\"",
-          "source": "TradingView",
-          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5OeUN0NWJ4UUdMeWJSTV9PWS0tUWRHVTZ6RFVkNEpLU3daWkpqbXEyVUhTaUJDSTk1WGVUSWl6VzVRU2FEY2dfbHQ0UHRNZFczb1B1VzMtQ3NPdmRnMjJ3eGhtejhiMFF3VEd2ZA?oc=5",
+          "title": "가상화폐 규제 완화하는 미국, 기관 자금 유입으로 이어질까",
+          "source": "갤러리",
+          "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE14d2VRZWhxM2Ffd2Nhd1c0aVl6aDBFRkRLeXlkUmQwbFhrZnVSXzRqSWxKeXRsTHg0amRacTk1N2NFUkZCME9SOGdhR2VqUnBaSmtIZTROWWljc0UyMzZfdWltWFNpT1E5UXlQZFRIa201UQ?oc=5",
           "published": "2026-12-16",
-          "why": "수급 · 이더리움은 크립토 신호의 입력값",
-          "also": 3
+          "why": "정책 · 가상자산 규제는 크립토 수급·변동성의 배경",
+          "also": 0
         }
       ]
     }
