@@ -142,7 +142,7 @@ def validate_schema(path):
     main = latest.get("main") or {}
     check(
         "etfFlows 주요 종목 5개 키",
-        all(t in main for t in ("IBIT", "FBTC", "BITB", "ARKB", "GBTC")),
+        all(t in main for t in ("IBIT", "FBTC", "BITB", "TBIT", "GBTC")),
         sorted(main.keys()),
     )
     streak = etf.get("streak") or {}
@@ -340,15 +340,24 @@ def test_farside_multi_asset_parser():
   # 발행사 로고 alt 가 중복(Blackrock 2개)이어도 티커 행이 있으면 그대로 읽습니다
   check("ETH 파싱 — alt 중복 허용", days[1]["flows"]["ETHB"] == -30.8, days[1]["flows"])
 
-  # 티커 순서가 바뀌거나 없으면 수치를 붙이지 않고 거부합니다
-  broken = table(["FETH", "ETHB", "ETHA"], eth_alts, [
+  # 티커 표기만 바뀌고(펀드 이름 변경) 발행사 열 순서가 그대로면 같은 열로 읽습니다
+  #   — 2026-12-14 ARKB → TBIT 개명 때 Farside 표가 이렇게 바뀌었습니다.
+  renamed = table(["XXXX", "ETHB", "ETHA"], eth_alts, [
       ("07 Dec 2026", ["1", "2", "3"], "6"),
-  ]).replace('<td>FETH</td>', '<td>XXXX</td>')
+  ])
+  days_r = u._parse_etf_flow_table(renamed, eth_tickers, eth_alts)
+  check("ETH 파싱 — 티커 개명은 alt 순서로 허용", days_r[0]["flows"]["ETHA"] == 1,
+        days_r[0]["flows"])
+
+  # 티커 순서도 발행사 순서도 바뀌면 수치를 붙이지 않고 거부합니다
+  broken = table(["FETH", "ETHB", "ETHA"], ["Fidelity", "Blackrock", "Blackrock"], [
+      ("07 Dec 2026", ["1", "2", "3"], "6"),
+  ])
   try:
     u._parse_etf_flow_table(broken, eth_tickers, eth_alts)
-    check("ETH 파싱 — 다른 티커 순서 거부", False, "거부하지 않음")
+    check("ETH 파싱 — 열 순서가 다르면 거부", False, "거부하지 않음")
   except Exception:
-    check("ETH 파싱 — 다른 티커 순서 거부", True)
+    check("ETH 파싱 — 열 순서가 다르면 거부", True)
 
   # 실제 설정값이 자산별로 준비돼 있는지(오타·빈 목록 방지)
   by_id = {m["id"]: m for m in u.ETF_ASSETS}

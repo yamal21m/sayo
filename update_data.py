@@ -1977,7 +1977,9 @@ ETF_FLOW_ISSUERS = [
     ("Blackrock", "IBIT"),
     ("Fidelity", "FBTC"),
     ("Bitwise", "BITB"),
-    ("Ark", "ARKB"),
+    # ARK 21Shares Bitcoin ETF 는 2026-12-14 부터 이름·티커를 바꿨습니다(ARKB → TBIT,
+    # 21Shares Bitcoin ETF). Farside 도 새 티커로 표기하며 발행사 로고는 그대로 Ark 입니다.
+    ("Ark", "TBIT"),
     ("Invesco", "BTCO"),
     ("Franklin", "EZBC"),
     ("Valkyrie", "BRRR"),
@@ -1988,7 +1990,7 @@ ETF_FLOW_ISSUERS = [
     ("Grayscale", "BTC"),
 ]
 # 화면에 칩으로 보여 줄 주요 발행사
-ETF_FLOW_MAIN = ["IBIT", "FBTC", "BITB", "ARKB", "GBTC"]
+ETF_FLOW_MAIN = ["IBIT", "FBTC", "BITB", "TBIT", "GBTC"]
 ETF_FLOW_DAYS = 12  # data.json 에 남길 최근 거래일 수(표에는 약 3주치가 있습니다)
 ETF_FLOW_HEADERS = {
     "User-Agent": (
@@ -2232,27 +2234,39 @@ def _parse_etf_flow_table(page, tickers=None, alts=None, max_days=ETF_FLOW_DAYS)
     raise RuntimeError("ETF 표에 행이 없습니다")
   rows_cells = [re.findall(r"<t[hd][\s\S]*?</t[hd]>", row, re.I) for row in rows]
 
-  # 1) 헤더 검증 — 티커 행이 가장 확실하고, 없으면 발행사 alt 순서로 확인합니다.
-  #    티커처럼 생긴 행이 있는데 순서가 다르면 alt 로 넘어가지 않고 바로 거부합니다
+  # 1) 헤더 검증 — 티커 행이 가장 확실하고, 없거나 표기만 바뀌었으면 발행사 alt 순서로 확인합니다.
+  #    티커 행이 우리 목록과 같은 순서면 그대로 쓰고, 다르면 alt 순서가 정확히 맞을 때만
+  #    같은 열로 인정합니다(펀드 이름·티커 변경은 열 순서를 바꾸지 않습니다).
+  #    alt 순서마저 다르면 수치를 티커에 붙이지 않고 거부합니다
   #    (열 순서가 바뀐 표에 우리 순서로 숫자를 붙이는 사고 방지).
-  width = None
+  ticker_inner, ticker_width = None, None
   for cells in rows_cells:
     texts = [_etf_cell_text(c) for c in cells]
     inner = texts[1:-1]
     if len(inner) >= 2 and all(re.fullmatch(r"[A-Z]{2,6}", t or "") for t in inner):
-      if inner != tickers:
-        raise RuntimeError(
-            "ETF 표 티커 열 순서가 예상과 다릅니다: " + ",".join(inner)
-        )
-      width = len(texts)
+      ticker_inner, ticker_width = inner, len(texts)
       break
+  alt_width = None
+  for cells in rows_cells:
+    row_alts = [_etf_cell_alt(c) for c in cells]
+    if len(row_alts) >= len(alts) + 2 and row_alts[1:len(alts) + 1] == alts:
+      alt_width = len(row_alts)
+      break
+  width = None
+  if ticker_inner is not None and ticker_inner == tickers:
+    width = ticker_width
+  elif alt_width is not None:
+    width = alt_width
+    if ticker_inner is not None:
+      print(
+          "Warning: ETF 표 티커 표기가 달라 발행사 로고 순서로 열을 확인했습니다 — "
+          + ",".join(ticker_inner)
+      )
   if width is None:
-    for cells in rows_cells:
-      row_alts = [_etf_cell_alt(c) for c in cells]
-      if len(row_alts) >= len(alts) + 2 and row_alts[1:len(alts) + 1] == alts:
-        width = len(row_alts)
-        break
-  if width is None:
+    if ticker_inner is not None:
+      raise RuntimeError(
+          "ETF 표 티커 열 순서가 예상과 다릅니다: " + ",".join(ticker_inner)
+      )
     raise RuntimeError("ETF 표 헤더(티커·발행사 순서)를 확인하지 못했습니다")
 
   # 2) 날짜 행만 골라 수치를 읽습니다. (헤더·수수료·Total/Average 행은 제외)
