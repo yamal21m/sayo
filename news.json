@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.19 22:16 KST",
+  "updatedAt": "2026.12.20 00:00 KST",
   "partial": false,
   "categories": [
     {
@@ -12,7 +12,7 @@
           "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1kNUVjNUZyMHBZWEYtRzIwWUh5ZWhSVGlvel9ndjFEdHBUS1l3Z3JuMkg5MFFWbHoxMGY5bnFxTVUydHc5QTdvRFdEdmtXcUx6Rko5aGp3QmRHMlp6eHB4RtIBeEFVX3lxTE1ZQ3JERzBrcWFKZjV5SkIxZVhQdjUxVzNkTlplTjI5d0RsWW5LYkM3c1o2azRJUzhtSlJkV0N3M2llSkVtb3V3NXdIVUcxcU1wVUFtSE1GX1pUbllydzV0SWc0S0RNMDNvNHFjczZSQkpJWnZmVWJBMg?oc=5",
           "published": "2026-12-19",
           "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
-          "also": 3
+          "also": 4
         },
         {
           "title": "일본은행, 기준금리 1.5%로 인상…올해 세 번째 금리 인상",
@@ -20,7 +20,7 @@
           "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5tMFFGVVVoejdDTFdzTVF6bVhNTWFaRjVOdXZkb3NWdmJpaHBWZ2pvREhSZEg4Y0Rad21EQUhVSU5Td28tYW9NanB3d1JEWVAzeWZrSzhvRzlKMGxxcnBlctIBeEFVX3lxTFA0akZvNXE2YVozTFNIYmZwcDBGM29KaVpJSm9hNkpLcENGeEZfMmlrQnJpOF9FWXNpMkVvMG5OMHhNS3lhNUItbnkwT05tcFNGUlFYdzZoNHlSTlFPTW42Tzg4X2Z1NkZueW5ZeVRxUV9HcGZCdi04bg?oc=5",
           "published": "2026-12-18",
           "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
-          "also": 17
+          "also": 19
         },
         {
           "title": "한은 파업 땐 어떤 일이…계좌이체·기준금리 결정 괜찮을까",
@@ -131,11 +131,11 @@
           "also": 0
         },
         {
-          "title": "한화리츠, 미래에셋운용 지분 26.51%로 늘어…134,278주 증가",
-          "source": "파이낸스투데이",
-          "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1ZM1dLVmNPa0tzX2RYdTZQUV9wR245M2d1cFozeF9TRDZuTTdQMWo2all3N1FtUXBTdDNlR29NazNZaFNhWFFJMk1tbTZ1WnEwNDlKOURYT0ZsSkt6LVIzWW5UVVhrY3h1NHo4?oc=5",
+          "title": "\"고금리엔 자산 팔고, 배당 지키고\"…이지스·신한, 리츠들 재정비한다",
+          "source": "마켓인",
+          "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBQSFFWTFRrUTQ3VWFTNUxzeDF1eUszQ3FwUS1uRDMxTWJmMkNIZEdVaUptbEZZNjBSZG1pU003UXB0eVBoYVlsM3FYbzIzQUEzNmI4NlhjZ01USFdyNDlRdWRXNkI2RkJVY2g5ZGdVLTRwcGs?oc=5",
           "published": "2026-12-17",
-          "why": "리츠는 금리·배당에 민감해 리츠 신호의 근거",
+          "why": "리츠 배당은 리츠 신호의 직접 근거",
           "also": 0
         }
       ]
@@ -161,14 +161,6 @@
           "also": 0
         },
         {
-          "title": "이번주 전국 주유소 기름값 하락…국제유가는 반등",
-          "source": "이데일리",
-          "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQTGNlSXEteXFNdkxBVFJhYkRLbjdCcVZiOHpreHlpYUdPNlRvajk2aHNlUXN1MFVndGJQSXNCTXJXRU5mUUhQYmdCSEhrakQ5aG9xNmVYaEJ2LVNNUFpRRUQ2TVNHc0FGOG5Fa2pOYjhYcXdmcXRNRUdQSzZVazFqTw?oc=5",
-          "published": "2026-12-19",
-          "why": "유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 1
-        },
-        {
           "title": "효성중공업, 美 JV 선수금 2조6000억…구리값 2만원은 변수",
           "source": "블로터",
           "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBNekNOcXp1eFpBYUdvNy1CLXc3V2RqNDVEQmZXam5kalR2akMzMVJ5VmM1TFRmQXJ3cjJDTWdQUjBYOFNKTnpZNmNWV2VKVFVEcVloVlB4TDZwWWZLTEtEOEtNeGFsUXFz0gFsQVVfeXFMTVhhX1ExTVJ2ZlZtaXVBY1FoR1QzVWFxUzVEME1mb0d3VGgxY1VFM2FKRzBwZkRDT29FX1hudHdVTlBYVEY5RFZsdlBPVEI2WXl5aU5xZzNOb3RvckpvSUxMTnZHNERmMDhPcFg5?oc=5",
@@ -182,7 +174,15 @@
           "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9kMEtyY3V1UlRKMG1UeWNFUUpGdFRGMlhKei1mTk84bGhrdElWa2ctMi1tM3Mxd2RKTVl5UlVuaHEyVlQxeENtd1F2Y20xSVFkN1hkd1JpNjItdw?oc=5",
           "published": "2026-12-18",
           "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 9
+          "also": 3
+        },
+        {
+          "title": "국제유가 4% 급등…이란, 중동 유조선 공격 확대",
+          "source": "뉴스1",
+          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBaZkhrSlFHR2tMS1pDYm9fcWMxQkJpMXlZV0wyREJDbjd1aGpWZkdzcWt6Nm11VkpNWU5OZzFkUE05UTVaV0Fja0JrblhiendNMGNkaUpiMzMxTnpPS1NfdlBPZ1FDbDA?oc=5",
+          "published": "2026-12-18",
+          "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
+          "also": 3
         }
       ]
     },
@@ -220,7 +220,7 @@
           "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQaVRjX3I1dlE2U1loZnVTVEk1X0c4OC1DakRwajVCTVVCY2QtWGFvMXlUYi0tYVQwR3h3NkR1czBkNExoTDF2VkpKTHNzQVN0UHRvV3lzV3haSTdjTWV6Z01xS1JVMzlpUTNqbzY3QlhFWnhVSEppVy0yckJyY1U2WQ?oc=5",
           "published": "2026-12-19",
           "why": "사건 · 나스닥은 미장 성장주 신호의 입력값",
-          "also": 3
+          "also": 2
         },
         {
           "title": "코스피 빠질 때 나홀로 527% 폭등…‘안랩’에 무슨 일이",
@@ -242,15 +242,7 @@
           "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNcXhlc2hmWGVZaXYtaEEtMnRQcXhXX1FTd1VhNG5TWTZlQzA5WC04Mmo4ZUVEcWp5eXM4QmtZcHhlai1OS045bjh5VXZoRzl4cDdIdUk1bEEzQTJwQjZteVFPXzhqWmo0V0dBZHdEWTA5MHp6U216RVRmaHhtclh5TWJPeDFSY1p4SE40QVpR?oc=5",
           "published": "2026-12-19",
           "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
-          "also": 4
-        },
-        {
-          "title": "“더는 물 탈 돈도 없는데” 비명…비트코인 미실현손실 538조원 찍었다, 4년전 약세장의 두배",
-          "source": "헤럴드경제",
-          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9rcWRvRXZHLUlqMmxQbVk0ck5yYm1SUXRQNEF6S0dJVlV6YzVUWnd0S0JRdUhwTXp5Z29mVVhWLXJHN09oMWRWVUlZNTU5OGxMOFFRczVB?oc=5",
-          "published": "2026-12-19",
-          "why": "비트코인은 크립토 신호의 직접 입력값",
-          "also": 3
+          "also": 6
         },
         {
           "title": "이더리움 현물 ETF 2거래일째 유입세...하루 4300만 달러 유치",
@@ -261,20 +253,28 @@
           "also": 4
         },
         {
+          "title": "“더는 물 탈 돈도 없는데” 비명…비트코인 미실현손실 538조원 찍었다, 4년전 약세장의 두배",
+          "source": "헤럴드경제",
+          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9rcWRvRXZHLUlqMmxQbVk0ck5yYm1SUXRQNEF6S0dJVlV6YzVUWnd0S0JRdUhwTXp5Z29mVVhWLXJHN09oMWRWVUlZNTU5OGxMOFFRczVB?oc=5",
+          "published": "2026-12-19",
+          "why": "비트코인은 크립토 신호의 직접 입력값",
+          "also": 2
+        },
+        {
+          "title": "美 비트코인 현물 ETF, 이번 주 9억달러 순유출",
+          "source": "블루밍비트",
+          "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9ZT1dXa3RXV1g0T0V4a2VjWE56QWJQb3JUQWpSR1ZWcURYVTAtQ3R5VXY5b3ZnRkNsYmlNQV9qbmg2Nkg1NnRELXZ0OUxPcXBz?oc=5",
+          "published": "2026-12-19",
+          "why": "수급 · 비트코인은 크립토 신호의 직접 입력값",
+          "also": 2
+        },
+        {
           "title": "모나코 의회, 은행 가상자산 자문·자산관리 허용 법안 통과…거래소·수탁은 금지",
           "source": "제민일보",
           "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBCUE01YkdSYTQ2YkVEdUtGU1NKQzRGWDNoNlczQWR4T19zQ2s5WlNFWW12RF9McFVaT0VpNkJyZTY5eFpubm5lcHBQRTRPaXBnOFRzcnV2TzhQWm5RczdPc01WN2NONjA?oc=5",
           "published": "2026-12-19",
           "why": "정책 · 가상자산 규제는 크립토 수급·변동성의 배경",
           "also": 0
-        },
-        {
-          "title": "비트코인·이더리움 일주일 새 5~7% 하락…美 현물 ETF도 동반 순유출",
-          "source": "뉴스1",
-          "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5tYXBCbEstMzRRNG1DOFFUT1N6SDVxLVpIWkpyTjA2Z0p4d09jMmxqdVBMVGpiSkllMG9VOElWV1pqa2NPN1lYYzd4elVfWW42U2dNSEcyR09MSHdNenFqMGpVQUYzZw?oc=5",
-          "published": "2026-12-17",
-          "why": "수급 · 이더리움은 크립토 신호의 입력값",
-          "also": 4
         }
       ]
     }
