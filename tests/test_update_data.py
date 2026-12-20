@@ -659,6 +659,24 @@ def test_kr_fx_close_guard():
   check("환율 — 여름 인덱스 라벨 날짜 유지", got == "2026-06-01", got)
 
 
+def test_withdrawn_bar_correction():
+  """야후가 이력에서 철회한 봉(2026-12-19 토요일 봉)으로 직전 스냅샷이 남은 경우 교정 허용."""
+  bars = ["2026-12-17", "2026-12-18", "2026-12-20"]
+  check(
+      "철회된 봉 — 직전 스냅샷 12-19 가 이력에 없음",
+      u._prior_bar_withdrawn("2026-12-19", bars) is True,
+  )
+  check(
+      "철회 아님 — 직전 스냅샷 12-18 이 이력에 있음",
+      u._prior_bar_withdrawn("2026-12-18", bars) is False,
+  )
+  check("철회 판정 — 직전 스냅샷 없음", u._prior_bar_withdrawn(None, bars) is False)
+  check(
+      "철회 판정 — 날짜 비교(type 무관)",
+      u._prior_bar_withdrawn("2026-12-19", [pd.Timestamp("2026-12-18").date()]) is True,
+  )
+
+
 def test_crypto_spot_price():
   """크립토 카드 현재가(스팟) 교체 — 점수·지표는 완료 봉 그대로(네트워크 불필요)."""
   idx = pd.DatetimeIndex(
@@ -777,6 +795,8 @@ if __name__ == "__main__":
   test_crypto_spot_price()
   print("── 2-0-2. 한국장·환율 미마감 일봉 제외 ──")
   test_kr_fx_close_guard()
+  print("── 2-0-3. 철회된 봉 보정 ──")
+  test_withdrawn_bar_correction()
   print("── 2-1. ETF 자금 흐름 표 파싱 ──")
   test_etf_flow_parser()
   test_farside_multi_asset_parser()

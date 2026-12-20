@@ -701,6 +701,20 @@ def _asof_regressed(new_asof, prev):
   return str(new_asof) < str(prev_asof)
 
 
+def _prior_bar_withdrawn(prev_asof, bar_dates):
+  """직전 스냅샷이 쓴 봉 날짜가 이번 응답 이력에 아예 없으면 True.
+
+  야후 환율 일봉은 주말 날짜 봉을 잠깐 보여 줬다가 이력에서 빼는 경우가 있습니다
+  (2026-12-19 토요일 봉: 12-20 10:00 KST 스냅샷에 12-19 로 들어갔다가, 12-20
+  17:01 KST 재조회에서는 이력에서 사라져 마지막 확정 봉이 12-18 로 돌아감).
+  이때 날짜가 과거로 가는 것은 역행 응답이 아니라 철회된 봉에 대한 교정이므로
+  역행 방어에서 예외로 둡니다.
+  """
+  if not prev_asof:
+    return False
+  return str(prev_asof) not in {str(d) for d in bar_dates}
+
+
 # ── 크립토 일봉 마감 가드 (UTC 00:00) ─────────────────────────────
 # 크립토는 24시간 거래라 야후 일봉의 마지막 행이 '지금 진행 중인 봉'입니다.
 # 그 봉을 종가로 쓰면 하루 안에 점수가 흔들립니다 — 예: ETH maDiff 가 −30%
@@ -932,6 +946,7 @@ def get_index_snapshot(yf_ticker, prev=None, max_retries=2):
     try:
       hist = yf.Ticker(yf_ticker).history(period="2mo")
       closes_series = _last_close(hist)
+      raw_dates = [str(_us_bar_date(ts)) for ts in closes_series.index]
       # 미국장 마감(16:00 ET) 전에 만들어진 당일 일봉은 아직 확정 종가가 아니므로
       # 그 bar 를 빼고 직전 확정 일봉을 기준으로 계산합니다.
       now_et = datetime.now(US_EASTERN)
@@ -952,8 +967,13 @@ def get_index_snapshot(yf_ticker, prev=None, max_retries=2):
       asof = str(_us_bar_date(closes_series.index[-1]))
       prev_asof = str((prev or {}).get("asof") or "")
       # 직전 스냅샷이 바로 그 미확정 당일 bar 였다면 날짜가 하루 뒤로 가는 것은
-      # 정상적인 교정이므로 역행 응답 방어에서 예외로 둡니다.
-      if _asof_regressed(asof, prev) and prev_asof not in dropped_asofs:
+      # 정상적인 교정이므로 역행 응답 방어에서 예외로 둡니다. 직전 스냅샷이 쓴
+      # 봉이 이력에서 철회된 경우도 같은 교정이라 예외로 둡니다.
+      if (
+          _asof_regressed(asof, prev)
+          and prev_asof not in dropped_asofs
+          and not _prior_bar_withdrawn(prev_asof, raw_dates)
+      ):
         print(
             f"Warning: {yf_ticker} 응답 날짜 {asof} 가 직전"
             f" {prev.get('asof')} 보다 과거라 갱신을 건너뜁니다."
@@ -999,7 +1019,8 @@ def get_fx_realized_vol(yf_ticker, label, prev=None, max_retries=2):
     try:
       hist = yf.Ticker(yf_ticker).history(period="3mo")
       closes_series = _last_close(hist)
-      raw_asof = str(_fx_bar_date(closes_series.index[-1]))
+      raw_dates = [str(_fx_bar_date(ts)) for ts in closes_series.index]
+      raw_asof = raw_dates[-1]
       closes_series = _drop_unclosed_fx_bars(closes_series, label)
       closes = [float(c) for c in closes_series.tolist()]
       if len(closes) < 22:
@@ -1007,9 +1028,14 @@ def get_fx_realized_vol(yf_ticker, label, prev=None, max_retries=2):
       asof = str(_fx_bar_date(closes_series.index[-1]))
       # 직전 스냅샷이 그 진행 중이던 UTC 당일 봉(예: 12-16)을 썼다면, 가드로
       # 하루 앞선 확정 봉(12-15)으로 돌아가는 것은 정상적인 교정이므로 역행
-      # 방어에서 예외로 둡니다(미국 지수 스냅샷과 같은 규칙).
+      # 방어에서 예외로 둡니다(미국 지수 스냅샷과 같은 규칙). 직전 스냅샷이 쓴
+      # 봉이 야후 이력에서 철회된 경우(주말 봉)도 같은 교정이라 예외로 둡니다.
       prev_asof = (prev or {}).get("asof") if isinstance(prev, dict) else None
-      if _asof_regressed(asof, prev) and str(prev_asof) != raw_asof:
+      if (
+          _asof_regressed(asof, prev)
+          and str(prev_asof) != raw_asof
+          and not _prior_bar_withdrawn(prev_asof, raw_dates)
+      ):
         print(
             f"Warning: {label} 응답 날짜 {asof} 가 직전"
             f" {prev.get('asof')} 보다 과거라 갱신을 건너뜁니다."
