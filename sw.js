@@ -3,7 +3,7 @@
  *  · 오프라인: 캐시된 앱 셸 + 직전에 받아 둔 data.json 으로 화면이 열림
  *  · 교차 출처(업비트·코인베이스·공포탐욕·카운터·환율)는 캐시하지 않고 네트워크 직통
  */
-const CACHE_NAME = 'sayo-shell-v26'; // v26: 🚦 신호등 감각 복원 — 카드 상단 신호색 액센트 바·3구 미니 램프·은은한 색 틴트, 서랍 행 램프 레일, 매매 체크·모달 신호 불빛 (모던 미니멀 유지, 2026-12-11) / v25: 📰 뉴스 탭 가독성 개편 — 반복 [왜] 박스 제거(성격 태그만), 기사 카드 → 1px 구분선 에디토리얼 리스트, '전체'는 자산군마다 3건 + '나머지 N건 더 보기' (2026-12-11) / v24: UI·디자인 피로감 개선 — 최하단 푸터를 면책 1줄 + 선봄 배지 + 접이식(데이터 출처·갱신 주기)으로 축약, 지표 카드의 장문 해설을 ⓘ 접이식으로 이동, 차분한 슬레이트 표면·여백 정리 (2026-12-11) / v23: 매매 체크 서버 방어(도배·금지어 안내) + 방문자 수 Supabase RPC 전환 + 44px 터치 타깃 (2026-12-09) / v22: 📰 뉴스 탭 가시성 개편 — Sticky Liquid Glass 자산군 필터·자산군 섹션 컨테이너·기사 카드 계층 (2026-12-09) / v21: 📰 자산군별 뉴스 탭 + news.json network-first
+const CACHE_NAME = 'sayo-shell-v27'; // v27: 🎨 Origin Financial 다크 디자인 업그레이드 — Obsidian/Abyss/Graphite/Steel 플랫 표면·헤어라인, 세리프(DM Serif Display+Noto Serif KR)·Inter/Pretendard·JetBrains Mono 3종 타이포(자체 호스팅 woff2), Cyan Signal/Iris Gleam 절제, 활성 탭·CTA 흰 배경+검정 글씨, 그림자·장식 그라데이션 제거 (2026-12-20) / v26: 🚦 신호등 감각 복원 — 카드 상단 신호색 액센트 바·3구 미니 램프·은은한 색 틴트, 서랍 행 램프 레일, 매매 체크·모달 신호 불빛 (모던 미니멀 유지, 2026-12-11) / v25: 📰 뉴스 탭 가독성 개편 — 반복 [왜] 박스 제거(성격 태그만), 기사 카드 → 1px 구분선 에디토리얼 리스트, '전체'는 자산군마다 3건 + '나머지 N건 더 보기' (2026-12-11) / v24: UI·디자인 피로감 개선 — 최하단 푸터를 면책 1줄 + 선봄 배지 + 접이식(데이터 출처·갱신 주기)으로 축약, 지표 카드의 장문 해설을 ⓘ 접이식으로 이동, 차분한 슬레이트 표면·여백 정리 (2026-12-11) / v23: 매매 체크 서버 방어(도배·금지어 안내) + 방문자 수 Supabase RPC 전환 + 44px 터치 타깃 (2026-12-09) / v22: 📰 뉴스 탭 가시성 개편 — Sticky Liquid Glass 자산군 필터·자산군 섹션 컨테이너·기사 카드 계층 (2026-12-09) / v21: 📰 자산군별 뉴스 탭 + news.json network-first
 
 const SHELL_URLS = [
   '/',
@@ -11,6 +11,11 @@ const SHELL_URLS = [
   '/app.js',
   '/sw-register.js',
   '/style.css',
+  '/fonts/dm-serif-display.woff2',
+  '/fonts/inter-latin.woff2',
+  '/fonts/jetbrains-mono-latin.woff2',
+  '/fonts/noto-serif-kr-subset.woff2',
+  '/fonts/pretendard-subset.woff2',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
@@ -77,7 +82,7 @@ async function networkFirst(request, fallbackUrl) {
     }
     return new Response(
       '<!doctype html><meta charset="utf-8"><title>SAYO — 오프라인</title>' +
-      '<body style="background:#0b0f19;color:#f1f5f9;font-family:system-ui;padding:40px;text-align:center">' +
+      '<body style="background:#0f1011;color:#f5f5f7;font-family:system-ui;padding:40px;text-align:center">' +
       '<h1>오프라인 상태예요</h1><p>저장된 화면이 아직 없습니다. 인터넷에 연결한 뒤 한 번 열어 주세요.</p></body>',
       { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
     );

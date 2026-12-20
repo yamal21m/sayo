@@ -600,18 +600,18 @@ function drawerItemsHtml(items, withRank) {
     const sig = getSignalInfo(it.score, it);
     const chg = Number(it[key]);
     const chgColor = chg < 0 ? 'text-sky-400' : (chg > 0 ? 'text-rose-400' : 'text-slate-400');
-    const rank = withRank ? `<span class="text-[10px] font-bold text-slate-500 mr-1">${idx + 1}.</span>` : '';
+    const rank = withRank ? `<span class="dr-rank text-[10px] font-bold text-slate-500 mr-1">${idx + 1}.</span>` : '';
     html += `
       <button type="button" data-ticker="${escAttr(it.ticker)}" data-tone="${sig.tone}" class="w-full text-left cursor-pointer bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800 rounded-xl px-3.5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 transition">
         <div class="min-w-0 sm:flex-1">
-          <div class="flex flex-wrap items-center" style="gap:4px 6px">${rank}<span class="font-extrabold text-white text-sm">${esc(it.ticker)}</span><span class="text-xs text-slate-400">${esc(it.name)}</span>${it.trap ? '<span class="trap-chip text-[10px] font-bold text-amber-300 bg-amber-500/15 rounded-full px-1.5 py-0.5 whitespace-nowrap" title="장기 추세가 아래로 향하는 자산입니다. 과거 이 자산의 초록불은 다음 해 손실이었습니다(20년 백테스트).">⚠️ 추세 하락 · 신뢰도 낮음</span>' : ''}</div>
-          <div class="text-[10px] text-slate-500 mt-0.5">${priceBasisLabel(it)}<span class="text-slate-600"> · </span>등락 ${currentPeriod}</div>
+          <div class="flex flex-wrap items-center" style="gap:4px 6px">${rank}<span class="dr-ticker font-extrabold text-white text-sm">${esc(it.ticker)}</span><span class="dr-name text-xs text-slate-400">${esc(it.name)}</span>${it.trap ? '<span class="trap-chip text-[10px] font-bold text-amber-300 bg-amber-500/15 rounded-full px-1.5 py-0.5 whitespace-nowrap" title="장기 추세가 아래로 향하는 자산입니다. 과거 이 자산의 초록불은 다음 해 손실이었습니다(20년 백테스트).">⚠️ 추세 하락 · 신뢰도 낮음</span>' : ''}</div>
+          <div class="dr-basis text-[10px] text-slate-500 mt-0.5">${priceBasisLabel(it)}<span class="text-slate-600"> · </span>등락 ${currentPeriod}</div>
         </div>
         <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
-          <span class="text-xs text-slate-300 whitespace-nowrap">${esc(it.price)}</span>
-          <span class="text-xs font-bold ${chgColor} whitespace-nowrap">${esc(pct1(chg))}<span class="ml-1 text-[9px] font-extrabold px-1 py-0.5 rounded bg-slate-800 text-slate-400 align-middle">${currentPeriod}</span></span>
-          <span class="text-sm font-extrabold ${sig.textCls} whitespace-nowrap">${esc(it.score)}점</span>
-          <span class="sig-label text-xs font-bold px-2.5 py-1 rounded-full border whitespace-nowrap ${sig.cls}">${sig.label}</span>
+          <span class="dr-price text-xs text-slate-300 whitespace-nowrap">${esc(it.price)}</span>
+          <span class="dr-chg text-xs font-bold ${chgColor} whitespace-nowrap">${esc(pct1(chg))}<span class="dr-period ml-1 text-[9px] font-extrabold px-1 py-0.5 rounded bg-slate-800 text-slate-400 align-middle">${currentPeriod}</span></span>
+          <span class="dr-score text-sm font-extrabold ${sig.textCls} whitespace-nowrap">${esc(it.score)}점</span>
+          <span class="dr-sig sig-label text-xs font-bold px-2.5 py-1 rounded-full border whitespace-nowrap ${sig.cls}">${sig.label}</span>
         </div>
       </button>
     `;
@@ -1149,8 +1149,8 @@ function drawRadar(it) {
   }).join('');
   svg.innerHTML =
     '<defs><linearGradient id="radarFill" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0%" stop-color="#38bdf8" stop-opacity=".42" />' +
-    '<stop offset="100%" stop-color="#6366f1" stop-opacity=".16" />' +
+    '<stop offset="0%" stop-color="#00b3dd" stop-opacity=".38" />' +
+    '<stop offset="100%" stop-color="#847dff" stop-opacity=".16" />' +
     '</linearGradient></defs>' +
     frame +
     '<polygon class="ref" points="' + radarPoints(ring.map(function () { return 0.8; })) + '" />' +
