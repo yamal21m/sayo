@@ -2012,7 +2012,7 @@ document.addEventListener('keydown', function (e) {
    손가락으로 쓰는 모바일에서만 시스템 공유 시트(title·text·url)를 열고,
    마우스로 쓰는 PC(또는 navigator.share 가 없는 환경)에서는 링크 복사로 같은 목적을 이룹니다.
    사용자가 공유 시트를 그냥 닫은 AbortError 는 실패가 아니므로 아무 안내도 하지 않습니다. */
-const SHARE_URL = 'https://sayo-umber.vercel.app/';
+const SHARE_URL = 'https://sayo-radar.vercel.app/';
 const SHARE_PAYLOAD = {
   title: 'SAYO (사요) — 그래서 지금 사요?',
   text: '6대 자산 바겐세일 신호등 — 지금 싼 자산이 뭔지 한눈에 보세요',
@@ -2093,7 +2093,7 @@ async function onTcShareClick() {
   if (!btn || btn.dataset.busy === '1') return;
   btn.dataset.busy = '1';
   const live = document.getElementById('tc-share-live');
-  const url = 'https://sayo-umber.vercel.app/#community';
+  const url = 'https://sayo-radar.vercel.app/#community';
   const text = tcShareText();
   try {
     if (prefersNativeShare()) {

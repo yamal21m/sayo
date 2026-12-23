@@ -1,5 +1,5 @@
 # sayo
-Sayo-Radar — 6대 자산 바겐세일 신호등 (https://sayo-umber.vercel.app)
+Sayo-Radar — 6대 자산 바겐세일 신호등 (https://sayo-radar.vercel.app)
 
 ## 구성
 - `index.html` — 화면 뼈대(정적 HTML). 스크립트는 아래 두 파일로 분리했습니다(2026-12-02).
@@ -53,7 +53,7 @@ Sayo-Radar — 6대 자산 바겐세일 신호등 (https://sayo-umber.vercel.app
 
 ## 2026-12-08 공유 버튼
 - 헤더 방문자 줄 오른쪽에 **🔗 공유** 버튼을 추가했습니다.
-  - 손가락(거친 포인터)·모바일 UA: `navigator.share` 시스템 공유 시트(`title`·`text`·`url: https://sayo-umber.vercel.app/`). 사용자가 닫은 `AbortError` 는 조용히 무시.
+  - 손가락(거친 포인터)·모바일 UA: `navigator.share` 시스템 공유 시트(`title`·`text`·`url: https://sayo-radar.vercel.app/`). 사용자가 닫은 `AbortError` 는 조용히 무시.
   - 마우스 PC·`navigator.share` 미지원: `navigator.clipboard.writeText()` 로 링크 복사 → 버튼이 2.2초간 `✅ 링크 복사됨` 으로 바뀌고 `.vh` 라이브 리전으로도 안내. 클립보드 API 실패 시 `execCommand('copy')` 폴백.
   - 시각 높이 28px, `::after` 로 누를 수 있는 영역을 44px 까지 넓혀 모바일 터치 기준을 맞췄습니다. `sw.js` 캐시 `v9`.
 

@@ -29,7 +29,7 @@ RECENT_DAYS = 3                 # 최근 3일(72시간) 기사 우선
 WINDOW_DAYS = 7                 # 최근 3일 기사 부족 시에만 최대 7일 이내 보충
 MAX_PER_CATEGORY = 5
 MIN_PER_CATEGORY = 3
-UA = "Mozilla/5.0 (compatible; SayoRadar/1.0; +https://sayo-umber.vercel.app)"
+UA = "Mozilla/5.0 (compatible; SayoRadar/1.0; +https://sayo-radar.vercel.app)"
 
 # ── 카테고리와 검색어 ────────────────────────────────────────────────
 # rationale = 그 검색 주제가 사이트의 어느 신호에 어떻게 닿는지(구조적 사실). 기사 본문에 대한 추측은 넣지 않습니다.
