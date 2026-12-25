@@ -185,7 +185,8 @@ function getSignalInfo(score, it) {
   // 같은 빨강이라도 크립토는 의미가 다릅니다(§3): 기존 역발상 산식에서 초록불이 더 위험했습니다.
   const cryptoRed = isRoundTheClock(it);
   return {
-    label: cryptoRed ? "고점권 · 신규 자제" : "적립은 계속",
+    // 문구 통일(2026-12-26): 범례·모달과 같은 '적립 유지'로 맞춥니다. 크립토 빨강은 의미가 달라 따로 둡니다.
+    label: cryptoRed ? "고점권 · 신규 자제" : "적립 유지",
     tone: "rose",
     cls: "bg-rose-500/20 text-rose-300 border-rose-500/40",
     textCls: "text-rose-400"
@@ -1989,22 +1990,29 @@ window.addEventListener('load', movePeriodPill);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePeriodPill).catch(function () {});
 
 // Esc 로 모달 닫기 + 모달 안에서 Tab 이 배경으로 빠지지 않게 (키보드 사용자)
-document.addEventListener('keydown', function (e) {
-  if (isBacktestOpen()) {
-    if (e.key === 'Escape') closeBacktestModal();
-    return;
-  }
-  if (!isModalOpen()) return;
-  if (e.key === 'Escape') { closeModal(); return; }
-  if (e.key !== 'Tab') return;
-  const el = document.getElementById('score-modal');
-  const focusables = el.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+// 점수 모달과 20년 백테스트 모달이 같은 규칙(닫기 · 초점 가둠)을 씁니다.
+function trapModalTab(el, e) {
+  if (e.key !== 'Tab' || !el) return;
+  const focusables = Array.prototype.filter.call(
+    el.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+    function (n) { return !n.disabled && n.getBoundingClientRect().width > 0; }
+  );
   if (!focusables.length) return;
   const first = focusables[0];
   const last = focusables[focusables.length - 1];
   if (!el.contains(document.activeElement)) { first.focus(); e.preventDefault(); return; }
   if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
   else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+}
+document.addEventListener('keydown', function (e) {
+  if (isBacktestOpen()) {
+    if (e.key === 'Escape') { closeBacktestModal(); return; }
+    trapModalTab(document.getElementById('backtest-modal'), e);
+    return;
+  }
+  if (!isModalOpen()) return;
+  if (e.key === 'Escape') { closeModal(); return; }
+  trapModalTab(document.getElementById('score-modal'), e);
 });
   
 
@@ -2662,7 +2670,8 @@ function bindStaticHandlers() {
   syncHeaderHeight();        // Sticky 필터 바가 붙을 헤더 높이
   window.addEventListener('resize', syncHeaderHeight);
   try { new ResizeObserver(syncHeaderHeight).observe(document.querySelector('header')); } catch (e) { /* 구형 브라우저 */ }
-  loadNews();   // 📰 뉴스 탭 — news.json(하루 3회 갱신) 없으면 '뉴스 준비 중'
+  // 📰 뉴스 탭은 처음 열 때 news.json 을 받습니다(setScreen 안에서 loadNews 호출).
+  //   첫 화면(레이더)에서는 뉴스 30건을 미리 만들지 않아 초기 렌더가 가볍습니다.
   etfAssetId = etfStoredAsset() || etfAssetId;
   on('movers-btn', function () { openMoversDrawer(); });
   on('btn-1d', function () { setPeriod('1D'); });

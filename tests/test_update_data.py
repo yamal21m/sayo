@@ -264,10 +264,53 @@ def test_news_topic_filter():
        "구리 가격 사상 최고…LME 재고 급감", [["구리", "전기동", "LME"]], True),
       ("유가증권 → 유가 아님",
        "유가증권시장 상장 규정 개정", [["유가", "원유", "WTI", "브렌트"]], False),
+      ("메리츠증권 기사 → 리츠 아님",
+       "메리츠증권, 4분기 실적 시장 전망치 상회", [["리츠", "REIT"]], False),
+      ("리츠칼튼 호텔 기사 → 리츠 아님",
+       "리츠칼튼 서울, 크리스마스 시즌 뷔페 선보여", [["리츠", "REIT"]], False),
+      ("유가족 기사 → 유가 아님",
+       "이태원 참사 유가족 간담회 열려", [["유가", "원유", "WTI", "브렌트"]], False),
+      ("유가공 기사 → 유가 아님",
+       "국산 유가공품 수출 10% 증가", [["유가", "원유", "WTI", "브렌트"]], False),
+      ("국제유가 기사 → 유가 맞음",
+       "국제유가, 중동 긴장 완화 속 혼조", [["유가", "원유", "WTI", "브렌트"]], True),
   ]
   for name, title, must, want in cases:
     got = nf.matches_must(title, must)
     check(f"뉴스 주제어 필터 — {name}", got is want, f"{got} != {want}")
+
+  # 카테고리 2중 방어 + 오매칭 감시 — 자산군과 맞지 않는 기사를 찾아냅니다
+  reits_cat = next(c for c in nf.CATEGORIES if c["id"] == "reits")
+  check("뉴스 카테고리 방어 — 한화리츠는 리츠", nf.title_matches_category("美 금리인상에 한화리츠 5%↓", reits_cat) is True)
+  check("뉴스 카테고리 방어 — 메리츠증권은 리츠 아님",
+        nf.title_matches_category("메리츠증권, 자사주 매입 결정", reits_cat) is False)
+  fake = {"categories": [{"id": "reits", "items": [
+      {"title": "한화리츠, 배당 확대"},
+      {"title": "메리츠화재, 실적 발표"},
+  ]}]}
+  bad = nf.audit_news(fake)
+  check("뉴스 오매칭 감시 — 어긋난 기사만 찾음", len(bad) == 1 and "메리츠" in bad[0]["title"], str(bad))
+
+  # 실제 news.json — 6개 자산군 · 오매칭 0건 · 자산군 사이 중복 기사 0건
+  news_path = os.path.join(ROOT, "news.json")
+  if os.path.exists(news_path):
+    with open(news_path, "r", encoding="utf-8") as f:
+      news = json.load(f)
+    cats = news.get("categories") or []
+    check("news.json — 자산군 6개", len(cats) == 6, str([c.get("id") for c in cats]))
+    for c in cats:
+      check(f"news.json — {c.get('id')} 기사 3건 이상", len(c.get("items") or []) >= nf.MIN_PER_CATEGORY,
+            str(len(c.get("items") or [])))
+    mism = nf.audit_news(news)
+    check("news.json — 주제어 오매칭 0건", len(mism) == 0, str(mism[:3]))
+    seen_titles = {}
+    for c in cats:
+      for it in c.get("items") or []:
+        key = nf.norm_text(str(it.get("title") or ""))[:50]
+        if key:
+          seen_titles.setdefault(key, set()).add(c.get("id"))
+    cross = [k for k, v in seen_titles.items() if len(v) > 1]
+    check("news.json — 자산군 간 중복 기사 0건", len(cross) == 0, str(cross[:3]))
 
 
 def test_etf_flow_parser():

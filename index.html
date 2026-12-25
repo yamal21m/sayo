@@ -831,7 +831,7 @@
          Graphite(#18191c~#2e2e2e) 표면 · Steel(#3f4041) 호버 · 헤어라인 계층(그림자 0)
        · 3종 타이포그래피 — 디스플레이/히어로: DM Serif Display + Noto Serif KR
          UI/본문: Inter + Pretendard · 라벨·수치·배지·티커: JetBrains Mono(tabular-nums)
-       · 텍스트: 제목 Cloud(#f5f5f7) · 본문 Ash(#9f9fa0) · 뮤트 Fog(#6a6b6b)
+       · 텍스트: 제목 Cloud(#f5f5f7) · 본문 Ash(#9f9fa0) · 뮤트 Fog(#8e8f91 — 2026-12-26 대비 4.5:1 이상으로 조정, 구 #6a6b6b는 3.3~3.6:1)
        · 컬러 시그널: 신호등 3색(초록·노랑·빨강 의미 유지) + Cyan Signal(#00b3dd)·Iris Gleam(#847dff)
        · 주요 CTA·활성 탭: 흰 배경(#ffffff) + 검정 글씨(#000000)
        · 데이터·산식·80/40 커트라인·레이아웃 순서·터치 타깃(44px)은 그대로
@@ -845,7 +845,7 @@
       --graphite: #2e2e2e;
       --steel: #3f4041;
       --silver: #cacaca;
-      --fog: #6a6b6b;
+      --fog: #8e8f91;   /* 뮤트 글자 — Obsidian 바탕 5.9:1 · Graphite(#18191c) 5.4:1 */
       --ash: #9f9fa0;
       --cloud: #f5f5f7;
       --pure: #ffffff;
@@ -898,18 +898,18 @@
       color: var(--fog); }
     .hdr-sub { display: none; margin: 0; font-size: 11.5px; font-weight: 400; color: var(--fog);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hdr-sub-tail { color: #4c4d4e; }
+    .hdr-sub-tail { color: var(--fog); }
     .hdr-actions { display: flex; align-items: center; gap: 14px; margin-left: auto; }
-    .hdr-time { font-family: var(--font-mono); font-size: 10.5px; font-weight: 400; color: var(--fog);
+    .hdr-time { font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--fog);
       background: none; padding: 0; white-space: nowrap; font-variant-numeric: tabular-nums;
       letter-spacing: .01em; }
     .hdr-age { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; color: var(--a);
       background: none; border: 0; padding: 0; white-space: nowrap; }
     .hdr-visitors { display: inline-flex; align-items: center;
-      font-family: var(--font-mono); font-size: 10.5px; font-weight: 400; color: var(--fog);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--fog);
       white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
     .hdr-visitors strong { color: var(--ash); font-weight: 500; }
-    .hdr-sep { margin: 0 5px; color: #353638; }
+    .hdr-sep { margin: 0 5px; color: #6f7072; }
     .share-btn { flex: none; min-height: 44px; padding: 0 16px; border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, .22); background: transparent; color: var(--ash);
       font-family: var(--font-ui); font-size: 12px; font-weight: 500; letter-spacing: .01em;
@@ -940,7 +940,7 @@
       gap: 14px 18px; flex-wrap: wrap; padding: 6px 2px 24px;
       border-bottom: 1px solid var(--sf-line); }
     .top-line { display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0; }
-    .top-label { font-family: var(--font-mono); font-size: 10px; font-weight: 400;
+    .top-label { font-family: var(--font-mono); font-size: 10.5px; font-weight: 400;
       letter-spacing: .18em; color: var(--fog); text-transform: uppercase; }
     .top-value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px;
       font-family: var(--font-display); font-size: 32px; font-weight: 300; line-height: 1.06;
@@ -949,7 +949,7 @@
     .tv-name { color: var(--cloud); }
     .tv-score { font-family: var(--font-mono); font-size: 14px; font-weight: 400; color: var(--ash);
       font-variant-numeric: tabular-nums; letter-spacing: .01em; }
-    .tv-sep { font-family: var(--font-ui); color: #353638; }
+    .tv-sep { font-family: var(--font-ui); color: #6f7072; }
     .tv-empty { font-family: var(--font-ui); font-size: 15px; font-weight: 400; color: var(--fog); }
     .tv-empty.is-bad { color: var(--r); }
     .top-filter { flex: none; min-height: 44px; padding: 0 16px; border-radius: 8px;
@@ -1005,9 +1005,9 @@
     .sec-head h2 { font-family: var(--font-display); font-size: 22px; font-weight: 300;
       color: var(--cloud); letter-spacing: .002em; line-height: 1.15; }
     .sec-h2-tail { font-family: var(--font-ui); font-size: 12px; font-weight: 400; color: var(--fog); letter-spacing: 0; }
-    .sec-hint { font-family: var(--font-mono); font-size: 10px; font-weight: 400; letter-spacing: .03em; color: var(--fog); }
+    .sec-hint { font-family: var(--font-mono); font-size: 10.5px; font-weight: 400; letter-spacing: .03em; color: var(--fog); }
     .legend-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px;
-      margin-bottom: 16px; font-family: var(--font-mono); font-size: 10px; font-weight: 400;
+      margin-bottom: 16px; font-family: var(--font-mono); font-size: 11px; font-weight: 400;
       letter-spacing: .02em; color: var(--fog); }
     .legend-line .lg { display: inline-flex; align-items: center; gap: 6px; }
     .legend-line .dot { width: 5px; height: 5px; }
@@ -1116,7 +1116,7 @@
       color: var(--cloud); letter-spacing: .01em; }
     #drawer-list .dr-name { font-size: 12px; font-weight: 400; color: var(--ash); }
     #drawer-list .dr-basis { font-family: var(--font-mono); font-size: 10px; font-weight: 400; color: var(--fog); }
-    #drawer-list .dr-basis .text-slate-600 { color: #353638; }
+    #drawer-list .dr-basis .text-slate-600 { color: var(--fog); }
     #drawer-list .dr-price { font-family: var(--font-mono); font-size: 11.5px; font-weight: 400;
       color: var(--ash); font-variant-numeric: tabular-nums; }
     #drawer-list .dr-chg { font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -1234,7 +1234,7 @@
     .card-label { font-family: var(--font-mono); font-size: 10.5px; font-weight: 400;
       letter-spacing: .03em; color: var(--ash); }
     .card-label .text-slate-500, .card-label .font-normal { color: var(--fog) !important; font-weight: 400; }
-    .card-live { font-family: var(--font-mono); font-size: 9.5px; font-weight: 400; color: var(--fog);
+    .card-live { font-family: var(--font-mono); font-size: 10.5px; font-weight: 400; color: var(--fog);
       background: none !important; border: 0 !important; padding: 0 !important;
       border-radius: 0 !important; white-space: nowrap; letter-spacing: .02em; }
     #fng-value, #vix-value, #move-value, #kvol-value, #pc-value { font-size: 30px !important;
@@ -1272,7 +1272,7 @@
     #us-fng-marker, #fng-marker, #kimchi-marker, #vix-marker, #move-marker, #kvol-marker, #pc-marker {
       --tw-ring-color: var(--obsidian) !important; }
     .lv-sum { margin-top: 10px; font-size: 11px; line-height: 1.6; font-weight: 400; color: var(--fog); }
-    .card-more > summary { font-family: var(--font-mono); font-size: 10px; font-weight: 400; color: var(--fog);
+    .card-more > summary { font-family: var(--font-mono); font-size: 10.5px; font-weight: 400; color: var(--fog);
       letter-spacing: .02em; }
     .card-more > summary:hover { color: var(--ash); }
     .card-more > summary:focus-visible { outline: 2px solid var(--iris); outline-offset: 2px; }
@@ -1377,9 +1377,9 @@
     .news-title { font-family: var(--font-display); font-size: 28px; font-weight: 300;
       letter-spacing: .002em; line-height: 1.1; color: var(--cloud); }
     .news-sub { margin-top: 6px; font-size: 11.5px; font-weight: 400; color: var(--fog); }
-    .news-updated { font-family: var(--font-mono); font-size: 10px; font-weight: 400; color: var(--fog);
+    .news-updated { font-family: var(--font-mono); font-size: 10.5px; font-weight: 400; color: var(--fog);
       background: none !important; border: 0 !important; padding: 0 !important; letter-spacing: .02em; }
-    .news-disclaimer { margin-top: 10px; font-size: 10.5px; font-weight: 400; color: var(--fog); }
+    .news-disclaimer { margin-top: 10px; font-size: 11px; font-weight: 400; color: var(--fog); }
     .news-notice { font-size: 11px; font-weight: 400; color: var(--a);
       background: rgba(var(--a-rgb), .08); border: 1px solid rgba(var(--a-rgb), .25); border-radius: 8px; }
     .news-filter { background: rgba(15, 16, 17, .88) !important; border-bottom: 1px solid var(--sf-line);
@@ -1409,7 +1409,7 @@
     .nc-sig.is-strong { color: var(--g) !important; }
     .nc-sig.is-mid { color: var(--a) !important; }
     .nc-sig.is-weak { color: var(--r) !important; }
-    .news-item-meta { font-family: var(--font-mono); font-size: 10.5px; font-weight: 400; color: var(--fog);
+    .news-item-meta { font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--fog);
       letter-spacing: .01em; }
     .news-item { background: none !important; box-shadow: none !important;
       border: 0 !important; padding: 14px 6px !important; border-radius: 0 !important; }
@@ -1423,7 +1423,7 @@
       color: var(--cloud); }
     @media (min-width: 640px) { .news-item-title { font-size: 15px; } }
     .news-src, .news-date, .news-also { color: var(--fog); }
-    .ni-angle { font-family: var(--font-mono); font-size: 10px; letter-spacing: .03em; color: var(--ash); opacity: .7; }
+    .ni-angle { font-family: var(--font-mono); font-size: 10px; letter-spacing: .03em; color: var(--ash); opacity: .88; }
     .news-more { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .02em; color: var(--ash); }
     .news-more:hover { color: var(--cloud); }
     .news-empty-ico { display: none !important; }
@@ -1434,7 +1434,7 @@
     .btabs { background: rgba(15, 16, 17, .9) !important; border: 1px solid var(--sf-line) !important;
       border-radius: 16px !important;
       box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .9) !important; }
-    .btab { font-family: var(--font-ui); font-size: 11.5px !important; font-weight: 500 !important;
+    .btab { font-family: var(--font-ui); font-size: 12px !important; font-weight: 500 !important;
       color: var(--fog) !important; border-radius: 8px !important; }
     .btab:hover { color: var(--cloud) !important; }
     .btab.is-active { color: var(--void) !important; background: var(--pure) !important;
@@ -2083,7 +2083,7 @@
   </nav>
 
   <!-- 상세 100점 채점표 모달 팝업 -->
-  <div id="score-modal" aria-hidden="true" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+  <div id="score-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-name" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="modal-panel bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <div class="flex items-start justify-between">
         <div>

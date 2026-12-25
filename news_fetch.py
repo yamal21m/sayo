@@ -120,7 +120,12 @@ JUNK_WORDS = ("연예", "아이돌", "드라마", "예능", "광고", "프로모
 # 주제어가 다른 낱말 안에 들어가 오매칭되는 경우 — must 검사 전에 지웁니다.
 #   모리츠 → 생모리츠(스위스 휴양지·호텔 기사)가 '리츠'로 잡혔음 (12-13 뉴스)
 #   구리시 → 구리시(경기 지자체)가 '구리'(전기동)로 잡혔음 (12-13 뉴스)
-NOISE_COMPOUNDS = ("모리츠", "구리시")
+#   2026-12-26 추가: 메리츠증권·메리츠화재(리츠), 리츠칼튼 호텔(리츠), 유가증권·유가족·유가공·'자유가'·'주유가'("유가)
+NOISE_COMPOUNDS = (
+    "모리츠", "메리츠", "리츠칼튼",
+    "구리시",
+    "유가증권", "유가족", "유가공", "유가총", "자유가", "주유가",
+)
 
 # why 한 줄 앞에 붙일 각도(제목에 드러난 성격만)
 ANGLE_POLICY = "정책"
@@ -178,14 +183,40 @@ def matches_must(title, must):
     """검색 결과에 주제와 무관한 기사가 섞여 오므로, 제목에 주제어가 있어야 통과시킨다."""
     if not must:
         return True
-    # '유가증권'이 '유가(원유)'에 오매칭되지 않도록 치환 후 검사
-    check_title = title.replace("유가증권", "")
+    # '유가증권'·'메리츠'처럼 주제어가 다른 낱말 안에 들어간 경우를 지운 뒤 검사합니다.
+    check_title = title
     for word in NOISE_COMPOUNDS:
         check_title = check_title.replace(word, "")
     for group in must:
         if not any(word in check_title for word in group):
             return False
     return True
+
+
+def title_matches_category(title, category):
+    """기사 제목이 그 자산군 검색 주제 중 하나의 주제어 조건을 만족하는지(2중 방어).
+
+    수집 단계(matches_must)를 통과했더라도, 카테고리 전체 조건으로 한 번 더 확인합니다.
+    """
+    rules = [q.get("must") for q in category.get("queries", []) if q.get("must")]
+    if not rules:
+        return True
+    return any(matches_must(title, rule) for rule in rules)
+
+
+def audit_news(data):
+    """뉴스 목록에서 자산군과 맞지 않는 기사(오매칭)를 찾아 돌려준다 — 저장 전·점검용 감시."""
+    bad = []
+    by_id = {c["id"]: c for c in CATEGORIES}
+    for cat in (data or {}).get("categories", []):
+        rule_cat = by_id.get(cat.get("id"))
+        if not rule_cat:
+            continue
+        for it in cat.get("items") or []:
+            title = str(it.get("title") or "")
+            if not title_matches_category(title, rule_cat):
+                bad.append({"category": cat.get("id"), "title": title})
+    return bad
 
 
 def parse_items(root, query, why, must=None, days=RECENT_DAYS):
@@ -364,6 +395,8 @@ def pick_for_category(category, per_query_items, max_n=MAX_PER_CATEGORY):
     all_items = []
     for q in category["queries"]:
         all_items.extend(per_query_items.get(q["q"], []))
+    # 카테고리 조건으로 한 번 더 거릅니다(주제어가 다른 낱말 안에 든 기사 방어).
+    all_items = [it for it in all_items if title_matches_category(it["title"], category)]
     if not all_items:
         return []
     ranked = score_clusters(cluster_items(all_items))
@@ -472,6 +505,9 @@ def build(previous):
         entries = []
         for cl in picked:
             rep = cl["rep"]
+            if not title_matches_category(rep["title"], cat):
+                print("  ! %s: 주제어 불일치 기사 제외 — %s" % (cat["name"], rep["title"][:60]), file=sys.stderr)
+                continue
             why = compose_why(rep["title"], cat["id"])
             entries.append({
                 "title": rep["title"],
@@ -515,7 +551,23 @@ def load_previous(path):
 def main():
     ap = argparse.ArgumentParser(description="사요레이더 뉴스 수집기 (Google News RSS)")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "news.json"))
+    ap.add_argument("--check", metavar="FILE", help="뉴스를 새로 받지 않고 이 파일의 주제어 오매칭만 점검합니다")
     args = ap.parse_args()
+
+    if args.check:
+        data = load_previous(args.check)
+        if not data:
+            print("!! 뉴스 파일을 읽지 못했습니다: %s" % args.check, file=sys.stderr)
+            return 1
+        bad = audit_news(data)
+        if bad:
+            print("!! 주제어 오매칭 의심 기사 %d건" % len(bad), file=sys.stderr)
+            for b in bad:
+                print("  · [%s] %s" % (b["category"], b["title"][:80]), file=sys.stderr)
+            return 1
+        total = sum(len(c.get("items") or []) for c in data.get("categories", []))
+        print("뉴스 주제어 점검 통과 — %s (기사 %d건, 오매칭 0건)" % (args.check, total), file=sys.stderr)
+        return 0
 
     previous = load_previous(args.out)
     print("뉴스 수집 시작 — 최근 %d일, Google News RSS" % WINDOW_DAYS, file=sys.stderr)
@@ -528,6 +580,14 @@ def main():
     if fresh_cats < 3:
         print("!! 수집 실패 — 새로 받은 카테고리 %d/6, 기사 %d건. 이전 news.json 을 그대로 둡니다." % (fresh_cats, total),
               file=sys.stderr)
+        return 1
+
+    # 저장 전 오매칭 감시 — 한 건이라도 자산군 주제어와 맞지 않으면 파일을 쓰지 않는다.
+    mismatches = audit_news(data)
+    if mismatches:
+        print("!! 주제어 오매칭 기사 %d건 — news.json 을 그대로 둡니다." % len(mismatches), file=sys.stderr)
+        for b in mismatches:
+            print("  · [%s] %s" % (b["category"], b["title"][:80]), file=sys.stderr)
         return 1
 
     tmp = args.out + ".tmp"
