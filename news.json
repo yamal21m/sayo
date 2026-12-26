@@ -1,11 +1,27 @@
 {
-  "updatedAt": "2026.12.27 03:53 KST",
+  "updatedAt": "2026.12.27 07:58 KST",
   "partial": false,
   "categories": [
     {
       "id": "bond",
       "name": "채권 · 환율",
       "items": [
+        {
+          "title": "[2026 증시 결산] ⑤ '기준금리 인상·증시 급등락' 출렁였던 채권시장(끝)",
+          "source": "연합뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1WOW5yeHVLMTh0czZfZWdUS3YyeC1pVG9rRU5Uc3YxemN1LUVydHN5blExcExYTzM3aEQ4RTJ0TTlDUUdtem1ydm8wWmJRb3BEZmoxS0kxalBGTkXSAWBBVV95cUxOMEVGM01ZYUlSRUMtMWQ1bTU5N2FwaGoycm9CaFJpQjcyTWI3d0Y0Tjc3UWRxMC1xbXc4QnhPX0dQeHZlLVRoWU0zOHRGOFg2TjBtbldNZExCcS1QVFNNN2c?oc=5",
+          "published": "2026-12-27",
+          "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
+          "also": 0
+        },
+        {
+          "title": "[주末머니]\"2027년 원·달러 환율 1200원대 가능성도\"… 환율 움직일 핵심 변수는",
+          "source": "아시아경제",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE03MHl1UHFpRXpFXzE3X243aHZFYlYzVGphZFVEbk1mR3BwOGp6dm05N2M1bGk3UXF4WVRidU0tNWxBZ2l5cVVWeDZQWXh6U0JRQUpOM2FvZVNieVpWYkU4cg?oc=5",
+          "published": "2026-12-27",
+          "why": "원달러 환율은 환율 자산 신호의 직접 입력값",
+          "also": 1
+        },
         {
           "title": "“올해만 세 차례 인상” 기준금리 긴축 기조 뚜렷…내년 물가·美금리·AI 불확실성 변수로",
           "source": "헤럴드경제",
@@ -23,28 +39,12 @@
           "also": 0
         },
         {
-          "title": "한국은행 세종 이전 추진…법 개정과 독립성 논란 넘어야",
-          "source": "재경일보",
-          "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBOS01TRGlHNUJhQVRzTlJrZWFDVHFicHhsTXNmYXlpdHZkZlBROGNQOThqa1ZodGE1V3FUUUJuVmhFMEJtVlZOS2Y0Zw?oc=5",
-          "published": "2026-12-26",
-          "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
-          "also": 4
-        },
-        {
           "title": "미 10년물 국채금리 5% 돌파…2022년 이후 최대폭 연간 상승 예고",
           "source": "CEO Economy",
           "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOZHVNcVl4X1VLa0xJTzNsS2ViaHJNd3p6X3J0emlXYUpnaWluTzFEVkk0cG80MEdwaThYS1cxOFhmVFg0VFEzb1NjZnMzRTh4UVZVWWJFWkFCM1VIRmZZX255SjVvc0Z1M3R5SjVtTlFLQTFXU3EwdlRBUXhTOVhoc25GRUhRTVlsTlMzdTA4Z1UyQm9fc3pmbUM2ZnhVVkFqOWlvYlY0b1l3U0FITURFZ1R0RE0?oc=5",
           "published": "2026-12-26",
           "why": "사건 · 국채 금리는 채권 가격의 직접 입력값",
           "also": 1
-        },
-        {
-          "title": "[외환] 원/달러 환율 3.5원 내린 1,335.4원(15:30 기준가)",
-          "source": "연합뉴스",
-          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE00bHgtUlRVZ1AwSURTVVFzRjVkdkZ0NHdKTHh0R3lMZXRHRnNta09uQnhrUU92WXJzNEdxc1Rld1Y2aXlNeVoxNGkwQU95cmNsV2p3eEVZNXpmRGvSAWBBVV95cUxNV3JFbjVvVGl6cjU3T1M4UzhnaXBfTWJBTTMybHVHSl9FUnBFNF9BTTF0RDZObnBib21PUHhkcXoycVdNaDVIZXZUVEFBTzhBMUlUblBBVGUxbVdyZS16RjY?oc=5",
-          "published": "2026-12-24",
-          "why": "원달러 환율은 환율 자산 신호의 직접 입력값",
-          "also": 4
         }
       ]
     },
@@ -99,11 +99,11 @@
       "name": "부동산 리츠",
       "items": [
         {
-          "title": "PF대출 대신 회사채… HUG, 임대리츠 금리부담 낮춘다",
-          "source": "파이낸셜뉴스",
-          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5kMmQ1YUs4alUwazI0X2lkNXR4cGxvRlNxazZKVjIxTHVsS0JMcDkyZ3NMdkdJWXNoUTNfc3dfZENLMlBiSUd6b1ZJSU5QQnlrclBJM0x5QUd1UQ?oc=5",
-          "published": "2026-12-24",
-          "why": "리츠는 금리·배당에 민감해 리츠 신호의 근거",
+          "title": "[주末머니]세금 혜택에 매매 자유까지…리츠 배당투자 판 바뀐다",
+          "source": "아시아경제",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE8wSVQ3eHNIYl9aWlhZNm8td2VPWTdDMFFVNW5Nc2VjY3hhRi1vY1I5LWhXTzVibUh3TUQ2dHBQajJiUVhXUjU5NUVrWjItb1FmYjFtV2h3Rk1lVDNUc2RkTA?oc=5",
+          "published": "2026-12-27",
+          "why": "리츠 배당은 리츠 신호의 직접 근거",
           "also": 0
         },
         {
@@ -145,6 +145,14 @@
       "name": "원자재 (유가·구리)",
       "items": [
         {
+          "title": "트럼프 '이란 즉각 공격 없다'에 숨 고른 유가, 한 해 40% 오른 성적표는 남았다",
+          "source": "글로벌이코노믹",
+          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPVUxVdTNNNndvMGhTeE14cVNlRVYycWd5TEo1SUVnUFYzRG9oVGdYM01kb1ZaeW5FX0J1LWhWUGsweV82czNNNHJCWE1qcnpua3FUeUVlODllZW12SVhWMk5uTGpGMkozTmF1cDQyUTJUbmxJY3MzWnUzS2hobmdtNnZ3?oc=5",
+          "published": "2026-12-26",
+          "why": "유가는 원자재(원유) 신호의 직접 입력값",
+          "also": 4
+        },
+        {
           "title": "시장 압력 완화, LME 알루미늄 백워데이션 한도 재차 인하",
           "source": "IDNFinancials",
           "url": "https://news.google.com/rss/articles/CBMi4gJBVV95cUxPUHpsM3VnMHBfdk56WEZoS1pvQlA4MFozSEs1VnN6b3BFdmZZTTl1di1BdVRNRHV4amhTSWdQMGxJV1Rqd3dhOVhTZV96d3NZZXFOem5Hc0RWT3BmLW5rMGxvNHJyTkE2TFNuM2dfc0puN28yRmZ0OTNVOUVoU0xIZFhXTG9kLU1QX2RwblNFdkxIYWZCMnk1UmUyQWpJUnJCUTV6WUc1dDd4Z0NCMkJmUU9jbUs4dURCSThENXV4c3NLeGdNNExLaVEyVXRjbFhuSjFyQnNmNnM2alpUdnB3Y09FbWQ0Yy1jVDFSald6dFB2MThSVXMtdlg2TDdCWDR4WW9PZ0hjUkVuejRpVnc1VmRnbjd5UTJRMVg3bGZqUUFKYmlheWVqRjd1bmE4UUkwdkkwUG9xMXhSZ0xCcEVTZjVPaDZ2a0lxaUhJcVhXbXZIb1lkRnBTODBsaWFvRVRoTnc?oc=5",
@@ -175,14 +183,6 @@
           "published": "2026-12-25",
           "why": "유가는 원자재(원유) 신호의 직접 입력값",
           "also": 2
-        },
-        {
-          "title": "[금/유가] 트럼프발 긴장 완화에 유가 3%대 급락…美 금리 인상 우려에 금값 4주래 최저",
-          "source": "뉴스핌",
-          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBzSFRGZk9zc0pLeXBCc19RV0piU0RsZlJJTXU2SmlJTmlBX2pIeGluNzlQQXBQdlM2dUNQSVpxUmlLemVLZGN1VEpBb3haRlBaSm9tdmVFVUlXUkxE?oc=5",
-          "published": "2026-12-24",
-          "why": "정책 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 0
         }
       ]
     },
@@ -191,11 +191,19 @@
       "name": "주식 (미·한)",
       "items": [
         {
-          "title": "코스피 9300 다시 갈까…내년 1분기엔 조선·방산·원전 뜬다",
-          "source": "뉴시스",
-          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFB5Y1BuMUN3dEMxTzJvZ2Z2T29KakE5Wm9NNlUyRG1jVEtIRzdjWXVMMkxNQlU5bTI0UkhodWx1Ukk3aTd0MWZkQ0lSaU1QcHJmeVBCX0l0Zk4xWVRLZXQtTNIBeEFVX3lxTE9yVzh5UF9YUFBkcFF0NjJ0RGc1NmhIaWFKOGt1dVhXODhQeVdVLW05TXBkVlkxajVRTjJQQ0Ffb2FUanBlOVZKemZtT2d4ZnNDenBQLXJlMnVVeDZVNjJhUVZJWUM0d2RZVUFkZk90VHYyTjhPS3NmSA?oc=5",
+          "title": "올해 증시 남은 사흘…코스피, 배당락에 '수급 시험대'",
+          "source": "뉴스1",
+          "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1nVTRWc0cyZlRMTUotN1NuMzB0XzZDbG42R1pfUGRkTmdXaEoxVllteHE2RTVMZ3JvTjJ3MXVtaloxUzVXaktEaWdaVHZ6Ri1OVzF3QVdmVG9UOXRYOGlr?oc=5",
           "published": "2026-12-27",
-          "why": "코스피는 국내 주식 신호의 직접 입력값",
+          "why": "수급 · 코스피는 국내 주식 신호의 직접 입력값",
+          "also": 0
+        },
+        {
+          "title": "코스피 1월 효과, 미 연준 긴축·반도체 피크아웃 경계",
+          "source": "데일리바이트",
+          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQLXNySktKYkJCRlQ5SzlBR0pSRzN3YU1wTDNSdjNaUFhtYzJjTEtBemdqQlNVdHBDUERJSmx3cHRmcV9sY0EzYkNuNjdXY1VxVHZZQkV0cG5TenFtTVNUbmJ0OW1HOEpfRFF2aDUzY0RWVXAyOExNNVpXMUxKQU91elpJT0ZaLTZxdlJmRkdZelM3MURiaTlocw?oc=5",
+          "published": "2026-12-27",
+          "why": "정책 · 코스피는 국내 주식 신호의 직접 입력값",
           "also": 0
         },
         {
@@ -204,15 +212,7 @@
           "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPV3JPMHliRk40X1otajFKNXFuUTZrMEIyNGlyUUlzMGpmbkloV01rMXJuRmloWmxnbWR6UnNzWVRXZ2FCWkNSa215NnFfbjNJT0xOWld5US1Xel9pdFRISzJQbXhJLXBtRHdtaEM4MXNFYVB6dkFxYzBadTJEemUxUA?oc=5",
           "published": "2026-12-26",
           "why": "사건 · 코스피는 국내 주식 신호의 직접 입력값",
-          "also": 4
-        },
-        {
-          "title": "코스피, 외국인 비중 37%...지난 8개월 만에 최저",
-          "source": "YTN",
-          "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9MQ1psZkQtaHNYbkpqWTRzeVZSYmctbWRJSFktNEpPYkNrM043RDluNGo0SWtsYjJnNFdWUjNzWlQ4UHhBNVFZdW1rS09FblNwMzlGQlRyZkdBaHFlOGRLZVFMeW1FLVRmb01VQTRvbw?oc=5",
-          "published": "2026-12-26",
-          "why": "사건 · 코스피는 국내 주식 신호의 직접 입력값",
-          "also": 9
+          "also": 10
         },
         {
           "title": "코스피 외국인 순매도 행렬...보유비중 4월이래 최저",
@@ -237,12 +237,20 @@
       "name": "크립토 (코인)",
       "items": [
         {
-          "title": "비트코인 ETF 크리스마스 이브에 2.817억 달러 유입, 12월 순유출 17억 달러 근접",
-          "source": "FinanceFeeds",
-          "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOdGVxWU8yUm00TDdLLXBTclFPalR2RHIzbGZCUVY1b3FPb21aMXhWeldpSDdBZV9EeF9JLW0xSHd5MjlXdkF0MWNkQnNiVWo5VnkxMHVoa0xkdVlVMGVPcGczM3liNFItUDNlSHd3Nk1GdFU0MDV1VlpfbVhGN0FJa0llamdMTUNh?oc=5",
+          "title": "비트코인 해시레이트 14% 하락…채굴업체들 잇따라 가동 중단",
+          "source": "블록미디어",
+          "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFB6aGw0VTV4S1hNX1p0TC1STjhubmNDbXVTVFNVQmtvVFZ4TDVaa2Y3aHluYjg4eE14a0RJT0hFelUtOF9WOFF1a0hVbFd5Y2o5UjViRHZUNWo?oc=5",
           "published": "2026-12-27",
-          "why": "수급 · 비트코인은 크립토 신호의 직접 입력값",
-          "also": 1
+          "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
+          "also": 2
+        },
+        {
+          "title": "비트코인 ETF 11월 최대 순유출…토큰화 주식은 40억달러",
+          "source": "토큰포스트",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBTcFJKRXVMSExqTVprc0hoTVNycU11Mk1HbGFqT21IU3RZY1UtRVNacGtnWjJCdlZ1VlBWbnFvNU1XN01yZ0hWMU9QRUtpSFI3b1BqVkpNalROcW5kNTJOZNIBZkFVX3lxTE9pZWpTU0xlcmFpS3BwcnEwUUNmRUQtLS12b1VFZlBtLWJlUktYT2hyQkJqR2tnZW9zWTBVVmVnY2txNjYxTkxvN1BIVG4weGMxcGpjMHBKa2dsTmpXOHozUERNWjNYUQ?oc=5",
+          "published": "2026-12-27",
+          "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
+          "also": 0
         },
         {
           "title": "이더리움 현물 ETF, 올해 운용자산 58% 급감",
@@ -251,14 +259,6 @@
           "published": "2026-12-26",
           "why": "수급 · 이더리움은 크립토 신호의 입력값",
           "also": 3
-        },
-        {
-          "title": "비트코인 어찌하오리까…60% 폭락에 큰손들 셈법도 엇갈려",
-          "source": "중앙일보",
-          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1oc1pEQndRU0wyQkkzYzgwal9fZmp5OUx1M1dubEg1d2NETG5IZ2hyY3BWTFF3T3o1VE9RcjB6U25yUWZTV3FIbHVRSXp5bWh5YXQzcGxR?oc=5",
-          "published": "2026-12-26",
-          "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
-          "also": 0
         },
         {
           "title": "美 가상자산 업계, 의회 장벽에 직면…규제 강경파 부상에 클래리티법 난항 전망",
@@ -274,7 +274,7 @@
           "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1WcHJxTTZqTHNRRGFEdnJLRFJCbDB2SGk4ZjFZY2VxWEJkLVNNNlBSSGV4dzJDMmZHT3hPNXlDTDNDdG5VTmxTdlNENHd3OEpQ?oc=5",
           "published": "2026-12-25",
           "why": "사건 · 이더리움은 크립토 신호의 입력값",
-          "also": 3
+          "also": 4
         }
       ]
     }
