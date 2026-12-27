@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026.12.27 07:58 KST 업데이트",
-  "updatedAtTs": 1798325900517,
-  "updatedAtISO": "2026-12-27T07:58:20+09:00",
+  "updatedAt": "2026.12.27 10:32 KST 업데이트",
+  "updatedAtTs": 1798335140311,
+  "updatedAtISO": "2026-12-27T10:32:20+09:00",
   "categories": [
     {
       "id": "bonds",
@@ -219,16 +219,16 @@
         {
           "ticker": "USD/KRW",
           "name": "달러 환율",
-          "price": "1,336원",
-          "chg1d": -0.0,
-          "chg1w": -1.3,
-          "asof": "2026-12-24",
-          "maDiff": -6.13,
-          "mddPct": 14.04,
-          "rsi": 61.6,
-          "boxPos": 0.101,
-          "ret1y": -7.6,
-          "ret5y": 11.7,
+          "price": "1,333원",
+          "chg1d": -0.3,
+          "chg1w": -0.4,
+          "asof": "2026-12-26",
+          "maDiff": -6.32,
+          "mddPct": 14.26,
+          "rsi": 59.5,
+          "boxPos": 0.087,
+          "ret1y": -7.8,
+          "ret5y": 11.2,
           "score": 57,
           "s1": 20,
           "s2": 10,
@@ -236,7 +236,7 @@
           "s4": 9,
           "s4Label": "환율 20일 변동성",
           "s4Basis": "환율 20일 실현변동성 9.7%",
-          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 62)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
+          "comment": "장기 추세선 부근의 적정 가치 구간(RSI 60)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
               "key": "s1",
@@ -930,9 +930,9 @@
         {
           "ticker": "ETH",
           "name": "이더리움 (Ethereum)",
-          "price": "$1,574",
-          "chg1d": -0.9,
-          "chg1w": 2.2,
+          "price": "$1,579",
+          "chg1d": -0.6,
+          "chg1w": 2.5,
           "asof": "2026-12-25",
           "maDiff": -21.98,
           "mddPct": 52.67,
@@ -942,7 +942,7 @@
           "ret5y": -61.0,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-27T07:58:10+09:00",
+          "priceAsOf": "2026-12-27T10:32:07+09:00",
           "halvingMonths": 32.2,
           "mvrvFallback": false,
           "s4Label": "1년 수익률",
@@ -985,9 +985,9 @@
         {
           "ticker": "BTC",
           "name": "비트코인 (Bitcoin)",
-          "price": "$49,210",
-          "chg1d": -1.3,
-          "chg1w": 6.0,
+          "price": "$49,250",
+          "chg1d": -1.2,
+          "chg1w": 6.1,
           "asof": "2026-12-25",
           "maDiff": -27.16,
           "mddPct": 48.56,
@@ -997,13 +997,13 @@
           "ret5y": -1.9,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-27T07:58:10+09:00",
+          "priceAsOf": "2026-12-27T10:32:07+09:00",
           "halvingMonths": 32.2,
           "mvrvFallback": false,
           "s4Basis": "가격 위치 — 고점 대비 -48.6% · 박스권 0.13",
           "s4Label": "사이클·가격 위치",
-          "score": 81,
-          "s1": 32,
+          "score": 89,
+          "s1": 40,
           "s2": 16,
           "s3": 12,
           "s4": 21,
@@ -1012,7 +1012,7 @@
               "key": "a1",
               "name": "MVRV Z",
               "max": 40,
-              "value": 32
+              "value": 40
             },
             {
               "key": "a2",
@@ -1033,16 +1033,16 @@
               "value": 21
             }
           ],
-          "comment": "사이클 바닥권입니다. MVRV Z +0.01 · 반감기 32개월 경과 — 장기 적립을 시작할 자리로 봅니다.",
+          "comment": "사이클 바닥권입니다. MVRV Z -0.00 · 반감기 32개월 경과 — 장기 적립을 시작할 자리로 봅니다.",
           "trap": false,
           "trapBasis": null
         },
         {
           "ticker": "SOL",
           "name": "솔라나 (Solana)",
-          "price": "$59.9",
-          "chg1d": -2.4,
-          "chg1w": 0.7,
+          "price": "$59.8",
+          "chg1d": -2.6,
+          "chg1w": 0.5,
           "asof": "2026-12-25",
           "maDiff": -27.78,
           "mddPct": 58.19,
@@ -1052,7 +1052,7 @@
           "ret5y": -69.0,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-27T07:58:10+09:00",
+          "priceAsOf": "2026-12-27T10:32:07+09:00",
           "halvingMonths": 32.2,
           "mvrvFallback": false,
           "s4Label": "1년 수익률",
@@ -1122,7 +1122,7 @@
       "winnerSide": "left",
       "winner": "이더 82% 우세",
       "pct": 82,
-      "desc": "이더 쪽이 비트보다 상대적으로 싸요 (ETH/BTC 0.0320)"
+      "desc": "이더 쪽이 비트보다 상대적으로 싸요 (ETH/BTC 0.0321)"
     },
     {
       "title": "장기채 vs 단기채",
@@ -1154,21 +1154,21 @@
   ],
   "market": {
     "kimchi": {
-      "premium": 1.25,
-      "upbitKrw": 66531000,
-      "overseasUsd": 49207.82,
-      "usdKrw": 1335.39,
+      "premium": 1.24,
+      "upbitKrw": 66575000,
+      "overseasUsd": 49252.26,
+      "usdKrw": 1335.21,
       "usdSource": "Coinbase",
       "fxSource": "open.er-api.com",
-      "asof": "2026-12-27 07:58",
+      "asof": "2026-12-27 10:32",
       "stale": false,
       "staleReason": null
     },
     "cryptoFng": {
-      "value": 15,
+      "value": 16,
       "label": "Extreme Fear",
       "labelKo": "극단적 공포",
-      "asof": "2026-12-26",
+      "asof": "2026-12-27",
       "stale": false
     },
     "usFng": {
@@ -1280,9 +1280,9 @@
     },
     "fxVol": {
       "USD/KRW": {
-        "value": 9.68,
-        "chg1d": -0.01,
-        "asof": "2026-12-24"
+        "value": 9.71,
+        "chg1d": -0.26,
+        "asof": "2026-12-26"
       },
       "JPY/KRW": {
         "value": 9.19,
@@ -1438,7 +1438,7 @@
     "sum7": -350.8,
     "partial": false,
     "partialTickers": [],
-    "fetchedAt": "2026-12-27T07:58:14+09:00",
+    "fetchedAt": "2026-12-27T10:32:12+09:00",
     "stale": false,
     "staleReason": null
   },
@@ -1603,7 +1603,7 @@
         "sum7": -350.8,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-27T07:58:14+09:00",
+        "fetchedAt": "2026-12-27T10:32:12+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1740,7 +1740,7 @@
         "sum7": 97.0,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-27T07:58:14+09:00",
+        "fetchedAt": "2026-12-27T10:32:12+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1863,7 +1863,7 @@
         "sum7": -2.3,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-27T07:58:15+09:00",
+        "fetchedAt": "2026-12-27T10:32:13+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1942,7 +1942,7 @@
         "sum7": 16912.3,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-27T07:58:16+09:00",
+        "fetchedAt": "2026-12-27T10:32:14+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 734.59,
@@ -2025,7 +2025,7 @@
         "sum7": 995.2,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-27T07:58:17+09:00",
+        "fetchedAt": "2026-12-27T10:32:15+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 333.71,
@@ -2108,7 +2108,7 @@
         "sum7": 2.1,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-27T07:58:17+09:00",
+        "fetchedAt": "2026-12-27T10:32:16+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 24.46,
@@ -2191,7 +2191,7 @@
         "sum7": 51.7,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-27T07:58:18+09:00",
+        "fetchedAt": "2026-12-27T10:32:17+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 435.95,
@@ -2274,7 +2274,7 @@
         "sum7": 22.3,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-27T07:58:19+09:00",
+        "fetchedAt": "2026-12-27T10:32:18+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 158.17,
@@ -2357,7 +2357,7 @@
         "sum7": 15.1,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-27T07:58:19+09:00",
+        "fetchedAt": "2026-12-27T10:32:19+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 89.4,
@@ -2440,7 +2440,7 @@
         "sum7": -314.2,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-27T07:58:20+09:00",
+        "fetchedAt": "2026-12-27T10:32:20+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 61.53,
@@ -2451,15 +2451,15 @@
     }
   },
   "mvrvZScore": {
-    "date": "2026-12-25",
-    "value": 0.01411,
-    "btcCloseUsd": 49875.53,
-    "asOfBlock": 981619,
+    "date": "2026-12-26",
+    "value": -0.00383,
+    "btcCloseUsd": 49306.39,
+    "asOfBlock": 981770,
     "source": "Explore21",
     "chartUrl": "https://charts.explore21.com/bitcoin-mvrv-z-score",
     "license": "CC BY 4.0",
     "attribution": "Data: Explore21 (https://charts.explore21.com/bitcoin-mvrv-z-score), CC BY 4.0",
-    "fetchedAt": "2026-12-27T07:58:09+09:00",
+    "fetchedAt": "2026-12-27T10:32:06+09:00",
     "stale": false,
     "staleReason": null
   },

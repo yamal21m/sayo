@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.27 07:58 KST",
+  "updatedAt": "2026.12.27 10:32 KST",
   "partial": false,
   "categories": [
     {
@@ -15,12 +15,12 @@
           "also": 0
         },
         {
-          "title": "[주末머니]\"2027년 원·달러 환율 1200원대 가능성도\"… 환율 움직일 핵심 변수는",
-          "source": "아시아경제",
-          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE03MHl1UHFpRXpFXzE3X243aHZFYlYzVGphZFVEbk1mR3BwOGp6dm05N2M1bGk3UXF4WVRidU0tNWxBZ2l5cVVWeDZQWXh6U0JRQUpOM2FvZVNieVpWYkU4cg?oc=5",
+          "title": "연말 환율 1330원대 무게…하이닉스 외국인 배당 7조원 변수[주간외환전망]",
+          "source": "이데일리",
+          "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPWXdVY1hLN2RRb29zZ29OLW5uZ0JjdG1OdERyM0swRkJ2MmNqUGFGY0xnSVN6anZfN3A5eTJpZDVzWDdHNTJSQXFUOWNyLWxLTnZBc1dKTUxSVVhWSmpRNUY2RjZNSWRXbjEzSGgwZDVTeGhCeGJodmJrczdRUGNydQ?oc=5",
           "published": "2026-12-27",
-          "why": "원달러 환율은 환율 자산 신호의 직접 입력값",
-          "also": 1
+          "why": "수급 · 원달러 환율은 환율 자산 신호의 직접 입력값",
+          "also": 0
         },
         {
           "title": "“올해만 세 차례 인상” 기준금리 긴축 기조 뚜렷…내년 물가·美금리·AI 불확실성 변수로",
@@ -53,6 +53,22 @@
       "name": "귀금속 (금·은)",
       "items": [
         {
+          "title": "[금시세] 국제 금값, 금시세 1돈 얼마?",
+          "source": "게임톡",
+          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1tbTRBQlJ1QXhXeFI4aktQT1FOSDVFeUxuR2hhblM5MTExN09qU0VwREs3cnZmQlduT0xKN1JVVF9mU1k5VDdhNXNkTDdLYmJNcVUxakJiN1dmZExWTWhxc1B4dHBNcnUtaWFBaA?oc=5",
+          "published": "2026-12-27",
+          "why": "국제 금값은 GLD 가성비 신호의 직접 입력값",
+          "also": 1
+        },
+        {
+          "title": "12월 27일 오전 금 시세 업데이트: 금 가격, 최고점에서 33% 하락",
+          "source": "Laodong.vn",
+          "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNamZ0MndBeC10LXllYjFTXzJMTHRDZGJBbG56TjVjSm1ldG5lLUY5NHN0N3BIZTdEMzd3OXhvSEdBNEVMUEI5X19XYmcwZGotTzdpb2M2TXVqMjVucUk5cW1pb3FHc2hUb2dtR0NFY3FfOEhEeEVYSDFyTkdINkZ1LVpvTUt3MGVGTFg0ZlMybWpCNVZ4V2RDSHI1YmtwX0hKQlRneHdfQQ?oc=5",
+          "published": "2026-12-27",
+          "why": "국제 금값은 GLD 가성비 신호의 직접 입력값",
+          "also": 0
+        },
+        {
           "title": "[오늘의금시세] 금값시세 주간 하락에도 순매수 증가…국제금값 반등",
           "source": "톱스타뉴스",
           "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1oTnNfMXdadEQ1bm1VSFpJNU9NV1U3Y2hpdDlzS0dOZ2sxX2x5a0pKWXpMRlUzQ0FMWC0tRGt2X1RxeS1UbmF3RFZLUkhOZ2VhRmN3bHB3ckpZTkhsX1dIa3hiOGwwblcwN2RQb3M4b3U0UQ?oc=5",
@@ -66,22 +82,6 @@
           "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5DWEZSRlotTVp6M1RwcUlaMGFYUnBFRy1uX0JEM3JJRXZLa3FydnlFREtZZFBiVzdsRzFiZXc1R2c5M3dEaFNaQnZ2a3BfMnZW?oc=5",
           "published": "2026-12-26",
           "why": "사건 · 은값은 SLV 가성비 신호의 직접 입력값",
-          "also": 0
-        },
-        {
-          "title": "SJC 금 가격은 변동 없이 세계 가격보다 온스당 약 2100만 VND 높은 수준을 유지하고 있습니다.",
-          "source": "Vietnam.vn",
-          "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOazAwTUFFRkExckprS1dtcjRGbTNVRzZFVy1kdE1xTDRJUjBHcXdsNlpGN05aemc4NWR0X3YtQzFBUUpkSkZ4ZlFRd1kwOVB4bXlDZ0N1YVBiQ0h5QW1JLXJEb2RVVndzSzZSN1lacW5aY2pFOFVKU281UGphelI3VnRUMUwteko4QTZXRHJlaG5XRGstNlBSLTZQbw?oc=5",
-          "published": "2026-12-26",
-          "why": "국제 금값은 GLD 가성비 신호의 직접 입력값",
-          "also": 0
-        },
-        {
-          "title": "24일 금값 연고점 대비 31%↓, 중앙은행은 사는데 국내 금 거래는 왜 말랐나",
-          "source": "네이버 프리미엄콘텐츠",
-          "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNWGU4Yjg4MkJPMTR1bVhJWmRMOFN5OWVwemdhdXF4c05hT2FkLWVmLVJYUWhQdzFKTGhySkFoY0RIOUIxUlI0UzR3aWRhX3RMUXF3Rm0wMFpoZGFwNVo1c1pYSHlpLTJUN25LWUx1bUxCZG96OEZKcjhob1BlbENwYQ?oc=5",
-          "published": "2026-12-26",
-          "why": "국제 금값은 GLD 가성비 신호의 직접 입력값",
           "also": 0
         },
         {
@@ -145,12 +145,12 @@
       "name": "원자재 (유가·구리)",
       "items": [
         {
-          "title": "트럼프 '이란 즉각 공격 없다'에 숨 고른 유가, 한 해 40% 오른 성적표는 남았다",
-          "source": "글로벌이코노믹",
-          "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPVUxVdTNNNndvMGhTeE14cVNlRVYycWd5TEo1SUVnUFYzRG9oVGdYM01kb1ZaeW5FX0J1LWhWUGsweV82czNNNHJCWE1qcnpua3FUeUVlODllZW12SVhWMk5uTGpGMkozTmF1cDQyUTJUbmxJY3MzWnUzS2hobmdtNnZ3?oc=5",
+          "title": "유가 급등에도 불구하고 러시아의 석유 및 가스 수입이 6년 만에 최저치로 떨어졌다.",
+          "source": "Vietnam.vn",
+          "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPYnJzYS1Lb3pySU5FV2V4UzhNYzdFOWpTRlh5VlhVeVJrdmZUREdIUE9YNUh6eXBFSWMwZmVyX0g4Y0ZiS0ZSU2lTZ1F0UFMyRGNCRXBTZk4zYUxsTzVGLUFjclhiZnBjaDlzRDhseXFDRzBsVVlmUVFMbnNfTUdSNDJ4ZEJoQnVFX0RvYXE5RXhRVzZj?oc=5",
           "published": "2026-12-26",
-          "why": "유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 4
+          "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
+          "also": 0
         },
         {
           "title": "시장 압력 완화, LME 알루미늄 백워데이션 한도 재차 인하",
@@ -161,20 +161,20 @@
           "also": 0
         },
         {
+          "title": "[그래픽] 석유 최고가격 동결…유가 안정에 단계적 정상화 검토",
+          "source": "뉴시스",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5Rd202WlVNUm0xTjN2Q1NZS2h4bi1qSU56T2k0OUZWRU0zTmk2TE4zcHltWE9lUHdaU1BwVWxPYTRIeWdZdGI5NmFsdFVEd3NfcnFJYkZPUWhvOW44MHl0WA?oc=5",
+          "published": "2026-12-25",
+          "why": "유가는 원자재(원유) 신호의 직접 입력값",
+          "also": 3
+        },
+        {
           "title": "국제유가, 중동 긴장 완화 속 혼조…WTI 0.4%↓",
           "source": "뉴스1",
           "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBqRkVvVEhITE9OZGtMTTBzZ2pqcGRlTmpjRnZjTVI3N3hVYlg5ZjRhTmMwRk1UQWpyYVEzb3FoZElpS09DczZwNnBVSndUSkk4TTN3RjNNMDM4ZHhHWVdQTWd1ejhsZkk?oc=5",
           "published": "2026-12-25",
           "why": "정책 · 유가는 원자재(원유) 신호의 직접 입력값",
           "also": 1
-        },
-        {
-          "title": "[그래픽] 석유 최고가격 동결…유가 안정에 단계적 정상화 검토",
-          "source": "뉴시스",
-          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5Rd202WlVNUm0xTjN2Q1NZS2h4bi1qSU56T2k0OUZWRU0zTmk2TE4zcHltWE9lUHdaU1BwVWxPYTRIeWdZdGI5NmFsdFVEd3NfcnFJYkZPUWhvOW44MHl0WA?oc=5",
-          "published": "2026-12-25",
-          "why": "유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 2
         },
         {
           "title": "국제 유가, 트럼프의 이란 신중론 속에 혼조",
@@ -191,20 +191,20 @@
       "name": "주식 (미·한)",
       "items": [
         {
-          "title": "올해 증시 남은 사흘…코스피, 배당락에 '수급 시험대'",
-          "source": "뉴스1",
-          "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1nVTRWc0cyZlRMTUotN1NuMzB0XzZDbG42R1pfUGRkTmdXaEoxVllteHE2RTVMZ3JvTjJ3MXVtaloxUzVXaktEaWdaVHZ6Ri1OVzF3QVdmVG9UOXRYOGlr?oc=5",
+          "title": "코스피, 기관 매수세에 5200선 회복..연말 수급 변화에 촉각",
+          "source": "한국정경신문",
+          "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE42c2lxVDF6WEJjNHZxV2Vldl9RRWdFMk5JUWRpckIxaHlDUUJ5dmp3cnRSWkZ3ekZya0MxRUV4RW1IZDVKZE9oTEhVU3VuVGM1emc?oc=5",
           "published": "2026-12-27",
           "why": "수급 · 코스피는 국내 주식 신호의 직접 입력값",
-          "also": 0
+          "also": 2
         },
         {
-          "title": "코스피 1월 효과, 미 연준 긴축·반도체 피크아웃 경계",
-          "source": "데일리바이트",
-          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQLXNySktKYkJCRlQ5SzlBR0pSRzN3YU1wTDNSdjNaUFhtYzJjTEtBemdqQlNVdHBDUERJSmx3cHRmcV9sY0EzYkNuNjdXY1VxVHZZQkV0cG5TenFtTVNUbmJ0OW1HOEpfRFF2aDUzY0RWVXAyOExNNVpXMUxKQU91elpJT0ZaLTZxdlJmRkdZelM3MURiaTlocw?oc=5",
+          "title": "외국인은 삼성전자·SK하이닉스 팔았다…새해 코스피 반등 가를 중국의 선택",
+          "source": "핀포인트뉴스",
+          "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE16bEZGV25YdVpfMGwyUjZyMXItSTFoYmdiWUNtS2ZtNEpDbUJLS0JNRTZKRHM4Vzk3UHcxTTJESW16M3pITWFvRk5Ic0M1WjVpV3cwWnh6OFVnV04xZFVlRm56WUIxSEpSSWxhdGNhVGRDOW_SAXdBVV95cUxNNmNPR2ZBNTd4cjFNbDUwVnJFUlk0aVhWWlViWFZDMGFUQy16RDlfM3JiU2lFSUJnSEw1dUJCbllpQndjNXl4bFk1Wl9fRXZvbjBUemRsSjhZVk1VbVZRYTBCWWl6RGwxcnFteGJjb0FhVmhkX2doMA?oc=5",
           "published": "2026-12-27",
-          "why": "정책 · 코스피는 국내 주식 신호의 직접 입력값",
-          "also": 0
+          "why": "수급 · 코스피는 국내 주식 신호의 직접 입력값",
+          "also": 1
         },
         {
           "title": "삼전닉스 털어낸 외국인…코스피 비중 8개월 만에 최저",
@@ -212,7 +212,7 @@
           "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPV3JPMHliRk40X1otajFKNXFuUTZrMEIyNGlyUUlzMGpmbkloV01rMXJuRmloWmxnbWR6UnNzWVRXZ2FCWkNSa215NnFfbjNJT0xOWld5US1Xel9pdFRISzJQbXhJLXBtRHdtaEM4MXNFYVB6dkFxYzBadTJEemUxUA?oc=5",
           "published": "2026-12-26",
           "why": "사건 · 코스피는 국내 주식 신호의 직접 입력값",
-          "also": 10
+          "also": 9
         },
         {
           "title": "코스피 외국인 순매도 행렬...보유비중 4월이래 최저",
@@ -220,7 +220,7 @@
           "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5pZF9IQjdoZUljX01uczVWVzNJcWd2ZXoyMGJ3V1hLMVVYUmhwemhJbWpzUHhIVVF0MFVDSEtMemVhZDlVR0J2Z3UtUDgtVi12ZWJpWFQ2OWxuZVEyeFBURFZsOTNhMmYzQ3ZvM0FkWQ?oc=5",
           "published": "2026-12-26",
           "why": "사건 · 코스피는 국내 주식 신호의 직접 입력값",
-          "also": 1
+          "also": 0
         },
         {
           "title": "올해 S&P500 기업 자사주 매입 1.2조달러…사상 최대",
@@ -237,19 +237,19 @@
       "name": "크립토 (코인)",
       "items": [
         {
-          "title": "비트코인 해시레이트 14% 하락…채굴업체들 잇따라 가동 중단",
-          "source": "블록미디어",
-          "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFB6aGw0VTV4S1hNX1p0TC1STjhubmNDbXVTVFNVQmtvVFZ4TDVaa2Y3aHluYjg4eE14a0RJT0hFelUtOF9WOFF1a0hVbFd5Y2o5UjViRHZUNWo?oc=5",
-          "published": "2026-12-27",
-          "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
-          "also": 2
-        },
-        {
           "title": "비트코인 ETF 11월 최대 순유출…토큰화 주식은 40억달러",
           "source": "토큰포스트",
           "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBTcFJKRXVMSExqTVprc0hoTVNycU11Mk1HbGFqT21IU3RZY1UtRVNacGtnWjJCdlZ1VlBWbnFvNU1XN01yZ0hWMU9QRUtpSFI3b1BqVkpNalROcW5kNTJOZNIBZkFVX3lxTE9pZWpTU0xlcmFpS3BwcnEwUUNmRUQtLS12b1VFZlBtLWJlUktYT2hyQkJqR2tnZW9zWTBVVmVnY2txNjYxTkxvN1BIVG4weGMxcGpjMHBKa2dsTmpXOHozUERNWjNYUQ?oc=5",
           "published": "2026-12-27",
           "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
+          "also": 0
+        },
+        {
+          "title": "'역대 최장 약세장' 신기록 쓴 비트코인…\"1월말 바닥확인 고비\"",
+          "source": "이데일리",
+          "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxON0Q1ekpIYUgxT29FandBUTNwY29SVGZBbzRXMUNlQ2xJSnN5V2oybHY4QW5aSHgxTHBHV2VPMGY5Zzk0NXQzX2UxdW5ZdTE4WkNmWWZjZUpBZjJ0ckV0eDRWZTFVeDU3R2tia0dpcjNvM3JMN1lFTkNlR1R4Y1BVMA?oc=5",
+          "published": "2026-12-27",
+          "why": "비트코인은 크립토 신호의 직접 입력값",
           "also": 0
         },
         {
