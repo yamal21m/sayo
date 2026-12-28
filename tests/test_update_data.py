@@ -291,6 +291,47 @@ def test_news_topic_filter():
   bad = nf.audit_news(fake)
   check("뉴스 오매칭 감시 — 어긋난 기사만 찾음", len(bad) == 1 and "메리츠" in bad[0]["title"], str(bad))
 
+  # 자산군 간 중복 — 한 기사가 두 자산군 조건(bond '국채', stock 'S&P')을 모두 만족해도 한 곳에만
+  dup_title = "S&P500 선물, 트럼프 대중 반도체 수출 규제법 수용에 하락…美 국채금리↓"
+  dup = {"categories": [
+      {"id": "bond", "items": [{"title": dup_title}]},
+      {"id": "stock", "items": [{"title": dup_title}]},
+  ]}
+  check("뉴스 자산군 간 중복 감시 — 같은 기사 잡음", len(nf.cross_category_dups(dup)) == 1,
+        str(nf.cross_category_dups(dup)))
+  ok = {"categories": [
+      {"id": "bond", "items": [{"title": dup_title}]},
+      {"id": "stock", "items": [{"title": "코스피, 외국인 순매도에 하락 마감"}]},
+  ]}
+  check("뉴스 자산군 간 중복 감시 — 다르면 0건", len(nf.cross_category_dups(ok)) == 0)
+  now = nf.now_kst()
+
+  def mk(title, q):
+    item = {"title": title, "source": "테스트", "url": "https://example.com/" + q,
+            "published": now.strftime("%Y-%m-%d"), "why": "w", "_query": q}
+    item["_dt"] = now
+    item["_key"] = nf.norm_text(title)
+    item["_base"] = nf.base_score(item)
+    return item
+
+  stock_cat = next(c for c in nf.CATEGORIES if c["id"] == "stock")
+  per_query = {
+      "코스피": [mk("코스피, 외국인 순매도에 하락 마감", "코스피")],
+      "S&P500": [mk(dup_title, "S&P500")],
+      "나스닥": [mk("나스닥, 기술주 강세에 사상 최고", "나스닥")],
+  }
+  picked_no_ex = nf.pick_for_category(stock_cat, per_query)
+  picked_ex = nf.pick_for_category(stock_cat, per_query, exclude_titles=[dup_title])
+  titles_no_ex = [c["rep"]["title"] for c in picked_no_ex]
+  titles_ex = [c["rep"]["title"] for c in picked_ex]
+  check("뉴스 자산군 간 중복 — 제외 없이는 중복 기사 선택", dup_title in titles_no_ex, str(titles_no_ex))
+  check("뉴스 자산군 간 중복 — 앞 자산군 기사는 제외", dup_title not in titles_ex and len(titles_ex) == 2,
+        str(titles_ex))
+  check("뉴스 자산군 간 중복 — news_fetch 저장 전 감시", len(nf.cross_category_dups({"categories": [
+      {"id": "bond", "items": [{"title": dup_title}]},
+      {"id": "stock", "items": [{"title": dup_title}]},
+  ]})) == 1)
+
   # 실제 news.json — 6개 자산군 · 오매칭 0건 · 자산군 사이 중복 기사 0건
   news_path = os.path.join(ROOT, "news.json")
   if os.path.exists(news_path):

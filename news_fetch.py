@@ -219,6 +219,25 @@ def audit_news(data):
     return bad
 
 
+def cross_category_dups(data):
+    """서로 다른 자산군에 같은 기사(정규화 제목이 같은 기사)가 중복 수록됐는지 찾는다.
+
+    예: 'S&P500 선물 … 美 국채금리↓' 는 bond('국채')와 stock('S&P') 조건을 모두 만족해
+    자산군별로 따로 고르면 양쪽에 들어갈 수 있다.
+    """
+    seen = {}
+    for cat in (data or {}).get("categories", []):
+        cid = cat.get("id")
+        for it in cat.get("items") or []:
+            key = norm_text(str(it.get("title") or ""))[:50]
+            if key:
+                seen.setdefault(key, []).append((cid, str(it.get("title") or "")))
+    return [
+        {"key": k, "categories": sorted({c for c, _ in v}), "title": v[0][1]}
+        for k, v in seen.items() if len({c for c, _ in v}) > 1
+    ]
+
+
 def parse_items(root, query, why, must=None, days=RECENT_DAYS):
     """RSS item → 기사 dict 목록(최근 days일만 · 제목에 주제어 포함)."""
     out = []
@@ -390,8 +409,12 @@ def score_clusters(clusters):
     return ranked
 
 
-def pick_for_category(category, per_query_items, max_n=MAX_PER_CATEGORY):
-    """검색 주제마다 대표 1건 → 점수순으로 채워 3~5건."""
+def pick_for_category(category, per_query_items, max_n=MAX_PER_CATEGORY, exclude_titles=None):
+    """검색 주제마다 대표 1건 → 점수순으로 채워 3~5건.
+
+    exclude_titles: 앞선 자산군이 이미 고른 기사 제목들 — 같은 기사가 자산군 사이에
+    겹쳐 들어가지 않도록 건너뜁니다.
+    """
     all_items = []
     for q in category["queries"]:
         all_items.extend(per_query_items.get(q["q"], []))
@@ -402,15 +425,22 @@ def pick_for_category(category, per_query_items, max_n=MAX_PER_CATEGORY):
     ranked = score_clusters(cluster_items(all_items))
     chosen = []
     used = set()
+    exclude = [str(t or "") for t in (exclude_titles or []) if str(t or "").strip()]
+    exclude_keys = {norm_text(t)[:50] for t in exclude}
 
     def take(cl):
         chosen.append(cl)
         used.add(id(cl))
 
     def too_close(cl):
-        """이미 고른 기사와 제목이 거의 같으면(같은 사안 재보도) 건너뛰다."""
-        t = cmp_text(cl["rep"]["title"])
-        return any(lcs_len(t, cmp_text(c["rep"]["title"])) >= 7 for c in chosen)
+        """이미 고른 기사(또는 앞선 자산군이 고른 기사)와 제목이 거의 같으면 건너뛰다."""
+        title = cl["rep"]["title"]
+        t = cmp_text(title)
+        if any(lcs_len(t, cmp_text(c["rep"]["title"])) >= 7 for c in chosen):
+            return True
+        if norm_text(title)[:50] in exclude_keys:
+            return True
+        return any(similar(title, ex) for ex in exclude)
 
     # 1) 검색 주제별 최고 기사 1건씩(주제 편중 방지)
     for q in category["queries"]:
@@ -485,6 +515,7 @@ def build(previous):
     categories = []
     succeeded = 0
     fallbacks = []
+    used_titles = []   # 앞선 자산군이 이미 고른 기사 제목 — 자산군 간 중복 방지
     for cat in CATEGORIES:
         per_query = {}
         for qc in cat["queries"]:
@@ -492,14 +523,14 @@ def build(previous):
             items = parse_items(root, qc["q"], qc["why"], qc.get("must"), days=RECENT_DAYS)
             per_query[qc["q"]] = items
             print("  · %s / %s (3d) → %d건" % (cat["name"], qc["q"], len(items)), file=sys.stderr)
-        picked = pick_for_category(cat, per_query)
+        picked = pick_for_category(cat, per_query, exclude_titles=used_titles)
         if len(picked) < MIN_PER_CATEGORY:
             for qc in cat["queries"]:
                 root = fetch_rss(qc["q"], days=WINDOW_DAYS)
                 items = parse_items(root, qc["q"], qc["why"], qc.get("must"), days=WINDOW_DAYS)
                 per_query[qc["q"]] = items
                 print("  · %s / %s (7d 보충) → %d건" % (cat["name"], qc["q"], len(items)), file=sys.stderr)
-            picked = pick_for_category(cat, per_query)
+            picked = pick_for_category(cat, per_query, exclude_titles=used_titles)
         # 최종 표시 순서는 최신 날짜(published) 우선, 같은 날 안에서는 점수순
         picked.sort(key=lambda c: (c["rep"]["published"], c["score"], c["rep"]["_dt"]), reverse=True)
         entries = []
@@ -520,6 +551,7 @@ def build(previous):
         if len(entries) >= MIN_PER_CATEGORY:
             succeeded += 1
             categories.append({"id": cat["id"], "name": cat["name"], "items": entries})
+            used_titles.extend(e["title"] for e in entries)
         else:
             old = None
             if previous:
@@ -528,10 +560,12 @@ def build(previous):
                 fallbacks.append(cat["id"])
                 categories.append({"id": cat["id"], "name": cat["name"],
                                    "items": old["items"], "fallback": True})
+                used_titles.extend(str(it.get("title") or "") for it in old["items"])
                 print("  ! %s: 새 기사 부족(%d건) — 직전 수집분 유지" % (cat["name"], len(entries)),
                       file=sys.stderr)
             else:
                 categories.append({"id": cat["id"], "name": cat["name"], "items": entries})
+                used_titles.extend(e["title"] for e in entries)
                 print("  ! %s: 새 기사 부족(%d건)" % (cat["name"], len(entries)), file=sys.stderr)
     return {
         "updatedAt": now_kst().strftime("%Y.%m.%d %H:%M KST"),
@@ -565,8 +599,14 @@ def main():
             for b in bad:
                 print("  · [%s] %s" % (b["category"], b["title"][:80]), file=sys.stderr)
             return 1
+        dups = cross_category_dups(data)
+        if dups:
+            print("!! 자산군 간 중복 기사 %d건" % len(dups), file=sys.stderr)
+            for d in dups:
+                print("  · [%s] %s" % (",".join(d["categories"]), d["title"][:80]), file=sys.stderr)
+            return 1
         total = sum(len(c.get("items") or []) for c in data.get("categories", []))
-        print("뉴스 주제어 점검 통과 — %s (기사 %d건, 오매칭 0건)" % (args.check, total), file=sys.stderr)
+        print("뉴스 주제어 점검 통과 — %s (기사 %d건, 오매칭 0건, 자산군 간 중복 0건)" % (args.check, total), file=sys.stderr)
         return 0
 
     previous = load_previous(args.out)
@@ -588,6 +628,14 @@ def main():
         print("!! 주제어 오매칭 기사 %d건 — news.json 을 그대로 둡니다." % len(mismatches), file=sys.stderr)
         for b in mismatches:
             print("  · [%s] %s" % (b["category"], b["title"][:80]), file=sys.stderr)
+        return 1
+
+    # 저장 전 자산군 간 중복 감시 — 다른 자산군에 이미 들어간 기사가 또 있으면 파일을 쓰지 않는다.
+    dups = cross_category_dups(data)
+    if dups:
+        print("!! 자산군 간 중복 기사 %d건 — news.json 을 그대로 둡니다." % len(dups), file=sys.stderr)
+        for d in dups:
+            print("  · [%s] %s" % (",".join(d["categories"]), d["title"][:80]), file=sys.stderr)
         return 1
 
     tmp = args.out + ".tmp"
