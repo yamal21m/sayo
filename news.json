@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.29 07:57 KST",
+  "updatedAt": "2026.12.29 08:50 KST",
   "partial": false,
   "categories": [
     {
@@ -7,12 +7,12 @@
       "name": "채권 · 환율",
       "items": [
         {
-          "title": "美 국채금리 보합권…10년물 5.034%, 2022년 이후 최대 연간 상승폭 전망",
-          "source": "뉴스1",
-          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9FV2FZdEN6VnNWZXpLcVJ3MndlOHBPMEFUQTZXb1BVRzJja3h1MzNJUHMwdU9ZdmlYdXdsQ2RCcU5PVUNlbS0xbmhabWZPXzd1bWVreTJMNkgwSFgtR1BYcUExWVA0NFE?oc=5",
+          "title": "[채권/외환] 美 쿠바 공습에 달러 강세…국채금리는 입찰 부진에 상승",
+          "source": "뉴스핌",
+          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBjcl93bjFOSjNmS0JkRC1nSUJHOW5ZeWlVTVBhU3NaYjRSdElDa2gyQ084eWJDd21NcGtsU0pqRnRqbW1GRnFDUi1ETThZYlh3Y3poTEdkbGNqRjdw?oc=5",
           "published": "2026-12-29",
-          "why": "사건 · 국채 금리는 채권 가격의 직접 입력값",
-          "also": 0
+          "why": "국채 금리는 채권 가격의 직접 입력값",
+          "also": 2
         },
         {
           "title": "한은 \"내년 기준금리, 물가 및 성장흐름·금융안정 종합 고려해 결정\"",
@@ -28,7 +28,7 @@
           "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBzbHJTZmNGVTVjdTd6TEhZYnRiMFdPUkRIbXRUTklFUUJzaDRRTDZWbXBJeGZrZ3Q1Mk1VRGl2TW5NUWpwSnJpem83R0cyNnhFRE4zOGQ5SDZGZ2vSAWBBVV95cUxPT0gzR21aa29PM1RROC0ycEhSbEsyd18yYl9qMU9XbU1jLVljZkZvVmgycW5DODM4YmNBOUtaUmRzdHZ0czFSdWtRZ0J6STBVNXh3TWs2UkdMdnFOWE5COWE?oc=5",
           "published": "2026-12-28",
           "why": "사건 · 원달러 환율은 환율 자산 신호의 직접 입력값",
-          "also": 3
+          "also": 5
         },
         {
           "title": "한은 긴축 기조 완화 신호?…내년 통화정책 보고서에 ‘인상’ 빠졌다",
@@ -44,7 +44,7 @@
           "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBxSFNFWW1tRWhDTDRUWGpQTURER3RnMjZxbDlTT3ZKYjNRUGJkQkhZYXVNenVrS0ZXX3lSOHJDSDNPTFZpS2NDcGpyc1JuYUhuUmpN0gFTQVVfeXFMUHFIU0VZbW1FaENMNFRYalBNRERHdGcyNnFsOVNPdkpiM1FQYmRCSFlhdU16dWtLRldfeVI4ckNIM09MVmlLY0NwanJzUm5hSG5Sak0?oc=5",
           "published": "2026-12-28",
           "why": "원달러 환율은 환율 자산 신호의 직접 입력값",
-          "also": 6
+          "also": 5
         }
       ]
     },
@@ -158,7 +158,7 @@
           "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1MQzBIVnktczBTQWU0Vnh2bkRTOGpGX0xaSlhuS1FnQnpEcHpURUpmNXd3aFhZQVdRTmN2SWd5Z1RaVjEwNncxYjRjYzd2TURuRlp2aFREMmZoNWU4V2c?oc=5",
           "published": "2026-12-29",
           "why": "유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 1
+          "also": 2
         },
         {
           "title": "[뉴욕유가] 美 쿠바 공격에도 확전 신호 없자 하락…WTI 1.29%↓",
@@ -169,12 +169,12 @@
           "also": 1
         },
         {
-          "title": "뉴욕증시, 쿠바 공습·반도체 수출 규제에 일제히 하락...국제유가도 약세",
-          "source": "M이코노미뉴스",
-          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5iN3JZS1lIbGVfYlg1X0tDaEV6NWh4ZDJvUmtOWTFSNFJqM2VLMTdzTU1lNnhGUXBjcWZBb24tZHNTdExpYlFWUmY0TlJ2TFo1MmRVYm5wM1o5R3hONUl3ZWZOa3BmNTA?oc=5",
+          "title": "트럼프 쿠바 타격에도 국제유가는 안정…\"호르무즈가 더 중요\"",
+          "source": "머니투데이",
+          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBxVDJUZlVzcUJJVlBIVTJ2ZHVFUXRzRFRSb1k2cl8yQ3pLam9zRUxnSFowYUpNdWVWel8wNHBoNlJ2ZTA0MjVnN0VwRjlndHNudHNnWHhJaW9aR1B3b0ZHaTRsQXZ4cU5y0gFuQVVfeXFMTnM0UlQ3ZmQ5TFlUWmtaaGlTbEpJZm5NODNBWXNFRXA5YTlsSlJFaEJBeGNDRUNVQVY4T1BfUUJsbU5VX29JYTZGYTY1N1pUb3paQjhyZmU3anNwdHp3bzc2OUlCRWE2bmJFMzZGWFE?oc=5",
           "published": "2026-12-29",
-          "why": "정책 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 1
+          "why": "유가는 원자재(원유) 신호의 직접 입력값",
+          "also": 0
         },
         {
           "title": "[인포맥스 POLL] 금, 내년 1분기 평균 4,091달러 전망…구리도 4분기까지 우상향",
@@ -191,12 +191,20 @@
       "name": "주식 (미·한)",
       "items": [
         {
-          "title": "코스피 급등락에 개인 28.7조 손실…외국인 48.3조 벌었다",
-          "source": "뉴스1",
-          "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBJX19SbHBvQ2pWSldiUFVaZXBOM2tpMGYyd3hhSE1XRTF2SDMyOVpyNWNJaFZZa0xVYWVfVjcybVlzN3oxMklVYzBCQjZIbHl2by1ZaTV3dmVabWk4d0xWVlRZMzA?oc=5",
+          "title": "뉴욕증시, 美쿠바 공습·반도체 규제에 하락…나스닥 0.4%↓(종합)",
+          "source": "연합뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE00d21pcWNURk11NDVfdVhkSkx5UkRHOVlqSWNfTGd2U0w5XzVmcVNRNVZIS0cxUzY1YUlfdmVvRDZOMlliWmI5N1o3ZEgzMjNEOFdubFhKSlhPTXfSAWBBVV95cUxPUXhfdTRMaXlNckhycDF5bmszSVFqYkMycDRzOFVERldwWmZ2NW9ISmdUODVsV3EyQ0daaTFWZEx0c25ZZlBqNlpxeWdxdEE2TDhDR0dlV0VCSHZpQVV6b2c?oc=5",
           "published": "2026-12-29",
-          "why": "사건 · 코스피는 국내 주식 신호의 직접 입력값",
-          "also": 1
+          "why": "정책 · 나스닥은 미장 성장주 신호의 입력값",
+          "also": 10
+        },
+        {
+          "title": "美 쿠바 공습·대중 반도체 규제에 기술주 약세…나스닥 0.38%↓ [뉴욕증시 브리핑]",
+          "source": "한국경제",
+          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE44bXd6WnE3a2d5TERQaWxzUjhrZHN1WHA1UDgxX0pJeFllU2ZnV3NRV1dlb09ycHljdUU1QWVwbG9HRGlSR3BSUGpYcTdPMVZpTGk2TWtwXzJ5dw?oc=5",
+          "published": "2026-12-29",
+          "why": "정책 · 나스닥은 미장 성장주 신호의 입력값",
+          "also": 3
         },
         {
           "title": "뉴욕증시, 기술주 약세·美쿠바 공습여파에 하락…나스닥 0.4%↓",
@@ -207,12 +215,12 @@
           "also": 4
         },
         {
-          "title": "[뉴욕증시-1보] 산타 가는 길에 칩 규제·쿠바 돌뿌리…나스닥 0.38%↓",
-          "source": "연합인포맥스",
-          "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBSaUZoTnotdkh6WnliTE9WU0lmaHZkdmh4SUkzc0RKcS1oXzhtV0xVSlVKSVVnUV9pMkVnNXg0dmhNd294RWJHV1JwRm1yejdFY3U0U1pfYXJLb2cxRWFCMkpaTWpCNmlzNHd5LVhzb3I?oc=5",
-          "published": "2026-12-29",
-          "why": "정책 · 나스닥은 미장 성장주 신호의 입력값",
-          "also": 0
+          "title": "美 반도체 규제 강화 우려에 코스피 2%↓…삼전닉스 동반 하락",
+          "source": "한국경제",
+          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1GbHVnQXduY0QyVHM4U2hQTmFsd1R0c2dTMkJPMHF2S0sxT2dkVUNDYXQ1bGF5akVLRzBkODc5WHRtMm91SVBUVHdESU16b3FXS3NCVzJ0U2lKZw?oc=5",
+          "published": "2026-12-28",
+          "why": "정책 · 코스피는 국내 주식 신호의 직접 입력값",
+          "also": 2
         },
         {
           "title": "[ETF 특징주] KRE 증시 반등에도 소외...S&P500 대비 '사상 최저'",
@@ -221,14 +229,6 @@
           "published": "2026-12-28",
           "why": "사건 · S&P500은 미장 주식 신호의 직접 입력값",
           "also": 0
-        },
-        {
-          "title": "트럼프 쿠바 공습에 나스닥 선물 1%↓...“증시 크리스마스 평화 깨졌다”",
-          "source": "중앙일보",
-          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1UQnJZVXhDeTh5RTZJdUpsZEM2TWxPd19fcWtiVEVMTE9ORmEzczZEU016Y3Z1TFVvSFA4N3JjcHFaZWVrRVNlRUU0LW90NzZNVXpYWjln?oc=5",
-          "published": "2026-12-28",
-          "why": "나스닥은 미장 성장주 신호의 입력값",
-          "also": 3
         }
       ]
     },
@@ -236,6 +236,14 @@
       "id": "crypto",
       "name": "크립토 (코인)",
       "items": [
+        {
+          "title": "스트래티지, 8주 만에 비트코인 매입 중단…보통주 팔아 우선주 재매입｜Global Money Club",
+          "source": "중앙일보",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFB6ZzBaSG9Cd1dZUHJzck84aTEyU2s4VWtTS2VNSjQyT0t4RHV6eGVFTlBnUU1md0lkeWFVbElMRXhKWVdjZzhxcm9HZ0g1T2dxY2NKbG9ELWpDZ0U?oc=5",
+          "published": "2026-12-29",
+          "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
+          "also": 1
+        },
         {
           "title": "양자컴이 암호 풀면 비트코인 545만개 ‘위험권’…“내년이 코인 보안 최대 고비” [크립토360]",
           "source": "헤럴드경제",
@@ -245,28 +253,20 @@
           "also": 0
         },
         {
+          "title": "쿠바 공습에 미·중 무역전쟁까지…비트코인 5만 달러 회복 물 건너갔나",
+          "source": "코인리더스",
+          "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9Gb1A2RW4xT1V1MUs0YUpvZ0s3ckZveTl5LXc5S1JSTFBxREQxUUhkOWV3RzBvZEZkTzhBSnVybExfcEIxNlpIczRR?oc=5",
+          "published": "2026-12-29",
+          "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
+          "also": 2
+        },
+        {
           "title": "비트마인, 이더리움 매집 끝?…일시 중단 or 종료",
           "source": "BeInCrypto",
           "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE0wcUlpZG0zZXJTeEpvZUZ5aWF2Y21vTHlmR3hqbkh4M0d2WDdZb0JRSDFRek5qTEl1SVpXcDdNckFYSGlkLWIzdVF2eUpNdTVkM05zOXc4NFpIblgxMEhweU1aUnlYT2lxdFE?oc=5",
           "published": "2026-12-29",
           "why": "사건 · 이더리움은 크립토 신호의 입력값",
           "also": 2
-        },
-        {
-          "title": "[코인 시황] 美 대중 반도체 규제에 쿠바 공습까지…비트코인 4만8000달러대로 급락",
-          "source": "뉴스핌",
-          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBfWm1pNUEyd0lsRXh1UnFFWVRHQ1lONDU1VDgwbjBFcE04TUZiN1RjZU43VFJ3a3RjdnZNMzBwbFg4YkNhU3hzN3RmSFNYVW1ySDJTSEpnS3J3OHZj?oc=5",
-          "published": "2026-12-28",
-          "why": "정책 · 비트코인은 크립토 신호의 직접 입력값",
-          "also": 3
-        },
-        {
-          "title": "디지털엑스 \"내년 비트코인 우위 지속…금리·AI 핵심 변수\"",
-          "source": "연합뉴스",
-          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5kOUYwdzVDdnlWM1Y0MkFJWmhVYnhuUDJ2bHctWVJxR0tjNG5XM0NvNGZwb012Q1Q2d1p0QjFfNDNUelhMRUpFeHBta05Cc1c2SnJPS1lXWlh6NDjSAWBBVV95cUxNMnZpdl9EbjQycTBJejFpQkZ4eW5ETzZyRmpZbnQwQ2VEVGxJUjF0Vk90Ry03RXBmS2RmUFdOemF4c1g4NGk3QnN3Rm1YRDJwWEsxblY0NDhjcUVzZDhNSVo?oc=5",
-          "published": "2026-12-28",
-          "why": "비트코인은 크립토 신호의 직접 입력값",
-          "also": 3
         },
         {
           "title": "한국디지털자산학회, '디지털자산연구' 창간…AI 시대 법·정책 과제 논의",
