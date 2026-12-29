@@ -40,8 +40,42 @@ jobs:
 
       - name: Save and push updated data.json & news.json
         run: |
+          set -uo pipefail
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add data.json news.json
-          git diff --staged --quiet || git commit -m "Auto update market data"
-          git push || (git pull --rebase origin main && git push)
+
+          # 실제 변경이 없으면 빈 커밋을 만들지 않고 종료
+          if git diff --quiet -- data.json news.json; then
+            echo "변경 없음 — 커밋/푸시 생략"
+            exit 0
+          fi
+
+          # 수집 산출물은 이번 실행본이 최신 → reset --hard에 지워지지 않게 임시 백업
+          backup_dir="$(mktemp -d)"
+          for f in data.json news.json; do
+            [ -f "$f" ] && cp "$f" "$backup_dir/$f"
+          done
+
+          # push가 밀리면 최신 origin/main 기준으로 다시 얹어 최대 3회 재시도
+          for attempt in 1 2 3; do
+            echo "▶ push 시도 $attempt/3"
+            git fetch origin main || { echo "⚠️ fetch 실패"; sleep $((attempt * 5)); continue; }
+            git reset --hard origin/main || { echo "⚠️ reset 실패"; sleep $((attempt * 5)); continue; }
+            for f in data.json news.json; do
+              [ -f "$backup_dir/$f" ] && cp "$backup_dir/$f" "$f"
+            done
+            git add data.json news.json
+            if git diff --staged --quiet; then
+              echo "원격이 이미 같은 내용 — 커밋할 변경 없음"
+              exit 0
+            fi
+            git commit -m "Auto update market data" || { echo "⚠️ commit 실패"; exit 1; }
+            if git push origin HEAD:main; then
+              echo "✅ push 성공 (시도 $attempt)"
+              exit 0
+            fi
+            echo "⚠️ push 실패 — 최신 origin/main 기준으로 다시 시도"
+            sleep $((attempt * 5))
+          done
+          echo "❌ 3회 push 실패"
+          exit 1
