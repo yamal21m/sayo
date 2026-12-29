@@ -1,11 +1,27 @@
 {
-  "updatedAt": "2026.12.30 06:15 KST",
+  "updatedAt": "2026.12.30 08:04 KST",
   "partial": false,
   "categories": [
     {
       "id": "bond",
       "name": "채권 · 환율",
       "items": [
+        {
+          "title": "뉴욕증시, 美 국채 금리 상승에 하락…나스닥 0.62% ↓",
+          "source": "뉴시스",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE15UVZmd3VXbmQ5NWxzTFdrOFptQmlZc2JjLVZ3NF9JbHl6WG9GdkNtWl9wNTZIZXo5UE5TNUZzWlhmUVVqTUMyN0Y2NVNGVWhGZ21kbWtyZDNsS3BwS0V6MdIBeEFVX3lxTE1PTkxSN1l1MURkZGl2Mmtxd0RCNVZ2ZGVIVkg4WFNjbEp4OXBXSzBmdXdjOENjTjlPX01LYzdSZjhHQUNvempFMi1RdkJOMTJVOC0zcWJGMVlxNktudzFBc0NfWXc2TF9zdkZHOWxxdm4wbjN6VzlZTA?oc=5",
+          "published": "2026-12-30",
+          "why": "국채 금리는 채권 가격의 직접 입력값",
+          "also": 4
+        },
+        {
+          "title": "美 국채금리 상승·기술주 약세…나스닥 0.6%↓",
+          "source": "연합뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBpRUgxU1FubWVrV3Y2LThFdTdELUxGdEl4ZjZtdzlMenFqR1U3dml0bWpOZEcwWFF2MkFnVDRNWjFHbEwza1pIUGVYNV9vSURxaW1JekV1R0JIQ1HSAWBBVV95cUxOVFdaeWJ1TkZXc2UyYzRRNG5DZW10MHBwM3h4VE9WdTZQRl9rNzE5bm9USWZYYXl1UG92QUpfcTFSX2xPaDF2bWRMWmdKOXNxYzNLS1pMZE93MUtlVnIzekM?oc=5",
+          "published": "2026-12-30",
+          "why": "국채 금리는 채권 가격의 직접 입력값",
+          "also": 6
+        },
         {
           "title": "미 국채금리 상승…연준 의사록 앞두고 10년물 5.06% 돌파",
           "source": "뉴스1",
@@ -15,28 +31,12 @@
           "also": 0
         },
         {
-          "title": "美 국채금리 일제히 상승…10년물 5.1%·30년물 5.5% 돌파",
-          "source": "뉴스핌",
-          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE42Q25YQmJwR0dwalE4SDBfZHhPT04tRDJaSVdSZ0dmdEM2Nko2ZkUyRjd3bHhrUWpDclE5Um1lUDFWNFFhNjRzU1BrMmkzQ2YwMUFDSHVSZDBGVU9x?oc=5",
-          "published": "2026-12-29",
-          "why": "사건 · 국채 금리는 채권 가격의 직접 입력값",
-          "also": 2
-        },
-        {
           "title": "원/달러 환율 5.5원 내린 1,330.3원…장중 2주 만에 최저",
           "source": "연합뉴스",
           "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE81MXJqaGNmX09wNzRiTWZkWTJKRVFyd3YtbTBuNzV1em9PT0JGaGFjd0FlYl90VUhWQ0x1eC1WOC12UnZXRzI3UXBobmxSVnQxTDV6YjB5ZU5WcVHSAWBBVV95cUxOU1BCWFN0Z3pBQVYzNWI0N0oydjFmRkxPQmFDQ1BMTVB0S1dWWjJjSzVTdWwxZVpOdzVmejRLYXJIVWRhUWJfcmpZZXVWOUtRT1ZKNDV0M2FYeVZvZ1BwR18?oc=5",
           "published": "2026-12-29",
           "why": "사건 · 원달러 환율은 환율 자산 신호의 직접 입력값",
           "also": 11
-        },
-        {
-          "title": "한은 긴축 기조 완화 신호?…내년 통화정책 보고서에 ‘인상’ 빠졌다",
-          "source": "조선일보",
-          "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOM2lZUDl5alZfYU5lVHQ3aVM5T0tOZE5xdmpQRHlTRExyRkZPZUhGRllMaEF3Tkp5WG5LLU1laDhJejNTU2dCUWp4dWJrQk5sVVlyaUkxNERqcVF6Tk02enlHRDE2eWdSQ2JXSEtJLUN2Q0tmbklIbEpmbDFNR2NLQmR3UEh6LU5ub1hENUpn?oc=5",
-          "published": "2026-12-29",
-          "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
-          "also": 0
         },
         {
           "title": "한은 \"내년 기준금리, 물가 및 성장흐름·금융안정 종합 고려해 결정\"",
@@ -53,9 +53,9 @@
       "name": "귀금속 (금·은)",
       "items": [
         {
-          "title": "미국과 이란 간의 긴장 고조로 인해 세계 금 가격은 하락세로 돌아섰지만, 국내 금 가격은 변동이 없었다.",
-          "source": "Vietnam.vn",
-          "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOcm04QmVGVkhMRE5nZ1d2aWZBZFpZaHdrWkVZMzNCQlJqYVBBeG9SZXIzNTU0S0ZqX05XbGhmaFNzNFg4c2pUMUZYYUx5SDkxNENoZHpKNUlVREtHa1FVakNYZDVsMzdfeW9uaUxidHh1MW83dkVDM3BjdFRrMW1TZUNuQ0x0bDg4aXZaQ0tNRmlJaGdUM1NyNElKb3BLVFpBY2kxR2RZdnBUbWRFMWRR?oc=5",
+          "title": "올해 18% 하락한 국제 금값…국내 금시세는?",
+          "source": "이투데이",
+          "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1oM05CQTZOWWVrbkJab3o4ZE55WFlzTzhwWTFlMkJtQjdzQ1JGcHFXaGFqM2xPNEJnZVlzZ0o1MlNaTmtIU0diVGpvNzdmMXJmbFZJTw?oc=5",
           "published": "2026-12-30",
           "why": "국제 금값은 GLD 가성비 신호의 직접 입력값",
           "also": 0
@@ -145,20 +145,28 @@
       "name": "원자재 (유가·구리)",
       "items": [
         {
-          "title": "국제유가, 호르무즈 유조선 피격에도 하락…WTI 1.2%↓",
-          "source": "뉴스1",
-          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9VOUd5bmFRSWYzSkV6RnJfVVdJZ2tJeGUzWTFyTk12WmlsdUpsY1hrWHhMMjdydVNQSUhoVU9sbzVNQTZKRnZYa3dnQkk0OWg4bkQ3d2VuaWF5VVozLTRGU3IxSFpWUzg?oc=5",
+          "title": "국제 유가, 美 쿠바 공습·걸프 유조선 피격에도 하락…브렌트유 0.87%↓",
+          "source": "뉴시스",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1RMGRIaTVvSjF6U0wzTF9YLWhvU0xTRlc5YmNmNG13T3Mxd3ZMc0lqTWVIR0JFZXNndmV2emNtandxMmVSUVEzRVozUnhpaW1wMGhuZThhbU5UVm5fRnVybtIBeEFVX3lxTE00NUtRVWo3Z2s2RUQ2ZGdTUFJEMloyYnYwb2NVYTBzMlVyMTIyMlFsa3BJNXJjX1dVUnhtWGNhaUNCQ0NvZk91ZTZHN25oQXlSdHZrN1BTQ1NINEYtSllmdjVJSDQ0SV9iWV9TSHFsNTlmMTdmOU45cg?oc=5",
           "published": "2026-12-30",
           "why": "유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 4
+          "also": 6
         },
         {
-          "title": "[국제유가] 美 쿠바 공습에도 확전 우려 완화…WTI 80달러선 붕괴",
-          "source": "굿모닝경제",
-          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1UWEYyZDlxVVdncFJUUEw0ME16eWppakVOamM3SklJc0c2TGRHanU1LTlDZEVKUkN0UldtU09KV1JTdzFQcHpUb1dCNjBBQkszZzdsSzdMdG1aUDIyaFNCMzcwRTl0dnYtR29aLQ?oc=5",
-          "published": "2026-12-29",
-          "why": "정책 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 5
+          "title": "[국제유가] 이란 강경 태도에도 하락 지속…브렌트유, 90달러 밑으로",
+          "source": "파이낸셜뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1zNWU1U0V4QlQxRFhxSHlobl9LeHdkLW1nbTJWRm9zMUtyMzhTRS0zZUtQeGNhYUpVaXI1TVlyQUJJQmNWV0djRnR2VFFnQkt2U3ByOU5VTWJBZw?oc=5",
+          "published": "2026-12-30",
+          "why": "유가는 원자재(원유) 신호의 직접 입력값",
+          "also": 2
+        },
+        {
+          "title": "신한투자증권 \"풍산, 구리 가격·환율 이중고…목표가 하향\"",
+          "source": "이투데이",
+          "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1XQi1RQlVralJacVFYMnQ5anhOREkwNG5Yazllbmhnd1dFQzU2bERpRjJnZTc3RUVJLXRiS3JzRjBCdWdIYUkwMnhvdHdUMmdkVFJnYw?oc=5",
+          "published": "2026-12-30",
+          "why": "구리 가격은 경기 민감 원자재 신호의 입력값",
+          "also": 0
         },
         {
           "title": "쿠바 공습에도 증시·유가 흔들림 없어...글로벌 경제 영향 '미미'",
@@ -175,14 +183,6 @@
           "published": "2026-12-29",
           "why": "유가는 원자재(원유) 신호의 직접 입력값",
           "also": 2
-        },
-        {
-          "title": "구리 선물 가격 전망: 상승세, $5.56 저항선 돌파 노리며 횡보 가능성",
-          "source": "Traders Union",
-          "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOeFZrYzRLOXd5OHRjTU5jZS1jUGhWMDgzLXFMemkwYnl0cnNILTZEOEIza2tzRHdUWjRuc3Axa1ZOeFVGeEt5LXluSVFuMl9LeUVmZjVxY05fU3l3dXBJM3k1N3R4MzNDVmtDMlhkUDZuOHhPMENXTTFhRE5UYTlwWUdNdVhHZzRJajA4ME5NcUxTcXdYcF9F?oc=5",
-          "published": "2026-12-29",
-          "why": "사건 · 구리 가격은 경기 민감 원자재 신호의 입력값",
-          "also": 0
         }
       ]
     },
@@ -190,6 +190,14 @@
       "id": "stock",
       "name": "주식 (미·한)",
       "items": [
+        {
+          "title": "코스피 5,200선 회복 마감…코스닥 3%대 급등",
+          "source": "연합뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBjMm5ldXF2TUJEakptSUVYUnNyNThscmhGZnBLMkZKTVBqY21UT1V5ZWc3NlZtOGUzeEloX3UtRFBKZHhCb1R0TkMzNlN3RWg1YWd4VlVIQmlfcUnSAWBBVV95cUxOVGhpam5PU1Y0TERodmNDUWotWnBhbVZtek1va1NYN0Y4elV3UDcwVWNVUHZUd2JMeUpaQVpncjFJc2xDSjhPYmUtTkM2aEdtYUhfOVhGUVdoQkJRdHJQcnM?oc=5",
+          "published": "2026-12-30",
+          "why": "사건 · 코스피는 국내 주식 신호의 직접 입력값",
+          "also": 7
+        },
         {
           "title": "\"개미, 코스피 7764까지 올라야 본전… 손실 29조 추정\"",
           "source": "조선일보",
@@ -207,28 +215,20 @@
           "also": 0
         },
         {
+          "title": "[뉴욕마감]나스닥 연이틀 하락…AI 매도세에 S&P500 '데드크로스'",
+          "source": "뉴스1",
+          "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFAwckEyRldmakFxVmxHNXhYVkV0QkF3eEdHWnJ3MjJralptV2pCX1pjWEZhNFJxSU9MQlllWG14elVicFVJQm5fRVdjamRYNFBzYWxWSGRFZUI?oc=5",
+          "published": "2026-12-30",
+          "why": "수급 · 나스닥은 미장 성장주 신호의 입력값",
+          "also": 1
+        },
+        {
           "title": "뉴욕증시, 美쿠바 공습·반도체 규제에 하락…나스닥 0.4%↓(종합)",
           "source": "연합뉴스",
           "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE00d21pcWNURk11NDVfdVhkSkx5UkRHOVlqSWNfTGd2U0w5XzVmcVNRNVZIS0cxUzY1YUlfdmVvRDZOMlliWmI5N1o3ZEgzMjNEOFdubFhKSlhPTXfSAWBBVV95cUxPUXhfdTRMaXlNckhycDF5bmszSVFqYkMycDRzOFVERldwWmZ2NW9ISmdUODVsV3EyQ0daaTFWZEx0c25ZZlBqNlpxeWdxdEE2TDhDR0dlV0VCSHZpQVV6b2c?oc=5",
           "published": "2026-12-29",
           "why": "정책 · 나스닥은 미장 성장주 신호의 입력값",
-          "also": 25
-        },
-        {
-          "title": "코스피, 2% 가까이 반등해 5,200선 회복‥코스닥 3%대 급등",
-          "source": "MBC 뉴스",
-          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1FX210aUZUTzdUZE1WakJGeTBqQThnMzlOOFR5a1F6VndrRlIwa3E0eE9WaXVEZVNIWmdaalVrNzVVYzBoc2F2Y1FSRDE2MWNNYkxJdG5vcDZXa29uVTBBUzlFNS1wenVtR1hBYURQTTY0SnZKUmfSAXZBVV95cUxNSC1TYnF5azdqQTM1Vm5QcXE0MEQtTm1zanFJY3VXQ3dQeVBTVzNHcWlybWRMQVNidlZoVGFTNWVWWktXSW5uYmptYWp0bGhIUTc5Y1p4djBvRVFZcjI5XzFGYmxoUXJfRTJWbFVhZFVyUFo0VkFn?oc=5",
-          "published": "2026-12-29",
-          "why": "사건 · 코스피는 국내 주식 신호의 직접 입력값",
-          "also": 7
-        },
-        {
-          "title": "美 쿠바 공습·대중 반도체 규제에 기술주 약세…나스닥 0.38%↓ [뉴욕증시 브리핑]",
-          "source": "한국경제",
-          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE44bXd6WnE3a2d5TERQaWxzUjhrZHN1WHA1UDgxX0pJeFllU2ZnV3NRV1dlb09ycHljdUU1QWVwbG9HRGlSR3BSUGpYcTdPMVZpTGk2TWtwXzJ5dw?oc=5",
-          "published": "2026-12-29",
-          "why": "정책 · 나스닥은 미장 성장주 신호의 입력값",
-          "also": 3
+          "also": 4
         }
       ]
     },
@@ -237,28 +237,20 @@
       "name": "크립토 (코인)",
       "items": [
         {
-          "title": "美 비트코인 현물 ETF, 3거래일간 4억4900만달러 순유입…블랙록·피델리티 쏠림 뚜렷",
-          "source": "블루밍비트",
-          "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBIcHcxVklsck9YREplZVpfOFpQOWlGc0N3NXZ0Umg2YnNHSlZ4NGVQQWluMDZPTzJub29QbV82dkZ0OEwxdk40TlE5RkJHWENQ?oc=5",
+          "title": "비트코인 ETF 사재는 美은행권…헤지펀드 보유량 첫 추월",
+          "source": "이데일리",
+          "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxONkJMZXAwc19HZjlUcmlOTnFtdjhlaEFCOExuZlBSYUFFbkV4M21MekdCdnVtYzB1a2FsYUJHbVpiWEVQWGVpdUJqeGx0d0t6WDltSzlmLUkyX05OU2hyVmkxbU9KRExmaE1SSDJadzJOcEF4Ym9aMjNmRmd5S192bA?oc=5",
           "published": "2026-12-30",
           "why": "수급 · 비트코인은 크립토 신호의 직접 입력값",
-          "also": 2
+          "also": 1
         },
         {
-          "title": "美 국채금리 5.1% 돌파에 비트코인(BTC) 4만8,000달러 아래로…연준 의사록 대기",
-          "source": "제민일보",
-          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFB2V1pYbXlxUE1vcFJqTkZvRDBPVms1STBoXzlxaGp4YnJvRFBndVZFdWtveXRGYlZqX0N0QVJIUlZjYk51U21za2ZjWFlZY1BfdWtFdGtlTmZ6WDZVdHJ1UGtZS2dSMXM?oc=5",
+          "title": "비트코인(BTC) ETF 두 곳이 독식…10곳은 순유출",
+          "source": "코인리더스",
+          "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFB1WkN3UDdrd19TdEx1LThERW51RzdQNERYZHRNNThMcTc5ZEU5Tm9SU3UtX3B1dW8yRGN5aGNTWHhvWUg5aF80cHVB?oc=5",
           "published": "2026-12-30",
-          "why": "정책 · 비트코인은 크립토 신호의 직접 입력값",
-          "also": 0
-        },
-        {
-          "title": "브라질비트코인 거래소, 핫월렛서 650만달러 유출 의심…접속 중단",
-          "source": "제민일보",
-          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9zekFDVmJJQk1hUkgyMy01UThIV3RQTHF0M0xBaUpuVWM3LW5vc3VPZ20wUm1tN08xd2xGcS12SkxQNV9PdjQ5Q3Y3MUxhWG9wWGQ0NGtGcHl5VGxJdWR3dFNlUEVUYVE?oc=5",
-          "published": "2026-12-30",
-          "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
-          "also": 0
+          "why": "수급 · 비트코인은 크립토 신호의 직접 입력값",
+          "also": 1
         },
         {
           "title": "하루 968만 달러 이탈...이더리움 현물 ETF 유출세 전환",
@@ -275,6 +267,14 @@
           "published": "2026-12-29",
           "why": "정책 · 가상자산 규제는 크립토 수급·변동성의 배경",
           "also": 0
+        },
+        {
+          "title": "[코인 시황] 美 대중 반도체 규제에 쿠바 공습까지…비트코인 4만8000달러대로 급락",
+          "source": "뉴스핌",
+          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBfWm1pNUEyd0lsRXh1UnFFWVRHQ1lONDU1VDgwbjBFcE04TUZiN1RjZU43VFJ3a3RjdnZNMzBwbFg4YkNhU3hzN3RmSFNYVW1ySDJTSEpnS3J3OHZj?oc=5",
+          "published": "2026-12-28",
+          "why": "정책 · 비트코인은 크립토 신호의 직접 입력값",
+          "also": 3
         }
       ]
     }
