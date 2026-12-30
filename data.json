@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026.12.31 00:03 KST 업데이트",
-  "updatedAtTs": 1798643008268,
-  "updatedAtISO": "2026-12-31T00:03:28+09:00",
+  "updatedAt": "2026.12.31 00:14 KST 업데이트",
+  "updatedAtTs": 1798643665435,
+  "updatedAtISO": "2026-12-31T00:14:25+09:00",
   "categories": [
     {
       "id": "bonds",
@@ -405,7 +405,7 @@
           "s3": 9,
           "s4": 7,
           "s4Label": "미장 CNN 공탐",
-          "s4Basis": "미장 CNN 공포탐욕 51.2 (중립)",
+          "s4Basis": "미장 CNN 공포탐욕 51.3 (중립)",
           "comment": "장기 추세선 부근의 적정 가치 구간(RSI 54)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
@@ -457,7 +457,7 @@
           "s3": 4,
           "s4": 7,
           "s4Label": "미장 CNN 공탐",
-          "s4Basis": "미장 CNN 공포탐욕 51.2 (중립)",
+          "s4Basis": "미장 CNN 공포탐욕 51.3 (중립)",
           "comment": "200일 평균선 대비 +4.1% — 추세가 살아 있는 구간입니다. 정기 적립은 그대로 두고, 추가 매수만 나눠서 하세요.",
           "axes": [
             {
@@ -679,7 +679,7 @@
           "s3": 4,
           "s4": 7,
           "s4Label": "미장 CNN 공탐",
-          "s4Basis": "미장 CNN 공포탐욕 51.2 (중립)",
+          "s4Basis": "미장 CNN 공포탐욕 51.3 (중립)",
           "comment": "200일 평균선 대비 +6.9% — 추세가 살아 있는 구간입니다. 정기 적립은 그대로 두고, 추가 매수만 나눠서 하세요.",
           "axes": [
             {
@@ -731,7 +731,7 @@
           "s3": 13,
           "s4": 7,
           "s4Label": "미장 CNN 공탐",
-          "s4Basis": "미장 CNN 공포탐욕 51.2 (중립)",
+          "s4Basis": "미장 CNN 공포탐욕 51.3 (중립)",
           "comment": "장기 추세선 부근의 적정 가치 구간(RSI 58)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
@@ -836,7 +836,7 @@
           "s3": 5,
           "s4": 7,
           "s4Label": "미장 CNN 공탐",
-          "s4Basis": "미장 CNN 공포탐욕 51.2 (중립)",
+          "s4Basis": "미장 CNN 공포탐욕 51.3 (중립)",
           "comment": "200일 평균선 대비 +0.4% — 추세가 살아 있는 구간입니다. 정기 적립은 그대로 두고, 추가 매수만 나눠서 하세요.",
           "axes": [
             {
@@ -888,7 +888,7 @@
           "s3": 8,
           "s4": 7,
           "s4Label": "미장 CNN 공탐",
-          "s4Basis": "미장 CNN 공포탐욕 51.2 (중립)",
+          "s4Basis": "미장 CNN 공포탐욕 51.3 (중립)",
           "comment": "장기 추세선 부근의 적정 가치 구간(RSI 60)입니다. 정해진 날짜에 평소대로 분할 적립을 유지하세요.",
           "axes": [
             {
@@ -931,9 +931,9 @@
         {
           "ticker": "ETH",
           "name": "이더리움 (Ethereum)",
-          "price": "$1,583",
+          "price": "$1,582",
           "chg1d": 3.0,
-          "chg1w": 1.5,
+          "chg1w": 1.4,
           "asof": "2026-12-29",
           "maDiff": -24.46,
           "mddPct": 54.21,
@@ -943,7 +943,7 @@
           "ret5y": -58.6,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-31T00:03:13+09:00",
+          "priceAsOf": "2026-12-31T00:14:06+09:00",
           "halvingMonths": 32.3,
           "mvrvFallback": false,
           "s4Label": "1년 수익률",
@@ -986,9 +986,9 @@
         {
           "ticker": "BTC",
           "name": "비트코인 (Bitcoin)",
-          "price": "$49,010",
-          "chg1d": 2.0,
-          "chg1w": -0.4,
+          "price": "$48,911",
+          "chg1d": 1.8,
+          "chg1w": -0.6,
           "asof": "2026-12-29",
           "maDiff": -29.54,
           "mddPct": 50.45,
@@ -998,7 +998,7 @@
           "ret5y": 1.8,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-31T00:03:13+09:00",
+          "priceAsOf": "2026-12-31T00:14:06+09:00",
           "halvingMonths": 32.3,
           "mvrvFallback": false,
           "s4Basis": "가격 위치 — 고점 대비 -50.5% · 박스권 0.09",
@@ -1041,9 +1041,9 @@
         {
           "ticker": "SOL",
           "name": "솔라나 (Solana)",
-          "price": "$60.4",
-          "chg1d": 1.8,
-          "chg1w": -1.5,
+          "price": "$60.2",
+          "chg1d": 1.5,
+          "chg1w": -1.8,
           "asof": "2026-12-29",
           "maDiff": -30.13,
           "mddPct": 59.61,
@@ -1053,7 +1053,7 @@
           "ret5y": -65.7,
           "priceSpot": true,
           "priceSource": "Coinbase",
-          "priceAsOf": "2026-12-31T00:03:13+09:00",
+          "priceAsOf": "2026-12-31T00:14:06+09:00",
           "halvingMonths": 32.3,
           "mvrvFallback": false,
           "s4Label": "1년 수익률",
@@ -1155,13 +1155,13 @@
   ],
   "market": {
     "kimchi": {
-      "premium": 1.05,
-      "upbitKrw": 65937000,
-      "overseasUsd": 49011.61,
+      "premium": 1.09,
+      "upbitKrw": 65828000,
+      "overseasUsd": 48911.0,
       "usdKrw": 1331.34,
       "usdSource": "Coinbase",
       "fxSource": "open.er-api.com",
-      "asof": "2026-12-31 00:03",
+      "asof": "2026-12-31 00:14",
       "stale": false,
       "staleReason": null
     },
@@ -1173,10 +1173,10 @@
       "stale": false
     },
     "usFng": {
-      "value": 51.2,
+      "value": 51.3,
       "label": "neutral",
       "labelKo": "중립",
-      "timestamp": "2026-12-30T14:56:26+00:00",
+      "timestamp": "2026-12-30T15:08:30+00:00",
       "previousClose": 49.2,
       "previous1Week": 51.7,
       "previous1Month": 30.0,
@@ -1185,7 +1185,7 @@
         {
           "key": "market_momentum_sp500",
           "name": "S&P500 모멘텀",
-          "score": 18.0,
+          "score": 17.6,
           "rating": "extreme fear",
           "labelKo": "극단적 공포"
         },
@@ -1199,14 +1199,14 @@
         {
           "key": "stock_price_breadth",
           "name": "시장 폭(상승 종목)",
-          "score": 77.0,
+          "score": 76.8,
           "rating": "extreme greed",
           "labelKo": "극단적 탐욕"
         },
         {
           "key": "put_call_options",
           "name": "풋/콜 옵션",
-          "score": 97.0,
+          "score": 99.0,
           "rating": "extreme greed",
           "labelKo": "극단적 탐욕"
         },
@@ -1227,14 +1227,14 @@
         {
           "key": "safe_haven_demand",
           "name": "안전자산 선호",
-          "score": 49.8,
+          "score": 49.0,
           "rating": "neutral",
           "labelKo": "중립"
         }
       ],
       "putCall": {
-        "value": 0.69,
-        "score": 97.0,
+        "value": 0.68,
+        "score": 99.0,
         "rating": "extreme greed",
         "labelKo": "극단적 탐욕"
       },
@@ -1440,7 +1440,7 @@
     "sum7": 155.3,
     "partial": false,
     "partialTickers": [],
-    "fetchedAt": "2026-12-31T00:03:20+09:00",
+    "fetchedAt": "2026-12-31T00:14:13+09:00",
     "stale": false,
     "staleReason": null
   },
@@ -1605,7 +1605,7 @@
         "sum7": 155.3,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-31T00:03:20+09:00",
+        "fetchedAt": "2026-12-31T00:14:13+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1742,7 +1742,7 @@
         "sum7": 30.1,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-31T00:03:22+09:00",
+        "fetchedAt": "2026-12-31T00:14:15+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1865,7 +1865,7 @@
         "sum7": -2.3,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-31T00:03:23+09:00",
+        "fetchedAt": "2026-12-31T00:14:17+09:00",
         "stale": false,
         "staleReason": null
       },
@@ -1944,7 +1944,7 @@
         "sum7": 28297.9,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-31T00:03:23+09:00",
+        "fetchedAt": "2026-12-31T00:14:19+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 736.15,
@@ -2027,7 +2027,7 @@
         "sum7": 1232.7,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-31T00:03:24+09:00",
+        "fetchedAt": "2026-12-31T00:14:20+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 327.29,
@@ -2110,7 +2110,7 @@
         "sum7": 29.0,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-31T00:03:25+09:00",
+        "fetchedAt": "2026-12-31T00:14:21+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 24.35,
@@ -2193,7 +2193,7 @@
         "sum7": 95.3,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-31T00:03:26+09:00",
+        "fetchedAt": "2026-12-31T00:14:22+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 423.26,
@@ -2276,7 +2276,7 @@
         "sum7": 61.9,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-31T00:03:26+09:00",
+        "fetchedAt": "2026-12-31T00:14:23+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 159.68,
@@ -2359,7 +2359,7 @@
         "sum7": -33.2,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-31T00:03:27+09:00",
+        "fetchedAt": "2026-12-31T00:14:24+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 90.1,
@@ -2442,7 +2442,7 @@
         "sum7": 279.3,
         "partial": false,
         "partialTickers": [],
-        "fetchedAt": "2026-12-31T00:03:28+09:00",
+        "fetchedAt": "2026-12-31T00:14:25+09:00",
         "stale": false,
         "staleReason": null,
         "nav": 63.12,
@@ -2456,12 +2456,12 @@
     "date": "2026-12-29",
     "value": -0.04047,
     "btcCloseUsd": 48026.0,
-    "asOfBlock": 982318,
+    "asOfBlock": 982260,
     "source": "Explore21",
     "chartUrl": "https://charts.explore21.com/bitcoin-mvrv-z-score",
     "license": "CC BY 4.0",
     "attribution": "Data: Explore21 (https://charts.explore21.com/bitcoin-mvrv-z-score), CC BY 4.0",
-    "fetchedAt": "2026-12-31T00:03:10+09:00",
+    "fetchedAt": "2026-12-31T00:14:03+09:00",
     "stale": false,
     "staleReason": null
   },
