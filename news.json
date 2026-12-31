@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027.01.01 05:56 KST",
+  "updatedAt": "2027.01.01 08:03 KST",
   "partial": false,
   "categories": [
     {
@@ -23,20 +23,12 @@
           "also": 0
         },
         {
-          "title": "美 10년물 국채금리 2026년 마지막 날 급등 마감…연간 2022년 이후 최대 상승",
-          "source": "뉴스핌",
-          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE43UGREbXZfNkJmcm12ZkYwelBqSExYNk5wMHhnNXFSb2k0ellhVHB1UnA4eTdmXzNaZTRXOC1OR29ScEVwWHRRT2RkWW1GeDE3WXN6R2Z4LXUzaFdi?oc=5",
-          "published": "2027-01-01",
-          "why": "사건 · 국채 금리는 채권 가격의 직접 입력값",
-          "also": 0
-        },
-        {
           "title": "환율 급락에…외환당국, 179.9억 달러 순매입 '역대 최대'",
           "source": "뉴시스",
           "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9lcHZ6U0tPUVQyaU9XVUJET1JmQXdvOG42ZjdwNWZSNFBMdWVqcUg0YVRubjZDX0szbkE1NURZLWpJTnNZNU5oQ09aYVM1cmdJY3Z3OExqa0stNHdUZ0dxZtIBeEFVX3lxTE1QcnRnMUxXb25RRXJybERYNVd2ajBocEFleFVnLVkySG1iZ2tRM3hNcEZEMEJGeW5kcjhnNUNja3FSQVgyZDdtd2ZTNXVCcDZWcDI1N2htbUR2RkNXVHlRRmJNekZJTGY0dEFjN25UNW1teVFCS0hkRQ?oc=5",
           "published": "2026-12-31",
           "why": "사건 · 원달러 환율은 환율 자산 신호의 직접 입력값",
-          "also": 2
+          "also": 3
         },
         {
           "title": "한은 긴축기조 유지…금리 1~2회 올릴 듯",
@@ -45,6 +37,14 @@
           "published": "2026-12-31",
           "why": "정책 · 기준금리는 채권·환율·리츠 신호에 함께 파급",
           "also": 1
+        },
+        {
+          "title": "[AI MY 뉴스] 뉴욕증시 반도체주 프리뷰...유가·국채금리 급등에 반도체주 일제 약세",
+          "source": "뉴스핌",
+          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE45Q2k5QzlZb2dOT2ZtYUVHcHpLZkdiNEhOVXRhakZWbUI5bHl2SjlVa2hCVDRGWEE3Q2tDN1JvNDlxN3V6WnhXOVdaVHhRbEM1T2lySW1rU3p5Zjlz?oc=5",
+          "published": "2026-12-31",
+          "why": "사건 · 국채 금리는 채권 가격의 직접 입력값",
+          "also": 2
         }
       ]
     },
@@ -107,9 +107,9 @@
           "also": 0
         },
         {
-          "title": "이지스밸류플러스리츠, 미래에셋운용 보유지분 15.01%… 보통주 1,042만주",
+          "title": "한화리츠, 미래에셋운용 지분율 26.54%에서 26.58%로… 6만4,068주 증가",
           "source": "파이낸스투데이",
-          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFAzQ2YzOWZ2T1FOQkpQV21wdXh1aEN2Zmp5XzdBbk44OVkxQXBxcXN3TUpqTm9hYW9fdjVWU1dIaDNrRl9hY1BiZUVMaWVKLTZYT0FHT3psRnhuQlU2ME1NcUwyTEc2Unh4X3NNRQ?oc=5",
+          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1VU212OTlDaHJHNVMwWGswYzVoUXVGWTM3aU9oT0FfdlQwN3ZFZmpzb0VLWUhsVWl2em16a0lfUUNkZGZpaDY5ekFtV2FDLVRaTEZ1SEZudVBfSFAyWGR0amstNEJuTk5BQ005QQ?oc=5",
           "published": "2026-12-31",
           "why": "리츠는 금리·배당에 민감해 리츠 신호의 근거",
           "also": 0
@@ -153,6 +153,14 @@
           "also": 2
         },
         {
+          "title": "[뉴욕유가] 트럼프 이란 공습 재개 검토에 급등…WTI 5.91%↑",
+          "source": "연합인포맥스",
+          "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE04TlhKV3ZCRWt6ZXBrdW9uczF4UGpQSV81a1VwLWY0NmY1anM0MTdFVy1TdmdUelp0ODBXMFRVUXRtLXlGbHB2THNlU1lnWmhIVkVhOWo4SlNzT3U5eERweWhJcDQ1bWxxN05ubnlMaHPSAXRBVV95cUxOSm9xel9wYTRza2owamlxVnk0ZjVfQ2xIMXNuUkpxRDZNNkwzWHd5cHh6aFcyUDdKZ1FVYWZRNWFrSjdSWGh4dUJ6T0xZQ214RnhVVkpueU9NZWs1RS1TX1psRHA4WXhGR2RjMkNXYWdreVd4NQ?oc=5",
+          "published": "2027-01-01",
+          "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
+          "also": 3
+        },
+        {
           "title": "트럼프, 이란 재공습 검토에 유가 6% 급등…뉴욕증시 하락세 [월가 업&다운]",
           "source": "한국경제",
           "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFAzY0tXYWhocmoxNG4tclNLMWd1NndMaDY3SUEySUFPNnFNMENvVUtreWhvZ1dMNmFmc1VJR1NOLW4yeGdZVWtRV2tMV1RvTkVaMUg5N3J5a21yUQ?oc=5",
@@ -161,25 +169,17 @@
           "also": 4
         },
         {
-          "title": "트럼프, 이란 공습 재개설에 \"아직 결정 안 했다\"…국제유가 6.7% 급등",
-          "source": "뉴스1",
-          "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE03VUkzcno4WFQ1Mm1EaUdtTmkwTUtWdlAxUXl1Nnp5TjB1eXRULUQ3SklWcGVSOUtPQlAwVThxN3ROYWQwYmFyWHJYVVRsRXgzbjExNXpOaVk?oc=5",
+          "title": "'美, 이란 또 때리나' 국제유가 90달러 돌파…올해 40%대 급등",
+          "source": "머니투데이",
+          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBteVFnTTJzVC1iWG1oOVFkZElrOVdEdTV0S0ZRR0tEREkwaTBFTkhoQXJ6LWNHZWgydkJVQU1UdmM0MFpzMjBWenpfVEdJX2ZMNFFQUGloQThSeTg0V2ZpQllCRDNBWjJf0gFuQVVfeXFMT1dObktoeDFxcUcySmplY3ItbDhzYTVIa2o3VEIxem9vWHZLSkFKVjNwcE84Rmh0NWhsZUVxc1Y1S2p5Ri0tbEpQOHdEZ21LVURwTFZSWG5wU01sQUFlQVRSeXlBOUtuanI4M2o4Smc?oc=5",
           "published": "2027-01-01",
           "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 2
+          "also": 0
         },
         {
-          "title": "국제유가, 중동 긴장에도 미국 재고 급증에 3% 안팎 급락",
-          "source": "YTN",
-          "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE00a1Npam5VUlE5Y1VaZGhoZVVSVWozeUVFVDB6NUwzVDV3R2c3Q0VKMHUtbUtOSDd6d3ZCT1ZoNXdlaElNb05hejZnUlk4SFlBZ09QNVZyQjlHWkhySWc?oc=5",
-          "published": "2026-12-31",
-          "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 4
-        },
-        {
-          "title": "[뉴욕유가] 美 원유 재고 예상 밖 증가에 급락…WTI 3.26%↓",
-          "source": "연합인포맥스",
-          "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5hbkttYnJhNjBscE82bDBuVVF0cHV1ZmxldjhWN0hjckpXdWIzdXIwcXl3Y0ZLZk9ka3RiSWdYZjVNWkdnNWprNzVYNklNa1dubU5GVDFrYlAzb0xvMjBFSHF0YzJvb3dIMElmQkRlT3DSAXRBVV95cUxNQXBJUU1zR3I1dWFzbk1XcXZhUzExdFpNdXZ6SnR0SzFMaFNLUm9kdXRZSWxWS1VhOWRJQnQ2Q3FySl9zWXEwZ1lyWWhMYmJDUGYybUNGZjdodndQVExNVGNtemVlLW9RRHZLWjdIY3dtMVFZVQ?oc=5",
+          "title": "국제유가, 중동긴장에도 미 재고 급증에 3% 안팎 급락",
+          "source": "MBC 뉴스",
+          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9YdFJnUFg1ZWJEUG5tNXlYaFdlMjNaRk83aElsMHg3Ty10NjZqYm55QXZaTkdpbGVQOE5fWjNaVVhCLUEwb0tjYldldG82dU8wenBycUlkdTJ3YmR6WkRaMUhicVpnVkZpUWNOOEE2SUs3cjBmZ2fSAXZBVV95cUxQNWIxMXQ5QzFoWjlmUXVWRkR5a1VoMWRSUEtsaTNUbGFObllXa1l2OXY1Mm9vWG9lTkh5dnhHS0djNGFHcXBiU2lwWUdnalU0ZjNLX19mWkdCU1VOSEc1M1JMYks0cVBZYndKa2lyb2w1ZlVOQzZB?oc=5",
           "published": "2026-12-31",
           "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
           "also": 3
@@ -191,6 +191,14 @@
       "name": "주식 (미·한)",
       "items": [
         {
+          "title": "[속보] 뉴욕증시, 2026 마지막 거래일 하락 마감…나스닥 0.96%↓",
+          "source": "뉴시스",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE05ejRnNDgzdXRtTUgzck1UTE13Q3Njby1EM0xqaUREOHFzSnAyV1E0dFNOZHVqX2NCS1R0TnpFRlJlZUJTN3R3RjJZVlo3NHBycUdpNkRaU3k2akNUc2RUaNIBeEFVX3lxTE84QmtobnUtSmV6VExNVHhCVEk4bjhzM1c4WjlaLUZiNGdDSFB5ZExqbEZGQWFxVS1kV3kteHFvc1dUSW9OaW4xcF9vUUFkVjhfbTU1dzJUQjlnWGhxVUp0aWtseXV4VlVuY1l6YXNxUHB2VVVtZlR4Mg?oc=5",
+          "published": "2027-01-01",
+          "why": "나스닥은 미장 성장주 신호의 입력값",
+          "also": 2
+        },
+        {
           "title": "S&P 500, 연말 옵션 만기 앞두고 0.9% 하락…풋옵션 몰린 7250선 근접｜Global Money Club",
           "source": "중앙일보",
           "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE8tS0VPVWZna3RaWjFodHRoeHUyX2RrdTVlemtWTlRkVHBQMVZWVk54OTN4bGRNYUk1OERzandIdWZ3UGktUE52Q1FVUHJYVFlQXzIxaWt2VXotQVE?oc=5",
@@ -199,20 +207,20 @@
           "also": 1
         },
         {
+          "title": "뉴욕증시, 유가 급등ㆍ구리 관세 우려에 하락⋯나스닥 0.96%↓ [종합]",
+          "source": "이투데이",
+          "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE12U2o2VEFLTmRxRC1hVTJRUkQzQ2NPNlVuM25HNnZYSUtoUmtBMmRKXzNmd1Jpd2RIRml3TGZ3Vm0tMWNKbHhIeFdGb0piOTJJWWpuLW1TakgxWDFWbEVTWDJRUFh6OHN0dldKbjRn?oc=5",
+          "published": "2027-01-01",
+          "why": "정책 · 나스닥은 미장 성장주 신호의 입력값",
+          "also": 0
+        },
+        {
           "title": "AI 악재에 美 증시 사흘째 하락…S&P500 '데드크로스' 경고등 [월가 업&다운]",
           "source": "한국경제",
           "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE91OGdqaUJISnlpZ1lBWWVrZklnQzhPV3AxNXl1WjB2aURLSzFEWFpIRkdDTnloWExrT2oxSkpZQ3BlRzg0aHhyTVMxSEV2S21rcldxVUtTZXN0dw?oc=5",
           "published": "2026-12-31",
           "why": "사건 · S&P500은 미장 주식 신호의 직접 입력값",
-          "also": 3
-        },
-        {
-          "title": "[속보]뉴욕증시, 올해 마지막 거래일 하락 출발…나스닥 0.18%↓",
-          "source": "뉴시스",
-          "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE56b3ZyUzV6blBrRDlkVkp0Qk5XaHY2d3RoZXFleEhwU3RGVkNCTjg0VnF1d2lpeDFYU2VLRE5PX0FhS25xVmxoM0ZJSjJHaWhvU0FzV3BSY0tIWVA5X1hfNkRZWHJOVVZscTU3SWtGcXFPTE5hZURzONIBeEFVX3lxTE56b3ZyUzV6blBrRDlkVkp0Qk5XaHY2d3RoZXFleEhwU3RGVkNCTjg0VnF1d2lpeDFYU2VLRE5PX0FhS25xVmxoM0ZJSjJHaWhvU0FzV3BSY0tIWVA5X1hfNkRZWHJOVVZscTU3SWtGcXFPTE5hZURzOA?oc=5",
-          "published": "2026-12-31",
-          "why": "나스닥은 미장 성장주 신호의 입력값",
-          "also": 6
+          "also": 4
         },
         {
           "title": "美국채금리 상승·AI 규제 우려에 산타랠리 흔들…나스닥 0.6%↓(종합)",
@@ -221,14 +229,6 @@
           "published": "2026-12-30",
           "why": "정책 · 나스닥은 미장 성장주 신호의 입력값",
           "also": 2
-        },
-        {
-          "title": "뉴욕증시, 연준 12월 의사록 공개 앞 혼조 출발…나스닥 0.2%↑",
-          "source": "뉴시스",
-          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1uZjU2dV9oVXNDMnJxcGNGTHJUZC1IQzBxZHR0eHZEaGdVUnNDVmFXUWMzUUJKQ01KT01CcmFHaS1ybi13OUpYUTFWV0JFXzA1eW5IWmRWQm9XZktWRF9lMdIBeEFVX3lxTE9ub2hQWXdhSkdmekNhRGRsZjNWUWJaZm5KRElXb0o0VUJvYm9RaXctX2VDSXp4bS1TTFlCd3dnQUFrYkJiS01FVWhjaUdwMzJCdC1Nc1l5cnUzaGdfMktRMTVuZUpBTnhYTWNHa3F4WHBxOHMzZjZkLQ?oc=5",
-          "published": "2026-12-30",
-          "why": "정책 · 나스닥은 미장 성장주 신호의 입력값",
-          "also": 3
         }
       ]
     },
@@ -237,12 +237,12 @@
       "name": "크립토 (코인)",
       "items": [
         {
-          "title": "비트코인 현물 ETF, 12월 순유출 15억 달러로 급감…11월 62억 달러의 4분의 1",
-          "source": "위키트리",
-          "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1QY0FvUk9rcTBKRzdEYXRNeEdHQUxjWkFocTB0cEZjNHMyTVBKYndxZDhRWFRHcVhvNm1XcElMcjBNa1pUSkJMWF9oUS1RdXRFQkpMWjlB?oc=5",
+          "title": "기대에서 충격으로, 다시 규제의 벽까지…2026년 국내 가상자산 10대 뉴스",
+          "source": "뉴시스",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFB3eEZEaFJ0c3R3alhIaHNLa0RHT3FzZ1Ftdms0WGZzcHpLOWU1RnRBMFd0WmJtSkhrTG4wT0w5bEVPMkZQZ2Y0WFlwelV0RFkxSEsybzItMzRDWjk3UDlSctIBeEFVX3lxTE1Ba3BRdV9iZ0gtTXVEa1pFRV9FQXdaTnBaeHI2Qm9Kcl8xcWFGYi1GMFdBRm9YY3IxeGRFbEY1ME9heG5IRVpJTzF6YmI4UFdXOC1DbEE3QWw1NFl2OVRKOUx0eXBYU0M2VUdHR05HS1ZZc1lGTEdIbg?oc=5",
           "published": "2027-01-01",
-          "why": "수급 · 비트코인은 크립토 신호의 직접 입력값",
-          "also": 2
+          "why": "정책 · 가상자산 규제는 크립토 수급·변동성의 배경",
+          "also": 0
         },
         {
           "title": "뉴욕주, 스테이블코인 상장 규제 완화…해외 발행사에도 적용",
