@@ -40,6 +40,8 @@ function isAssetPath(path) {
 async function precache(cache, urls) {
   // 일부 파일이 실패해도 설치는 계속 진행한다 (하나라도 빠지면 오프라인 셸이 깨지므로 각각 담는다)
   await Promise.all(urls.map(async (url) => {
+    /* 이미 그 캐시에 있으면 다시 받지 않는다 — 셸만 올렸을 때 글꼴·아이콘을 재다운로드하지 않게. */
+    try { if (await cache.match(url)) return; } catch (e) { /* 매칭 실패는 받기로 */ }
     try {
       const res = await fetch(new Request(url, { cache: 'reload' }));
       if (res && res.ok) await cache.put(url, res.clone());
