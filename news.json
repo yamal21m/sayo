@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026.12.31 23:57 KST",
+  "updatedAt": "2027.01.01 00:19 KST",
   "partial": false,
   "categories": [
     {
@@ -145,14 +145,6 @@
       "name": "원자재 (유가·구리)",
       "items": [
         {
-          "title": "트럼프 이란 재공격 검토…국제유가 5% 급등",
-          "source": "파이낸셜뉴스",
-          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5qazJnb1Z6RGxXaXZidDR3Q3p3RmN5dzhfTC1PNkc1T0FnSGpKLWlSaS1WNndJT3NsU2pFY2MxMW5XRGEwSUVqNXA1UVdPYzhvWG9vY3A3aG95dw?oc=5",
-          "published": "2026-12-31",
-          "why": "사건 · 유가는 원자재(원유) 신호의 직접 입력값",
-          "also": 7
-        },
-        {
           "title": "국제유가, 중동 긴장에도 미국 재고 급증에 3% 안팎 급락",
           "source": "YTN",
           "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE00a1Npam5VUlE5Y1VaZGhoZVVSVWozeUVFVDB6NUwzVDV3R2c3Q0VKMHUtbUtOSDd6d3ZCT1ZoNXdlaElNb05hejZnUlk4SFlBZ09QNVZyQjlHWkhySWc?oc=5",
@@ -183,6 +175,14 @@
           "published": "2026-12-31",
           "why": "정책 · 구리 가격은 경기 민감 원자재 신호의 입력값",
           "also": 1
+        },
+        {
+          "title": "뉴욕증시 개장 전 특징주...트럼프 구리 관세에 프리포트맥모란 11% 급등·유가 폭등에 항공·크루즈株↓",
+          "source": "뉴스핌",
+          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFB3Q1NQLUxMUTgtVXhINjJCU1BfR2Q4RnFMOGZmeC1VYWVXT20zc0UyN3B2T3lLNEsxOVl3TEN6R1lOazI0d2dsa1NpTjVmY0JsYjV5QnBFbU9xMVpi?oc=5",
+          "published": "2026-12-31",
+          "why": "정책 · 구리 가격은 경기 민감 원자재 신호의 입력값",
+          "also": 0
         }
       ]
     },
@@ -190,6 +190,14 @@
       "id": "stock",
       "name": "주식 (미·한)",
       "items": [
+        {
+          "title": "코스피 7000 돌파 첫 분기점은 1월 말…\"기업 실적이 관건\"",
+          "source": "뉴시스",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFB6djdZU1NoRDJubklSaTZwUFpqdGVPVWZNQWFpMVFQRVJqV1dibFZNblVIai1LRkZrV2tZdnRXU21vZHM2VmxxTmx5V05vR3lnY2lKZXNfaDhCTG5wWjhTd9IBeEFVX3lxTFBwZVlFRURHTEF2UHJnSU9nSXR4Q0tuMkVzc1pEZk90aUV1V083VXQ4bnYySkE5T0YzeTVXYlhaQV96YmVZVW93RlF5WDNPbUVGTE5DM2RYOXNjZ2JZVVVzS1l0T1N0ZmFjMXFfLTFwbUN5UW5QSnpvQQ?oc=5",
+          "published": "2027-01-01",
+          "why": "사건 · 코스피는 국내 주식 신호의 직접 입력값",
+          "also": 0
+        },
         {
           "title": "AI 악재에 美 증시 사흘째 하락…S&P500 '데드크로스' 경고등 [월가 업&다운]",
           "source": "한국경제",
@@ -207,12 +215,12 @@
           "also": 2
         },
         {
-          "title": "美국채금리 상승·AI 규제 우려에 산타랠리 흔들…나스닥 0.6%↓(종합)",
-          "source": "연합뉴스",
-          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5ZX1liQmh3dGplSWhXdFByMUFic1lrcXlMVjEzZnBqNmU4aVIyVTdzOVdGVWRSUG5wMmpyRVgxdllOWFE1eVI5bnZBVThWaUpHUzJnRFhyRmFrelHSAWBBVV95cUxQTVZIb3k3VlUySVQ2LUlFa0d0TzRCQndJdFlleGNiQnB2MFdTc2JQM1Z0bjZwQzh4N0kwbUY5alFSNmE0ekh2a2pJMjBxQ1dKdi1KQmxJQ0hDTTZqZ3ZOYlQ?oc=5",
-          "published": "2026-12-30",
-          "why": "정책 · 나스닥은 미장 성장주 신호의 입력값",
-          "also": 2
+          "title": "[속보]뉴욕증시, 올해 마지막 거래일 하락 출발…나스닥 0.18%↓",
+          "source": "뉴시스",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1VVWl1NXRiTFNVWUNGN0ZlTktrbnNfdkJqTGJDcWxfUzhMQXExUUt0cGFhVERULXp0Q3czSnZQeFNFdVo1SnRNR1BlUHc5bGRGOXYtZUsxeFVDR0Fici1BSdIBeEFVX3lxTE56b3ZyUzV6blBrRDlkVkp0Qk5XaHY2d3RoZXFleEhwU3RGVkNCTjg0VnF1d2lpeDFYU2VLRE5PX0FhS25xVmxoM0ZJSjJHaWhvU0FzV3BSY0tIWVA5X1hfNkRZWHJOVVZscTU3SWtGcXFPTE5hZURzOA?oc=5",
+          "published": "2026-12-31",
+          "why": "나스닥은 미장 성장주 신호의 입력값",
+          "also": 3
         },
         {
           "title": "뉴욕증시, 연준 12월 의사록 공개 앞 혼조 출발…나스닥 0.2%↑",
@@ -221,14 +229,6 @@
           "published": "2026-12-30",
           "why": "정책 · 나스닥은 미장 성장주 신호의 입력값",
           "also": 3
-        },
-        {
-          "title": "뉴욕증시, 美 국채금리 상승·빅테크 약세에 하락…나스닥 0.61%↓",
-          "source": "뉴스핌",
-          "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBoc1hLWGowY0swOFl6QlFjaFFERm8zT3JmRHo5bXV6b24tc3NNNDVhejc3a0hHa1NHaWtyR2ozS1VyV05qTkMxdFI0anF0c3VyWkNtUXpUazZFbDRH?oc=5",
-          "published": "2026-12-30",
-          "why": "나스닥은 미장 성장주 신호의 입력값",
-          "also": 7
         }
       ]
     },
@@ -236,6 +236,14 @@
       "id": "crypto",
       "name": "크립토 (코인)",
       "items": [
+        {
+          "title": "서동주, 비트코인 3배 벌어 산 美 집값 폭락 \"손해 막심했다\"",
+          "source": "뉴시스",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE95Y0pWcGhMUUZIRmd2N3BjdG5mT0ZGLUpmRkV5bjV3SU5OM3RuYXRWVjA3WUZTekg0dEdpSjBPUlZRbWhkN1B2TUQ4d1ZoOXJoUHotMXZsZ0NZOGgwT3lybtIBeEFVX3lxTFA3ck92UGVrR2lUem1zSklPb1hNUHVTNTVwUms3Xy1VeGhyM25nZjFaTWtsTG5oOXh2VlBTOUNTT3dobWlOc3lPWms4SXJzVFFtdUtOd19OZ3psLUw4d1Y3NVhBU0pVWEN2ak5GeFduLXl6YUFFMnBXQQ?oc=5",
+          "published": "2027-01-01",
+          "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
+          "also": 0
+        },
         {
           "title": "뉴욕주, 스테이블코인 상장 규제 완화…해외 발행사에도 적용",
           "source": "이데일리",
@@ -258,7 +266,7 @@
           "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9mUGJnbDU3ZVA5WVlVMkY1RzJuWFF6bnhJWjBLUnBXM1lhNVhheXhOanA2bDhPMnZSRl9fNUxaLTczWWU1V1ZkU014azdjRmotb3BUU0xKUGNrMHVQOFJnNXNKSGdLZzRZVkVnNFlLZDhPRnc?oc=5",
           "published": "2026-12-31",
           "why": "사건 · 이더리움은 크립토 신호의 입력값",
-          "also": 6
+          "also": 5
         },
         {
           "title": "빗썸, 내년 1월 6일 테더마켓 개설…비트코인 등 10종 거래 지원",
@@ -267,14 +275,6 @@
           "published": "2026-12-31",
           "why": "비트코인은 크립토 신호의 직접 입력값",
           "also": 3
-        },
-        {
-          "title": "핀테크협회 법정단체화 추진…AI·디지털자산 규제 불확실성 해소",
-          "source": "매일경제",
-          "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1GZEx5cEN2S0JDYVdEbE1iYmVZa0Jzb0tqZjBsSHBJX0NEb1VKVnJpTmJLR3BSdnNDN3ZUMVZnVk0wb2FsX2JrVEMwenFSVndna0hCMg?oc=5",
-          "published": "2026-12-31",
-          "why": "정책 · 가상자산 규제는 크립토 수급·변동성의 배경",
-          "also": 1
         }
       ]
     }
