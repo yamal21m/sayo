@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027.01.02 00:02 KST",
+  "updatedAt": "2027.01.02 00:51 KST",
   "partial": false,
   "categories": [
     {
@@ -58,7 +58,7 @@
           "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBDcTlUajZaRHIzamVVd2tFS1VqcldQOU80LVVVX2FiaFBFUW9tbkVLeG9rQ0lLRlBueEFWTUdaY01uSzVPalhVaDkzNGk0SjVJWUdaQk9ZRlVlbFF1NXFndC1SVGg?oc=5",
           "published": "2027-01-01",
           "why": "국제 금값은 GLD 가성비 신호의 직접 입력값",
-          "also": 5
+          "also": 4
         },
         {
           "title": "최저치 찍은 국제 금값…국내 금시세",
@@ -191,6 +191,14 @@
       "name": "주식 (미·한)",
       "items": [
         {
+          "title": "외국인 없이 코스피 6000 갈까…'최대 75조' 삼성전자 주주환원에 쏠린 눈",
+          "source": "더구루",
+          "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBSOEFySC1kRExjZDZmS21jdjhjVDFROG4tYUtacVNfVG9DYUF3RmRFVFhuZFdRZmdTUEZObXVKZElnblJ6T1dHT3lxRnY4SFpEeEZNNUNtWDEzd1I3MW5FOHR4OA?oc=5",
+          "published": "2027-01-02",
+          "why": "사건 · 코스피는 국내 주식 신호의 직접 입력값",
+          "also": 0
+        },
+        {
           "title": "[속보] 뉴욕증시, 2026 마지막 거래일 하락 마감…나스닥 0.96%↓",
           "source": "뉴시스",
           "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE84QmtobnUtSmV6VExNVHhCVEk4bjhzM1c4WjlaLUZiNGdDSFB5ZExqbEZGQWFxVS1kV3kteHFvc1dUSW9OaW4xcF9vUUFkVjhfbTU1dzJUQjlnWGhxVUp0aWtseXV4VlVuY1l6YXNxUHB2VVVtZlR4MtIBeEFVX3lxTE84QmtobnUtSmV6VExNVHhCVEk4bjhzM1c4WjlaLUZiNGdDSFB5ZExqbEZGQWFxVS1kV3kteHFvc1dUSW9OaW4xcF9vUUFkVjhfbTU1dzJUQjlnWGhxVUp0aWtseXV4VlVuY1l6YXNxUHB2VVVtZlR4Mg?oc=5",
@@ -205,14 +213,6 @@
           "published": "2027-01-01",
           "why": "정책 · 코스피는 국내 주식 신호의 직접 입력값",
           "also": 0
-        },
-        {
-          "title": "[월가 레이더] 국제유가 7% 급등에 다우 500P 하락…S&P500 연간 상승률 5.9%로 축소",
-          "source": "포커스온경제",
-          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1CUzVrN0c4U3VhUGs4VHlsNlZjNDZmbXJ5UXFOaXU0QmRlOUNCU2JaQ2VVLS1lc2FxLUVNeGhaYWQtYUxVUXEtV2wtREhWMTdoYlpTeXNFb2Q5a3M4cG9Pcw?oc=5",
-          "published": "2027-01-01",
-          "why": "사건 · S&P500은 미장 주식 신호의 직접 입력값",
-          "also": 2
         },
         {
           "title": "뉴욕증시, 유가 급등ㆍ구리 관세 우려에 하락⋯나스닥 0.96%↓ [종합]",
@@ -250,15 +250,7 @@
           "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE84RWNLcTVZX1ZLVnhNRHlZOGRNRDFWckhXVEt4RjU0bkZUcXR3WXpmWE1ZZHg4U21veXhXZVItdUQ2cHdnX2psWGpLTk5CTGtTbFlWQlE1Yk4zSldGTmZ3dNIBZkFVX3lxTE8zSlU1ZGlqMldZdTVPczJQLThGaTdMS1RYN1liVExRYnVVQWF2ZzB4bTRqWDJtbDRxUENOMXg3c1c3Zm1yeE8tLVBHZHBHMExQRlBjTDF5dGZaT2RQdDQ3TDNGMlRDQQ?oc=5",
           "published": "2027-01-01",
           "why": "수급 · 이더리움은 크립토 신호의 입력값",
-          "also": 4
-        },
-        {
-          "title": "2027년 추가 금리 인상 우려에 비트코인 5만 달러 아래 머물러",
-          "source": "Investing.com 한국어",
-          "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1uTXR3UklnOTRIRlIyb1l4ZjJJR3FmeEVscjZ4cEVQS0hsZDdfVkp6UDdVZFlTNWtqX3ViaTlRRkhDZ0lwTlVINHExN2FzdlNFTDd3VjRWTEhScExScGVqNDJFcEZlQnl2X2FCLWl2VXVCcDQ?oc=5",
-          "published": "2027-01-01",
-          "why": "정책 · 비트코인은 크립토 신호의 직접 입력값",
-          "also": 4
+          "also": 5
         },
         {
           "title": "뉴욕주, 스테이블코인 상장 규제 완화…해외 발행사에도 적용",
@@ -275,6 +267,14 @@
           "published": "2026-12-31",
           "why": "정책 · 비트코인은 크립토 신호의 직접 입력값",
           "also": 0
+        },
+        {
+          "title": "비트코인, 5%대 급등해 5만달러…양자위협 절충안",
+          "source": "연합인포맥스",
+          "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBOT29SSjJoQ1FlWXpGc3JNeUpYYU1WWndnejNRa0p0UkxaRkVBM1JSUlZwUUw1dXJZMmVYRTk4RkhVZUZkN3IxOTg4OU1fZmFHLUxBY2VhWEQ4UVgxQkNsbFFaSUo3S1dnVUpmMEZrTVU?oc=5",
+          "published": "2026-12-31",
+          "why": "사건 · 비트코인은 크립토 신호의 직접 입력값",
+          "also": 2
         }
       ]
     }
