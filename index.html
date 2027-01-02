@@ -95,12 +95,13 @@
     @keyframes radarDot { to { opacity: 1; } }
 
     /* 모달 트랜지션 — hidden 대신 is-open 으로 상태를 다룹니다 */
-    #score-modal, #backtest-modal { opacity: 0; visibility: hidden; pointer-events: none; overflow-y: auto; align-items: flex-start;
+    #score-modal, #backtest-modal, #donate-modal { opacity: 0; visibility: hidden; pointer-events: none; overflow-y: auto; align-items: flex-start;
       transition: opacity .24s ease, visibility 0s linear .24s; }
-    #score-modal.is-open, #backtest-modal.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .24s ease; }
-    #score-modal .modal-panel, #backtest-modal .modal-panel { margin: auto; transform: translateY(14px) scale(.975); opacity: 0;
+    #score-modal.is-open, #backtest-modal.is-open, #donate-modal.is-open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .24s ease; }
+    #score-modal .modal-panel, #backtest-modal .modal-panel, #donate-modal .modal-panel { margin: auto; transform: translateY(14px) scale(.975); opacity: 0;
       transition: transform .34s cubic-bezier(.2, .8, .2, 1), opacity .26s ease; }
-    #score-modal.is-open .modal-panel, #backtest-modal.is-open .modal-panel { transform: none; opacity: 1; }
+    #score-modal.is-open .modal-panel, #backtest-modal.is-open .modal-panel, #donate-modal.is-open .modal-panel { transform: none; opacity: 1; }
+    #donate-modal .modal-panel { max-height: 86vh; overflow-y: auto; }
 
     /* 백테스트 근거 모달·가치함정 라벨 — 컴파일된 Talwind 에 없는 유틸만 직접 보충 */
     #backtest-modal .modal-panel { max-height: 86vh; }
@@ -364,7 +365,8 @@
 
     @media (prefers-reduced-motion: reduce) {
       .seg-pill, .ratio-fill, .fill-bar, .m-bar,
-      #score-modal, #score-modal .modal-panel, #backtest-modal, #backtest-modal .modal-panel, #drawer-section,
+      #score-modal, #score-modal .modal-panel, #backtest-modal, #backtest-modal .modal-panel,
+      #donate-modal, #donate-modal .modal-panel, .donate-toast, #drawer-section,
       .tc-bar-seg, .tc-item, .mv-marker {
         transition-duration: .001ms !important; transition-delay: 0s !important;
         animation-duration: .001ms !important; animation-delay: 0s !important; }
@@ -1461,10 +1463,53 @@
     @media (hover: hover) { .seonbom-badge:hover { background: var(--graphite-2); border-color: var(--steel); } }
     .seonbom-badge:focus-visible { outline: 2px solid var(--iris); outline-offset: 3px; }
 
+    /* ── ☕ 크립토 후원 버튼 · 모달 (2027-01-02) — Graphite 표면 · 헤어라인 · Iris 포커스 ── */
+    .foot-donate-row { display: flex; justify-content: center; }
+    .donate-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 0 16px; border-radius: 12px;
+      font-family: var(--font-ui); font-size: 12.5px; font-weight: 600; letter-spacing: -.005em;
+      color: var(--cloud); background: var(--graphite-1); border: 1px solid var(--sf-line);
+      cursor: pointer; transition: background-color .18s ease, border-color .18s ease, transform .12s ease; }
+    .donate-btn[hidden] { display: none; }
+    @media (hover: hover) { .donate-btn:hover { background: var(--graphite-2); border-color: var(--steel); } }
+    .donate-btn:active { transform: translateY(1px); }
+    .donate-btn:focus-visible { outline: 2px solid var(--iris); outline-offset: 3px; }
+    #donate-title { font-family: var(--font-display); font-weight: 300; font-size: 22px !important; color: var(--cloud);
+      letter-spacing: 0; line-height: 1.15; margin-top: 2px; }
+    .donate-kicker { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .16em; color: var(--fog); }
+    .donate-desc { font-size: 12px; line-height: 1.65; color: var(--ash); }
+    .donate-desc b { color: var(--cloud); font-weight: 600; }
+    .donate-list { display: grid; gap: 8px; }
+    .donate-row { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 10px 10px 12px; border-radius: 14px; background: var(--graphite-2); border: 1px solid var(--sf-line); }
+    .donate-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .donate-label { font-family: var(--font-ui); font-size: 11px; font-weight: 600; color: var(--ash); line-height: 1.35; }
+    .donate-addr { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--cloud);
+      letter-spacing: -.01em; line-height: 1.4; word-break: break-all; }
+    .donate-addr.is-full { font-size: 11px; }
+    .donate-copy { flex: none; display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; min-width: 60px; padding: 0 12px; border-radius: 10px;
+      font-family: var(--font-ui); font-size: 12px; font-weight: 600; color: var(--cloud);
+      background: var(--graphite-1); border: 1px solid var(--sf-line-2); cursor: pointer;
+      transition: background-color .18s ease, border-color .18s ease, color .18s ease; }
+    @media (hover: hover) { .donate-copy:hover { background: var(--graphite-2); border-color: var(--steel); } }
+    .donate-copy:focus-visible { outline: 2px solid var(--iris); outline-offset: 2px; }
+    .donate-copy.is-done { color: var(--g); border-color: rgba(var(--g-rgb), .45); background: rgba(var(--g-rgb), .1); }
+    .donate-note { font-size: 10.5px; line-height: 1.6; color: var(--fog); }
+    .donate-toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+      transform: translate(-50%, 8px); opacity: 0; pointer-events: none;
+      padding: 10px 16px; border-radius: 999px; white-space: nowrap;
+      font-family: var(--font-ui); font-size: 12px; font-weight: 600; color: var(--cloud);
+      background: var(--graphite-2); border: 1px solid var(--sf-line-2);
+      box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .9);
+      transition: opacity .2s ease, transform .2s ease; }
+    .donate-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+    .donate-toast.is-fail { color: var(--a); border-color: rgba(var(--a-rgb), .45); }
+
     /* ── 모달: 차분한 Graphite 표면 · 헤어라인 · 세리프 제목 ── */
     .modal-panel { background: var(--graphite-1) !important; border: 1px solid var(--sf-line-2) !important;
       border-radius: 20px !important; box-shadow: 0 30px 80px -40px rgba(0, 0, 0, .95) !important; }
-    #score-modal, #backtest-modal { align-items: center; }
+    #score-modal, #backtest-modal, #donate-modal { align-items: center; }
     #modal-name, #backtest-title { font-family: var(--font-display); font-weight: 300; color: var(--cloud); letter-spacing: 0; line-height: 1.15; }
     #modal-name { font-size: 24px !important; }
     #backtest-title { font-size: 21px !important; }
@@ -2049,6 +2094,9 @@
   <!-- 최하단: 데이터 출처 · 갱신 주기 · 기준 시각 · 면책 -->
     <footer class="sayo-foot">
     <p class="foot-disclaimer">공개 시세를 정리한 <b>투자 참고용</b> 자료입니다. 투자 자문·권유가 아니며, 모든 투자 판단과 그에 따른 책임은 본인에게 있습니다.</p>
+    <div class="foot-donate-row">
+      <button type="button" id="donate-btn" class="donate-btn" hidden aria-haspopup="dialog" aria-controls="donate-modal">☕ 크립토 후원하기</button>
+    </div>
     <div class="foot-badge-row">
       <a class="seonbom-badge" href="https://seonbom.com/b/sayo-radar-fp9pl?f=badge" target="_blank" rel="noopener" aria-label="선봄 AI 박람회 출품작 — 사요레이더 부스 열기">
         <span class="sb-mark" aria-hidden="true"><svg viewBox="0 0 1024 1024" focusable="false"><path fill-rule="evenodd" d="M464 400C482 246 596 125 801 164C809 165 814 169 813 178C809 310 720 424 562 431C516 431 484 456 484 502C496 504 507 509 519 516L697 620C747 649 748 711 700 741L505 857C459 885 402 855 402 798V556C402 519 416 488 439 466C430 449 415 442 389 443C274 450 207 391 195 286C193 274 196 267 207 263C321 221 445 272 464 400ZM503 582C485 572 467 586 467 607V765C467 786 483 796 500 786L649 696C664 688 664 673 650 665Z"/></svg></span>
@@ -2177,6 +2225,24 @@
       </div>
     </div>
   </div>
+
+  <!-- ☕ 크립토 후원 모달 — 주소 행은 app.js 의 DONATE_ADDRESSES 에서만 그립니다(인라인 onclick 없음) -->
+  <div id="donate-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="donate-title" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="modal-panel bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="donate-kicker">SUPPORT SAYO</span>
+          <h3 id="donate-title">☕ 크립토 후원하기</h3>
+        </div>
+        <button type="button" id="donate-modal-close" aria-label="닫기" class="modal-close shrink-0 text-slate-400 hover:text-white text-sm bg-slate-800 rounded-lg">✕</button>
+      </div>
+      <p class="donate-desc">도움이 되셨다면 아래 주소로 후원해 주세요. <b>복사</b>를 누른 뒤 지갑에 붙여넣으면 됩니다.</p>
+      <div id="donate-list" class="donate-list"></div>
+      <p class="donate-note">후원은 자발적인 마음으로만 해 주세요. 후원과 투자 성과는 무관합니다.</p>
+      <span id="donate-live" class="vh" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+  <div id="donate-toast" class="donate-toast" aria-hidden="true">✅ 주소 복사됨</div>
 
   <script src="./app.js" defer></script>
 

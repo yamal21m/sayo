@@ -11,6 +11,14 @@ let modalTicker = null;            // 모달에 열려 있는 종목
 let appData = null;
 let dataState = 'loading'; // loading | ready | error
 
+// ── ☕ 크립토 후원 주소 (2027-01-02) ─────────────────────────────────
+//   화면에 노출되는 유일한 후원 주소 목록입니다. address 가 비어 있으면
+//   푸터의 '☕ 크립토 후원하기' 버튼 자체를 그리지 않습니다(빈·가짜 주소 배포 방지).
+const DONATE_ADDRESSES = [
+  { id: 'btc-ln', label: 'BTC 라이트닝', address: 'venus2100@oksu.su' },
+  { id: 'evm', label: 'EVM (ETH · Base · Arbitrum)', address: '0x887905dd468a8687d8799416a0100afe16e03b65' }
+];
+
 // ── 문자열·수치 안전 도우미 ─────────────────────────────────────────
 //  data.json 값은 자동 파이프라인 산출물이지만, HTML 로 넣기 전에는 항상 이스케이프합니다.
 function esc(v) {
@@ -1298,6 +1306,156 @@ function closeBacktestModal() {
   backtestFocusBefore = null;
 }
 
+/* ── ☕ 크립토 후원 모달 (2027-01-02) ─────────────────────────────────
+   후원 주소는 DONATE_ADDRESSES 한 곳에서만 관리하고, 주소 행은 textContent 로만
+   그립니다(인라인 onclick 없음 → CSP script-src 'self' 준수, 외부 QR API 없음).
+   복사는 공유 버튼과 같은 copyText() 를 쓰고, 실패하면 주소를 전체 표시해 선택해 줍니다. */
+let donateFocusBefore = null;
+let donateToastTimer = null;
+const donateBtnTimers = {};
+const DONATE_COPY_LABEL = '복사';
+
+function donateValidAddresses() {
+  return (Array.isArray(DONATE_ADDRESSES) ? DONATE_ADDRESSES : [])
+    .filter(function (a) { return a && a.id && a.label && typeof a.address === 'string' && a.address.trim(); });
+}
+
+// 긴 주소(EVM 등)는 가운데를 줄여 한 줄에 잃지 않게 — 전체 주소는 복사·title·실패 시 선택에 그대로
+function donateShortAddress(addr) {
+  const s = String(addr || '').trim();
+  if (s.length <= 20) return s;
+  return s.slice(0, 10) + '…' + s.slice(-6);
+}
+
+function renderDonateList() {
+  const list = document.getElementById('donate-list');
+  if (!list || list.dataset.rendered === '1') return;
+  const items = donateValidAddresses();
+  list.textContent = '';
+  items.forEach(function (a) {
+    const row = document.createElement('div');
+    row.className = 'donate-row';
+    row.setAttribute('data-donate-id', a.id);
+
+    const info = document.createElement('div');
+    info.className = 'donate-info';
+    const label = document.createElement('span');
+    label.className = 'donate-label';
+    label.textContent = a.label;
+    const addr = document.createElement('code');
+    addr.className = 'donate-addr';
+    addr.id = 'donate-addr-' + a.id;
+    addr.textContent = donateShortAddress(a.address);
+    addr.title = a.address;
+    info.appendChild(label);
+    info.appendChild(addr);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'donate-copy';
+    btn.id = 'donate-copy-' + a.id;
+    btn.setAttribute('data-donate-id', a.id);
+    btn.setAttribute('aria-label', a.label + ' 주소 복사');
+    btn.textContent = DONATE_COPY_LABEL;
+    btn.addEventListener('click', onDonateCopy);
+
+    row.appendChild(info);
+    row.appendChild(btn);
+    list.appendChild(row);
+  });
+  list.dataset.rendered = '1';
+}
+
+function showDonateToast(msg, ok) {
+  const toast = document.getElementById('donate-toast');
+  if (!toast) return;
+  if (donateToastTimer) clearTimeout(donateToastTimer);
+  toast.textContent = msg;
+  toast.classList.toggle('is-fail', !ok);
+  toast.classList.add('is-show');
+  donateToastTimer = setTimeout(function () {
+    toast.classList.remove('is-show');
+    donateToastTimer = null;
+  }, 2200);
+}
+
+// 복사가 막힌 환경: 주소를 전체로 펼쳐 보여 주고 텍스트를 선택해 둡니다(길게 눌러 복사 폴백)
+function donateSelectFull(id) {
+  const code = document.getElementById('donate-addr-' + id);
+  const item = donateValidAddresses().filter(function (a) { return a.id === id; })[0];
+  if (!code || !item) return;
+  code.textContent = item.address;
+  code.classList.add('is-full');
+  try {
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  } catch (e) { /* 선택도 막힌 브라우저는 표시만 남깁니다 */ }
+}
+
+async function onDonateCopy(e) {
+  const btn = e && e.currentTarget ? e.currentTarget : null;
+  const id = btn ? btn.getAttribute('data-donate-id') : '';
+  const item = donateValidAddresses().filter(function (a) { return a.id === id; })[0];
+  if (!item) return;
+  const live = document.getElementById('donate-live');
+  const ok = await copyText(item.address);
+  if (ok) {
+    showDonateToast('✅ 주소 복사됨', true);
+    if (live) live.textContent = item.label + ' 주소가 복사되었습니다. 지갑에 붙여넣어 주세요.';
+    if (donateBtnTimers[id]) clearTimeout(donateBtnTimers[id]);
+    btn.textContent = '✅ 복사됨';
+    btn.classList.add('is-done');
+    donateBtnTimers[id] = setTimeout(function () {
+      btn.textContent = DONATE_COPY_LABEL;
+      btn.classList.remove('is-done');
+      donateBtnTimers[id] = null;
+    }, 2200);
+  } else {
+    donateSelectFull(id);
+    showDonateToast('복사 실패 — 주소를 길게 눌러 선택해 주세요', false);
+    if (live) live.textContent = '복사하지 못했습니다. 표시된 주소를 길게 눌러 선택해 주세요.';
+  }
+}
+
+function isDonateOpen() {
+  const el = document.getElementById('donate-modal');
+  return !!el && el.classList.contains('is-open');
+}
+function openDonateModal() {
+  const el = document.getElementById('donate-modal');
+  if (!el || !donateValidAddresses().length) return;
+  renderDonateList();
+  donateFocusBefore = document.activeElement;
+  el.classList.add('is-open');
+  el.setAttribute('aria-hidden', 'false');
+  el.scrollTop = 0;
+  document.body.style.overflow = 'hidden';   // 배경 스크롤 잠금
+  const first = el.querySelector('button');
+  if (first) first.focus({ preventScroll: true });
+}
+function closeDonateModal() {
+  const el = document.getElementById('donate-modal');
+  if (!el) return;
+  el.classList.remove('is-open');
+  el.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  // 모달을 연 후원 버튼으로 초점을 돌려놓습니다 (키보드 사용자)
+  if (donateFocusBefore && typeof donateFocusBefore.focus === 'function' && document.contains(donateFocusBefore)) {
+    donateFocusBefore.focus({ preventScroll: true });
+  }
+  donateFocusBefore = null;
+}
+
+// 주소가 하나도 없으면 후원 버튼을 화면에서 감춥니다(마크업 기본값도 hidden)
+function initDonateButton() {
+  const btn = document.getElementById('donate-btn');
+  if (!btn) return;
+  btn.hidden = donateValidAddresses().length === 0;
+}
+
 // 외부 자동 업데이트 파일(data.json)을 받은 뒤에만 화면을 그립니다.
 //   받기 전에는 스켈레톤만 보여 주고, 숫자는 절대 지어내지 않습니다.
 const DATA_TIMEOUT_MS = 4000;          // 첫 시도는 짧게
@@ -2010,6 +2168,11 @@ document.addEventListener('keydown', function (e) {
     trapModalTab(document.getElementById('backtest-modal'), e);
     return;
   }
+  if (isDonateOpen()) {
+    if (e.key === 'Escape') { closeDonateModal(); return; }
+    trapModalTab(document.getElementById('donate-modal'), e);
+    return;
+  }
   if (!isModalOpen()) return;
   if (e.key === 'Escape') { closeModal(); return; }
   trapModalTab(document.getElementById('score-modal'), e);
@@ -2680,6 +2843,16 @@ function bindStaticHandlers() {
   on('score-modal-close', function () { closeModal(); });
   on('backtest-btn', openBacktestModal);
   on('backtest-modal-close', closeBacktestModal);
+  // ☕ 크립토 후원 버튼 · 모달 (2027-01-02) — 주소가 없으면 버튼을 감춥니다
+  initDonateButton();
+  on('donate-btn', openDonateModal);
+  on('donate-modal-close', closeDonateModal);
+  const donate = document.getElementById('donate-modal');
+  if (donate) {
+    donate.addEventListener('click', function (e) {
+      if (e.target === donate) closeDonateModal();
+    });
+  }
   const modal = document.getElementById('score-modal');
   if (modal) {
     modal.addEventListener('click', function (e) {

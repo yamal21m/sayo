@@ -8,7 +8,7 @@
  *    ASSET_CACHE(고정 버전, cache-first)로 나눠 셸만 바꿀 때 글꼴(pretendard-subset 417KB 등)을 다시 받지 않는다.
  *    activate 는 두 캐시를 keep 목록으로 남기고 예전 이름만 지운다.
  */
-const CACHE_NAME = 'sayo-shell-v29'; // v29: SW 캐시 분리(셸 v29 / 글꼴·아이콘 고정 v1) + '/'·'/index.html' 중복 제거 (2026-12-31) — 아래 v28 이하 이력 유지
+const CACHE_NAME = 'sayo-shell-v30'; // v30: 푸터 '☕ 크립토 후원하기' 버튼·주소 복사 모달(BTC 라이트닝·EVM) 추가 (2027-01-02)· v29: SW 캐시 분리(셸 v29 / 글꼴·아이콘 고정 v1) + '/'·'/index.html' 중복 제거 (2026-12-31) — 아래 v28 이하 이력 유지
 const ASSET_VERSION = 'v1';
 const ASSET_CACHE = `sayo-assets-${ASSET_VERSION}`; // v28: ♿ Origin 다크 가독성·접근성 업그레이드 — 뮤트 글자 대비 4.5:1↑(--fog #8e8f91), 작은 라벨 타이포 한 단계 확대, 40점 미만 문구 통일('적립 유지'), 뉴스 제어 오매칭 2중 방어+감시, 백테스트 모달 초점 가둠·뉴스 지연 로딩 (2026-12-26) / v27: 🎨 Origin Financial 다크 디자인 업그레이드 — Obsidian/Abyss/Graphite/Steel 플랫 표면·헤어라인, 세리프(DM Serif Display+Noto Serif KR)·Inter/Pretendard·JetBrains Mono 3종 타이포(자체 호스팅 woff2), Cyan Signal/Iris Gleam 절제, 활성 탭·CTA 흰 배경+검정 글씨, 그림자·장식 그라데이션 제거 (2026-12-20) / v26: 🚦 신호등 감각 복원 — 카드 상단 신호색 액센트 바·3구 미니 램프·은은한 색 틴트, 서랍 행 램프 레일, 매매 체크·모달 신호 불빛 (모던 미니멀 유지, 2026-12-11) / v25: 📰 뉴스 탭 가독성 개편 — 반복 [왜] 박스 제거(성격 태그만), 기사 카드 → 1px 구분선 에디토리얼 리스트, '전체'는 자산군마다 3건 + '나머지 N건 더 보기' (2026-12-11) / v24: UI·디자인 피로감 개선 — 최하단 푸터를 면책 1줄 + 선봄 배지 + 접이식(데이터 출처·갱신 주기)으로 축약, 지표 카드의 장문 해설을 ⓘ 접이식으로 이동, 차분한 슬레이트 표면·여백 정리 (2026-12-11) / v23: 매매 체크 서버 방어(도배·금지어 안내) + 방문자 수 Supabase RPC 전환 + 44px 터치 타깃 (2026-12-09) / v22: 📰 뉴스 탭 가시성 개편 — Sticky Liquid Glass 자산군 필터·자산군 섹션 컨테이너·기사 카드 계층 (2026-12-09) / v21: 📰 자산군별 뉴스 탭 + news.json network-first
 
