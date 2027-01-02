@@ -31,20 +31,6 @@
     body { font-family: 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; background-color: #0f1011; color: #f5f5f7; }
     /* 카드 호버는 살짝 떠오르기만 — 테두리 빛은 #228 스포트라이트가 커서를 따라 그립니다 */
     .card-hover { transition: transform .22s ease, -webkit-transform .22s ease; }
-    /* 선봄 AI 박람회 출품작 배지 (푸터) — 이미지 인라인(data URI)이라 CSP·오프라인에서도 그대로 보인다 */
-    /* 선봄 AI 박람회 출품작 배지 (푸터) — 이미지 대신 HTML 배지:
-       글꼴·화면 폭이 달라져도 글자가 잘리지 않고, 44px 터치 타깃을 넘깁니다 */
-    .seonbom-badge { display: inline-flex; align-items: center; gap: 9px;
-      min-height: 44px; padding: 7px 14px 7px 7px; border-radius: 12px;
-      background: #141b34; border: 1px solid rgba(148, 163, 184, .2);
-      text-decoration: none; transition: border-color .18s ease, background-color .18s ease; }
-    .sb-mark { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #22c17a; }
-    .sb-mark svg { width: 17px; height: 20px; fill: #fff; }
-    .sb-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-align: left; }
-    .sb-top { font-size: 8.5px; font-weight: 600; letter-spacing: .05em; color: #8a90a6; line-height: 1; }
-    .sb-name { font-size: 12.5px; font-weight: 800; letter-spacing: -.01em; color: #fff; line-height: 1.25; white-space: nowrap; }
-    @media (hover: hover) { .seonbom-badge:hover { background: #17203c; border-color: rgba(148, 163, 184, .34); } }
-    .seonbom-badge:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
     .card-hover:hover { transform: translateY(-2px); }
     .card-hover:active { transform: translateY(0); }
     /* 이상 징후 레이더 제목: 실제로 누를 수 있는 버튼임을 드러내는 스타일 */
@@ -799,14 +785,13 @@
       box-shadow: 0 0 0 1px rgba(148, 163, 184, .16), 0 3px 8px -4px rgba(2, 6, 23, .6); }
     .news-disclaimer { color: var(--tx-3); }
 
-    /* 최하단 푸터 — 평소에는 면책 1줄 · 선봄 배지 · 접이식 토글만 */
+    /* 최하단 푸터 — 평소에는 면책 1줄 · 접이식 토글만 */
     .sayo-foot { max-width: 56rem; margin: 2.6rem auto 1.25rem; padding: 18px 16px 2px;
       border-top: 1px solid var(--sf-line);
       display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .foot-disclaimer { max-width: 40rem; text-align: center; font-size: 11px; line-height: 1.65;
       font-weight: 500; color: var(--tx-3); }
     .foot-disclaimer b { color: #cbd5e1; font-weight: 700; }
-    .foot-badge-row { display: flex; justify-content: center; }
     .foot-more { width: 100%; max-width: 640px; }
     .foot-more > summary { display: flex; align-items: center; justify-content: center; gap: 6px;
       min-height: 44px; list-style: none; cursor: pointer; border-radius: 10px;
@@ -1457,11 +1442,6 @@
     .foot-more-body { background: var(--graphite-1); border: 1px solid var(--sf-line); color: var(--fog); }
     .foot-more-body strong { color: var(--ash); }
     .foot-more-body span { color: var(--tx-2); }
-    .seonbom-badge { background: var(--graphite-1); border: 1px solid var(--sf-line-2); border-radius: 12px; }
-    .sb-top { font-family: var(--font-mono); color: var(--fog); }
-    .sb-name { font-family: var(--font-ui); font-weight: 600; color: var(--cloud); }
-    @media (hover: hover) { .seonbom-badge:hover { background: var(--graphite-2); border-color: var(--steel); } }
-    .seonbom-badge:focus-visible { outline: 2px solid var(--iris); outline-offset: 3px; }
 
     /* ── ☕ 크립토 후원 버튼 · 모달 (2027-01-02) — Graphite 표면 · 헤어라인 · Iris 포커스 ── */
     .foot-donate-row { display: flex; justify-content: center; }
@@ -2096,12 +2076,6 @@
     <p class="foot-disclaimer">공개 시세를 정리한 <b>투자 참고용</b> 자료입니다. 투자 자문·권유가 아니며, 모든 투자 판단과 그에 따른 책임은 본인에게 있습니다.</p>
     <div class="foot-donate-row">
       <button type="button" id="donate-btn" class="donate-btn" hidden aria-haspopup="dialog" aria-controls="donate-modal">☕ 크립토 후원하기</button>
-    </div>
-    <div class="foot-badge-row">
-      <a class="seonbom-badge" href="https://seonbom.com/b/sayo-radar-fp9pl?f=badge" target="_blank" rel="noopener" aria-label="선봄 AI 박람회 출품작 — 사요레이더 부스 열기">
-        <span class="sb-mark" aria-hidden="true"><svg viewBox="0 0 1024 1024" focusable="false"><path fill-rule="evenodd" d="M464 400C482 246 596 125 801 164C809 165 814 169 813 178C809 310 720 424 562 431C516 431 484 456 484 502C496 504 507 509 519 516L697 620C747 649 748 711 700 741L505 857C459 885 402 855 402 798V556C402 519 416 488 439 466C430 449 415 442 389 443C274 450 207 391 195 286C193 274 196 267 207 263C321 221 445 272 464 400ZM503 582C485 572 467 586 467 607V765C467 786 483 796 500 786L649 696C664 688 664 673 650 665Z"/></svg></span>
-        <span class="sb-text"><span class="sb-top">EXHIBITED ON</span><span class="sb-name">선봄 출품작 · 투표하기</span></span>
-      </a>
     </div>
     <details class="foot-more">
       <summary><span>데이터 출처 · 갱신 주기 보기</span><span class="foot-chev" aria-hidden="true">▾</span></summary>
