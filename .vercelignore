@@ -1,0 +1,11 @@
+# 정적 배포에 필요 없는 개발·수집·테스트 파일 (Vercel은 루트 파일을 그대로 공개 서빙한다)
+README.md
+requirements.txt
+tailwind.config.js
+tw-input.css
+update_data.py
+news_fetch.py
+tests/
+tools/
+supabase/
+.github/
